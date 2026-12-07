@@ -613,7 +613,41 @@ T += [
     ("'خصم '+(", "(") ,
     ("'خصم ';", "'Code ';"),
     ("'كود الخصم ما عاد يشتغل، راجع المبلغ وأرسل الطلب مرة ثانية.'", "'The discount code no longer works. Check the amount and send the request again.'"),
+    ('الدعوات الإلكترونية:', 'E-invitations:'),
+    ('قيمة الدعوات تُدفع كاملة، وما نرسل أي رسالة قبل الدفع.', 'The invitations are paid in full, and we send no message before payment.'),
+    ('البطاقة والضيوف:', 'Card and guests:'),
+    ('تجهز البطاقة وقائمة الضيوف من حسابك، وتعتمد البطاقة قبل الإرسال. أنت مسؤول عن صحة الأسماء والأرقام.', 'You prepare the card and the guest list from your account and approve the card before sending. You are responsible for the names and numbers being correct.'),
+    ('الإرسال:', 'Sending:'),
+    ('الرسائل تنرسل من رقمنا الرسمي على الواتساب حسب المواعيد اللي تختارها. ما نرسل بين 10 الليل و9 الصبح إلا إذا طلبت، وأبداً بين 12 الليل و6 الصبح.', 'Messages go out from our official WhatsApp number on the dates you choose. We do not send between 10 pm and 9 am unless you ask, and never between midnight and 6 am.'),
+    ('بطاقة الدخول:', 'Entry pass:'),
+    ('كل ضيف يأكد حضوره توصله بطاقة دخول بباركود شخصي، تنمسح مرة وحدة على الباب.', 'Every guest who confirms gets an entry pass with a personal QR code, scanned once at the door.'),
+    ('الدعوات: إذا ألغيت قبل ما يبدأ إرسال الدعوات يرجع لك مبلغها كامل، وبعد بدء الإرسال ما يرجع.', 'Invitations: cancel before sending starts and the invitations amount is refunded in full; after sending starts it is not refunded.'),
 ]
 
 # staff dress white (Ali, 7 Dec 2026)
 T += [("','أبيض']", "','White']")]
+
+# e-invitations terms + optional extras on the booking page (Ali, 7 Dec 2026)
+T += [
+    ('قيمة باقة الدعوات والإضافات تُدفع كاملة عند الحجز، وما نرسل أي رسالة قبل الدفع.', 'The invitations package and any extras are paid in full when you book. We send no message before payment.'),
+    ('أنت مسؤول عن نص البطاقة والصور والتصاميم اللي ترفعها، وإن لك حق استخدامها. نقدر نوقف أي محتوى يخالف الآداب العامة أو قوانين دولة الكويت.', 'You are responsible for the card text and for any photos or designs you upload, and for having the right to use them. We may stop any content that breaks public decency or the laws of Kuwait.'),
+    ('أنت مسؤول عن صحة الأسماء والأرقام، وعن موافقة ضيوفك على استلام رسائل مناسبتك. ما نتحمل رسالة راحت لرقم غلط أو ما وصلت بسبب رقم غير صحيح.', 'You are responsible for correct names and numbers, and for your guests agreeing to receive messages about your occasion. We are not liable for a message sent to a wrong number or not delivered because a number is incorrect.'),
+    ('الرسائل تنرسل من رقمنا الرسمي على الواتساب حسب المواعيد اللي تختارها. ما نرسل بين 10 الليل و9 الصبح إلا إذا طلبت، وأبداً بين 12 الليل و6 الصبح. الرسالة اللي انرسلت ما تنسحب، فراجع البطاقة والقائمة قبل ما تبدأ.', 'Messages go out from our official WhatsApp number on the dates you choose. We do not send between 10 pm and 9 am unless you ask, and never between midnight and 6 am. A sent message cannot be taken back, so check the card and the list before you start.'),
+    ('الواتساب خدمة من شركة Meta، فما نضمن وصول كل رسالة. ما نتحمل أي تأخير أو عدم وصول بسبب الواتساب أو الإنترنت، أو لأن الضيف حاظر الرقم أو ما عنده واتساب أو جواله مقفل. الرسالة اللي ما توصل تقدر ترسلها من واتسابك بضغطة من صفحتك.', 'WhatsApp is a service of Meta, so we cannot guarantee every message arrives. We are not liable for delays or failed delivery caused by WhatsApp or the internet, or because a guest blocked the number, has no WhatsApp or has their phone off. A message that does not arrive can be sent from your own WhatsApp with one tap on your page.'),
+    ('نعرض لك ردود الضيوف مثل ما يرسلونها. ما نتحمل عدد الحضور الفعلي، ولا التزام الضيوف بردودهم أو تصرفاتهم في المناسبة.', 'We show your guests\' replies as they send them. We are not responsible for the actual attendance, for guests keeping to their replies, or for their behaviour at the occasion.'),
+    ('كل ضيف يأكد حضوره توصله بطاقة دخول بباركود شخصي، تنمسح مرة وحدة على الباب. المسح على الباب مسؤولية صاحب المناسبة، إلا إذا حجزت موظفة المسح من عندنا أو كانت معك التغطية.', 'Every guest who confirms gets an entry pass with a personal QR code, scanned once at the door. Scanning at the door is the host\'s responsibility, unless you book our door scanning staff or have our covering service.'),
+    ('موظفة المسح تكون على الباب من 7:30 مساءً إلى نهاية دخول الضيوف. لإدارة قائمة الضيوف، أرسل لنا القائمة قبل موعد الدعوة بيومين على الأقل.', 'Our scanning staff is at the door from 7:30 pm until guests finish arriving. For guest list management, send us the list at least two days before the invitation date.'),
+    ('أرقام ضيوفك نستخدمها بس لرسائل مناسبتك، وما نشاركها مع أحد ولا نستخدمها لأي غرض ثاني.', 'We use your guests\' numbers only for your occasion\'s messages. We never share them or use them for anything else.'),
+    ('في كل الأحوال، مسؤوليتنا ما تزيد عن المبلغ اللي دفعته لخدمة الدعوات.', 'In all cases, our liability is limited to the amount you paid for the invitations service.'),
+    ('الإضافات (موظفة المسح وإدارة القائمة): ترجع قيمتها كاملة إذا ألغيتها قبل ما نبدأ فيها.', 'Extras (door scanning and guest list management): refunded in full if you cancel them before we start on them.'),
+    ('البطاقة والمحتوى:', 'Card and content:'), ('قائمة الضيوف:', 'Guest list:'), ('وصول الرسائل:', 'Delivery:'), ('الردود والحضور:', 'Replies and attendance:'),
+    ('الإضافات:', 'Extras:'), ('الخصوصية:', 'Privacy:'), ('المسؤولية:', 'Liability:'),
+    ('إضافات اختيارية للدعوات', 'Optional extras for the invitations'),
+    ('موظفة لمسح بطاقات الدخول', 'Staff to scan entry passes'),
+    ('وحدة من فريقنا تمسح باركود ضيوفك على باب المناسبة.', 'One of our team scans your guests\' QR codes at the door.'),
+    ('إحنا ندير قائمة ضيوفك', 'We manage your guest list'),
+    ('ترسل لنا الأسامي والأرقام بأي شكل، وإحنا ندخلها ونتابع ردود الضيوف عنك.', 'Send us the names and numbers in any form, and we enter them and follow up the replies for you.'),
+    ('مع التغطية، فريقنا على الباب يمسح بطاقات الدخول بدون رسوم إضافية.', 'With the covering, our team at the door scans the entry passes at no extra cost.'),
+    ('مسح بطاقات الدخول', 'Entry pass scanning'),
+    ('إدارة قائمة الضيوف', 'Guest list management'),
+]
