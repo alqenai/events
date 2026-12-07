@@ -359,7 +359,7 @@ async function handleInv(req, res, url) {
   const p = url.pathname;
   if (!backendOn()) return sendJson(res, 503, { error: 'off', message: 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
   const ip = ipOf(req);
-  const big = p === '/api/inv/host' ? 7 * 1024 * 1024 : 64 * 1024;
+  const big = p === '/api/inv/host' || p === '/api/inv/delegate' ? 7 * 1024 * 1024 : 64 * 1024;
   const body = req.method === 'POST' ? await readBody(req, big).then((t) => JSON.parse(t || '{}')).catch(() => null) : {};
   if (body === null) return sendJson(res, 400, { error: 'invalid_json', message: 'الملف كبير أو غير صالح.' });
   const D = '/invites/';
@@ -374,7 +374,7 @@ async function handleInv(req, res, url) {
       const id = txt(req.method === 'GET' ? url.searchParams.get('id') : body.id, 60);
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'host?token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id), null, 15000));
       if (tooMany(ip, 'invhost', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
-      return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data: body.data || {} }, 30000));
+      return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data: body.data || {} }, body.action === 'readList' ? 120000 : 30000));
     }
     if (p === '/api/inv/guest') {
       const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
@@ -388,7 +388,8 @@ async function handleInv(req, res, url) {
       if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'delegate?t=' + t));
       if (tooMany(ip, 'invdel', 300)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
-      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data: body.data || {} }, 20000));
+      if (body.action === 'readList' && tooMany(ip, 'invphoto', 30)) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
+      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data: body.data || {} }, body.action === 'readList' ? 120000 : 20000));
     }
     if (p === '/api/inv/scan') {
       const k = code(req.method === 'GET' ? url.searchParams.get('k') : body.k);

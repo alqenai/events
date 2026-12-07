@@ -78,6 +78,17 @@
         return /E\+/i.test(val) ? String(Math.round(Number(val))) : val;
       }).filter((x) => String(x).trim()).join('\t')).join('\n');
     },
+    // a photo of a guest list -> lines "name, phone, people" read by Claude on the server (send = (image) => api call)
+    async readPhoto(file, send) {
+      if (!/^image\//.test(file.type || '')) throw new Error('اختر صورة (JPG أو PNG).');
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('ما قدرنا نفتح الصورة.')); i.src = URL.createObjectURL(file); });
+      const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const r = await send(c.toDataURL('image/jpeg', 0.85));
+      const g = (r && r.guests) || [];
+      return { text: g.map((y) => y.name + '، ' + y.phone + '، ' + y.count).join('\n'), n: g.length, unsure: g.filter((y) => y.unsure).map((y) => y.name) };
+    },
     // phone contacts (Android Chrome); null where the browser has no contact picker
     canContacts: () => !!(navigator.contacts && navigator.contacts.select),
     async contacts() {
