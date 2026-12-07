@@ -284,7 +284,7 @@ function schedule(){
    <div class="srow"><div class="t"><b>آخر موعد للرد</b><small>يوصل للضيوف في آخر تذكير</small></div><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل المناسبة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
    <div class="srow"><div class="t"><b>الضيوف اللي ينضافون بعد بدء الإرسال</b><small>متى توصلهم الدعوة</small></div><div class="chips seg">${[['now','فوراً'],['batch','دفعة يومية 7 م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div>
    <label class="srow"><div class="t"><b>الاحتياط ياخذ مكان المعتذر</b><small>تلقائياً، أول ما أحد يعتذر</small></div><input class="sw" type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
-   <label class="srow"><div class="t"><b>ملخص الردود كل صبح</b><small>يوصلك على الواتساب</small></div><input class="sw" type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
+   <label class="srow"><div class="t"><b>ملخص الردود كل صبح</b><small>يوصلك على الواتساب الساعة 10 الصبح، إذا في ردود جديدة</small></div><input class="sw" type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
    <div class="sfoot"><span class="muted"><span class="qi" data-i="clock"></span>ما نرسل بين 10 الليل و9 الصبح، تتأجل الرسائل لـ 9 الصبح.</span>
    ${ed?(sc.started?`<button class="btn o sm" data-pause>إيقاف الإرسال مؤقتاً</button>`:`<button class="btn g sm" data-start>ابدأ الإرسال <span data-i="arrow"></span></button>`):''}</div></div>`;
   return h;
@@ -302,7 +302,7 @@ function door(){
 }
 
 /* ---------- WhatsApp log: every message we sent and every reply, by type and state; a click opens the chat ---------- */
-const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد المناسبة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
+const MSG={summary:'ملخص الردود',invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد المناسبة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
 const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply']]];
 let lk='all',lf='all',lq='',lmax=20;
 const lstate=(x)=>x.dir==='in'?'in':x.status==='manual'?'manual':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
