@@ -131,3 +131,4 @@ footer.site .fdiv img{height:13px;opacity:.8}
 .pays .pm.ap{background:#000;color:#fff;border-color:#000}
 .pays img{height:30px;width:auto;display:block}
 .taly{font-size:14px;color:var(--muted);margin-top:10px}.taly b{color:var(--black);font-weight:500}
+.btn.gl{border-color:var(--gold);color:var(--gold);background:transparent}.btn.gl:hover{background:var(--gold);color:#fff}
