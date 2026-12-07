@@ -52,26 +52,26 @@ function build(b, now) {
   const rsvpBy = addDays(date, -7);
   const plan = { invite: kwTs(addDays(date, -12), '19:00'), r2: kwTs(rsvpBy, '19:00'), pass: kwTs(addDays(date, -5), '19:00'), dayBefore: kwTs(addDays(date, -1), '18:00'), thanks: kwTs(addDays(date, 1), '13:00') };
   const delegates = started
-    ? [{ id: 'd1', name: 'أم العروس', phone: '96599001122', side: 'أهل العروس', quota: 100, review: true, sent: 1, opened: 1 },
-       { id: 'd2', name: 'أم المعرس', phone: '96566112233', side: 'أهل المعرس', quota: 80, review: false, sent: 1, opened: 1 }]
-    : [{ id: 'd1', name: 'أخت المعرس', phone: '96555443322', side: 'أهل المعرس', quota: 40, review: false, sent: 1, opened: 0 }];
+    ? [{ id: 'd1', name: 'أم محمد', phone: '96599001122', side: 'الأهل', quota: 100, review: true, sent: 1, opened: 1 },
+       { id: 'd2', name: 'أم فهد', phone: '96566112233', side: 'الأقارب', quota: 80, review: false, sent: 1, opened: 1 }]
+    : [{ id: 'd1', name: 'أخت محمد', phone: '96555443322', side: 'الأقارب', quota: 40, review: false, sent: 1, opened: 0 }];
   const gs = guestsFor(started
     ? { seed: 7, addedAt: plan.invite, inviteAt: plan.invite + 3600000, r1At: plan.invite + 2 * DAY, passAt: plan.pass < now ? plan.pass : 0, replaced: true,
         groups: [['yes', 14, '', ''], ['no', 3, '', ''], ['invited', 4, '', ''], ['reserve', 3, '', ''],
-                 ['yes', 18, 'd1', 'أهل العروس'], ['invited', 5, 'd1', 'أهل العروس'], ['no', 2, 'd1', 'أهل العروس'], ['pending', 3, 'd1', 'أهل العروس'],
-                 ['yes', 15, 'd2', 'أهل المعرس'], ['invited', 4, 'd2', 'أهل المعرس'], ['no', 2, 'd2', 'أهل المعرس']] }
-    : { seed: 11, addedAt: now - DAY, inviteAt: 0, groups: [['ready', 22, '', ''], ['ready', 6, 'd1', 'أهل المعرس'], ['reserve', 2, '', '']] });
+                 ['yes', 18, 'd1', 'الأهل'], ['invited', 5, 'd1', 'الأهل'], ['no', 2, 'd1', 'الأهل'], ['pending', 3, 'd1', 'الأهل'],
+                 ['yes', 15, 'd2', 'الأقارب'], ['invited', 4, 'd2', 'الأقارب'], ['no', 2, 'd2', 'الأقارب']] }
+    : { seed: 11, addedAt: now - DAY, inviteAt: 0, groups: [['ready', 22, '', ''], ['ready', 6, 'd1', 'الأقارب'], ['reserve', 2, '', '']] });
   const s = stats(gs);
   const usedBy = (id) => gs.filter((g) => g.state !== 'no' && g.state !== 'reserve' && g.by === id).reduce((n, g) => n + g.allowed, 0);
   const n = (fn) => gs.filter(fn).length;
   const doneIf = (t, fn) => (t < now ? n(fn) : 0);
   return {
     demo: true, bookingId: b.id, tier, price: { 100: 45, 200: 70, 300: 95, 400: 120, 500: 145 }[tier],
-    event: { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', date, time: b.time, dateAr: arDate(date), timeAr: '7:30 مساءً', venue: b.venue, address: '', mapUrl: '' },
+    event: { title: started ? 'مناسبة عائلة الصالح' : 'مناسبة عائلة العلي', date, time: b.time, dateAr: arDate(date), timeAr: '7:30 مساءً', venue: b.venue, address: '', mapUrl: '' },
     card: { mode: 'design', template: started ? 'rings' : 'garden', photo: '', image: '', approved: true, approvedAt: now - 3 * DAY,
       fields: started
-        ? { kind: 'wedding', bride: 'سارة', groom: 'محمد', inviters: 'عائلة العلي وعائلة الصالح', opening: 'love', verse: 'وَخَلَقْنَاكُمْ أَزْوَاجًا', font: 'messiri', photoPlace: 'none', showInviters: true, showNoPhoto: true }
-        : { kind: 'milka', bride: 'نورة', groom: 'عبدالله', inviters: 'عائلة الكندري', opening: 'honor', font: 'messiri', photoPlace: 'none', showInviters: true, showNoPhoto: true } },
+        ? { kind: 'other', title: 'عائلة الصالح', inviters: 'عائلة الصالح', opening: 'love', font: 'messiri', photoPlace: 'none', showInviters: true, showNoPhoto: true }
+        : { kind: 'other', title: 'عائلة العلي', inviters: 'عائلة العلي', opening: 'honor', font: 'messiri', photoPlace: 'none', showInviters: true, showNoPhoto: true } },
     stats: s,
     room: tier - delegates.reduce((t, x) => t + x.quota, 0) - usedBy(''),
     schedule: {
@@ -90,7 +90,7 @@ function build(b, now) {
     scanUrl: 'https://events.cavaraty.com/scan?k=DEMO',
     scans: [],
     log: logFor(gs, delegates.map((x) => Object.assign({ sentAt: started ? plan.invite - DAY : now - 20 * 3600000 }, x)), now, started ? 3 : 5,
-      { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', dateAr: arDate(date), venue: b.venue, rsvpAr: arDate(rsvpBy) }),
+      { title: started ? 'مناسبة عائلة الصالح' : 'مناسبة عائلة العلي', dateAr: arDate(date), venue: b.venue, rsvpAr: arDate(rsvpBy) }),
     editable: false,
     sending: started ? { sent: 62, failed: 2, left: 36, total: 100, done: false, lastAt: now - 8000, lastName: 'أم خالد', gapSec: 10, quiet: false, resumeAt: 0, etaMin: 7 } : null,
   };

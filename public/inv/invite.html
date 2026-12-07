@@ -50,7 +50,7 @@ function render(){
     const qr=qrcode(0,'M');qr.addData(G.pass.code);qr.make();
     h+=`<div class="box" style="text-align:center;background:var(--black);color:#fff"><h3 style="justify-content:center;color:var(--gold)">بطاقة الدخول</h3>
      <div class="qrbox">${qr.createSvgTag({cellSize:6,margin:2,scalable:true})}</div>
-     <p style="margin:12px 0 0">تدخل ${people(g.count||g.allowed)}${g.inside?` · دخل ${ar(g.inside)}`:''}</p><p style="color:#bdb3a2;font-size:13.5px;margin:4px 0 0">اعرضها على فريقنا عند الباب. البطاقة شخصية ولمرة وحدة.</p></div>`;
+     <p style="margin:12px 0 0">تدخل ${people(g.count||g.allowed)}${g.inside?` · دخل ${ar(g.inside)}`:''}</p><p style="color:#bdb3a2;font-size:13.5px;margin:4px 0 0">اعرضها على فريقنا عند الباب</p><p style="color:#bdb3a2;font-size:13.5px;margin:2px 0 0">بطاقة شخصية ولمرة وحدة</p></div>`;
   }
   if(G.canReply){
     const st=g.state==='yes'?`<span class="pill p-ok">أكدت حضور ${people(g.count)}</span>`:g.state==='no'?'<span class="pill p-no">اعتذرت عن الحضور</span>':'';

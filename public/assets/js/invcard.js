@@ -72,7 +72,7 @@
       ctx.globalAlpha = 1;
     }
     // the text block, measured first so it sits in the middle
-    const kind = f.kind || 'wedding', wedding = ['wedding', 'milka', 'engage'].includes(kind);
+    const kind = f.kind || 'other', wedding = ['wedding', 'milka', 'engage'].includes(kind);
     const opening = f.opening === 'custom' ? (f.openingCustom || '') : (OPEN[f.opening] || OPEN.love);
     const kindTxt = KIND[kind] != null ? KIND[kind] : '';
     const ev = d.event || {};
