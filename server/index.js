@@ -209,8 +209,6 @@ async function handleApi(req, res, url) {
 
     const extra = booking.extraStaff; // sent as its own field too (dashboard field extraStaff, 0-4)
     const q = await quote(booking.guests, extra);
-    const staffLine = `الموظفات: ${q.staff}` + (extra ? ` + ${extra} إضافية (+${q.extraTotal} د.ك، الإجمالي مع الإضافة ${q.total} د.ك)` : '');
-    booking.notes = [staffLine, booking.notes].filter(Boolean).join('\n');
     if (backendOn()) {
       try {
         const r = await dash('POST', '/bookings', booking, 25000);
