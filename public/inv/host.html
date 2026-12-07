@@ -67,11 +67,11 @@ function render(){
   if(tab==='card'&&draft.mode!=='upload') drawCard();
 }
 function setup(){
-  const st=[[!!V.event.title,'اكتب اسم المناسبة','card'],[V.card.approved,'صمم البطاقة أو ارفعها واعتمدها','card'],[V.guests.some(g=>g.state!=='reserve'),'أضف الضيوف (أو خل الأهل يضيفون)','guests']];
+  const st=[[!!V.event.title,'اكتب اسم المناسبة','card'],[V.card.approved,'صمم البطاقة أو ارفعها واعتمدها','card'],[V.guests.some(g=>g.state!=='reserve'),'أضف الضيوف (أو خل الأهل يضيفون)','guests'],[V.paid!==false,'ادفع قيمة الدعوات كاملة','pay']];
   const ready=st.every(x=>x[0]);
-  return `<div class="box" style="background:#fbf6ec"><h3>خطوات قبل الإرسال</h3><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${st.map(([ok,t,k],i)=>`<a href="#${k}" data-tab="${k}" class="chk" style="color:inherit;text-decoration:none"><span class="pill ${ok?'p-ok':'p-wait'}">${ok?'✓':ar(i+1)}</span>${t}</a>`).join('')}
+  return `<div class="box" style="background:#fbf6ec"><h3>خطوات قبل الإرسال</h3><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${st.map(([ok,t,k],i)=>`<a ${k==='pay'?`href="/my-booking?id=${encodeURIComponent(V.bookingId||id)}"`:`href="#${k}" data-tab="${k}"`} class="chk" style="color:inherit;text-decoration:none"><span class="pill ${ok?'p-ok':'p-wait'}">${ok?'✓':ar(i+1)}</span>${t}</a>`).join('')}
   <button class="btn ${ready?'g':'o'} sm" data-start ${ready?'':'disabled'} style="margin-inline-start:auto">ابدأ الإرسال <span data-i="arrow"></span></button></div>
-  <p class="muted" style="font-size:13.5px;margin:10px 0 0">لما تبدأ، تنرسل الدعوات حسب المواعيد (أول رسالة ${IV.when(V.schedule.steps[0].at)}). ما نرسل بين ١٠ الليل و٩ الصبح.</p></div>`;
+  <p class="muted" style="font-size:13.5px;margin:10px 0 0">لما تبدأ، تنرسل الدعوات حسب المواعيد (أول رسالة ${IV.when(V.schedule.steps[0].at)}). ما نرسل بين ١٠ الليل و٩ الصبح.${V.paid===false?' <b>الإرسال يبدأ بعد دفع قيمة الدعوات كاملة.</b>':''}</p></div>`;
 }
 
 /* ---------- guests ---------- */

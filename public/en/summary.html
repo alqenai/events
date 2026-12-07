@@ -45,7 +45,11 @@ body{background:#ECE6DA}
 .df{margin-top:14px;padding-top:8px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
 .load{text-align:center;padding:80px 0;color:var(--muted)}
 @media (max-width:640px){.doc{padding:20px 14px}.two,.pay{grid-template-columns:1fr}.cells{grid-template-columns:1fr 1fr}.xg{grid-template-columns:1fr 1fr}.dh{flex-wrap:wrap}.dh img{height:20px}}
-@media print{body{background:#fff}.bar,#demoBar{display:none}.doc{box-shadow:none;margin:0;width:auto;padding:0}@page{size:A4;margin:12mm}}
+/* one A4 sheet (Ali): on screen the paper is A4 shaped (210 x 297 mm), and the PDF is exactly one A4 page */
+@page{size:A4 portrait;margin:0}
+.doc{box-sizing:border-box;min-height:1123px;display:flex;flex-direction:column}.doc .df{margin-top:auto}
+@media print{html,body{background:#fff;margin:0;width:210mm}.bar,#demoBar{display:none!important}.doc{box-shadow:none;margin:0;width:210mm;max-width:none;height:296mm;min-height:0;padding:11mm 13mm;overflow:hidden;font-size:12px}
+  .doc .df{margin-top:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
