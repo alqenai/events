@@ -197,6 +197,7 @@ function kwPhone(v) {
   return /^965[124569]\d{7}$/.test(d) ? d : null;
 }
 const accErr = (res, e) => {
+  console.error('account call failed', e.status || '', e.message);
   const st = e.status && e.status < 500 ? e.status : 502;
   return sendJson(res, st, { error: st === 401 ? 'login' : st === 404 ? 'not_found' : 'failed', message: st < 500 ? e.message : 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
 };
@@ -212,7 +213,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone);
     if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من ٨ أرقام.' });
-    try { const r = await dash('POST', '/login/start', { phone }, 15000, { 'X-Client-IP': ip }); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
+    try { const r = await dash('POST', '/login/start', { phone }, 15000, { 'X-Client-IP': ip }); console.log('login/start ok', phone.slice(0, 5) + '***', JSON.stringify(r).slice(0, 200)); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
     catch (e) { return accErr(res, e); }
   }
   if (req.method === 'POST' && p === '/api/account/verify') {
