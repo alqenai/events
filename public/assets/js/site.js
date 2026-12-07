@@ -13,7 +13,7 @@
   const I = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
   window.I = I;
   // two services only (Ali, 7 Dec 2026): camera covering and e-invitations
-  const nav = [['/', 'home', t('الرئيسية', 'Home')], ['/covering', 'covering', t('تغطية الكاميرات', 'Camera covering')], ['/e-invitations', 'einv', t('الدعوات الإلكترونية', 'E-invitations')], ['/pricing', 'pricing', t('الأسعار', 'Pricing')], ['/faq', 'faq', t('الأسئلة الشائعة', 'FAQ')]];
+  const nav = [['/', 'home', t('الرئيسية', 'Home')], ['/covering', 'covering', t('تغطية الكاميرات', 'Camera covering')], ['/e-invitations', 'einv', t('الدعوات الإلكترونية', 'E-invitations')]];  // pricing and FAQ live in the footer (Ali)
   const arrow = '<span data-i="arrow"></span>';
   const MENU = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   const acct = signedIn ? t('حسابي', 'My account') : t('تسجيل الدخول', 'Sign in');
@@ -47,7 +47,7 @@
     const f = document.createElement('footer');
     f.className = 'site';
     f.innerHTML = `<div class="wrap"><div class="cols">
-    <div><img src="/assets/img/logo-horizontal-light.png" alt="Cavaraty Events" style="height:34px"><p style="margin-top:16px">${t('خدمة تغطية كاميرات الهواتف في الحفلات والأعراس.', 'Phone camera covering for parties and weddings.')}</p>
+    <div><img src="/assets/img/logo-horizontal-light.png" alt="Cavaraty Events" style="height:34px"><p style="margin-top:16px">${t('خدمة تغطية كاميرات الهواتف في المناسبات والأعراس.', 'Phone camera covering for occasions and weddings.')}</p>
     <div class="soc"><a data-c="whatsapp" target="_blank" rel="noopener" aria-label="${t('واتساب', 'WhatsApp')}"><span data-i="whats"></span></a><a data-c="instagram" target="_blank" rel="noopener" aria-label="${t('انستغرام', 'Instagram')}"><span data-i="insta"></span></a><a data-c="phone" aria-label="${t('اتصال', 'Call')}"><span data-i="call"></span></a><a data-c="email" aria-label="${t('البريد الإلكتروني', 'Email')}"><span data-i="mail"></span></a></div>
     <div class="fdiv"><i></i><img src="/assets/img/rings-w.png" alt=""><i></i></div></div>
     <div><h4>${t('خدماتنا', 'Our services')}</h4><p><a href="${L('/covering')}"><span class="fi" data-i="cover"></span>${t('تغطية كاميرات الهواتف', 'Phone camera covering')}</a></p><p><a href="${L('/e-invitations')}"><span class="fi" data-i="mail"></span>${t('الدعوات الإلكترونية', 'E-invitations')}</a></p><p><a href="${L('/pricing')}"><span class="fi" data-i="tag"></span>${t('الأسعار', 'Pricing')}</a></p></div>
