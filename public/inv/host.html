@@ -279,12 +279,13 @@ function schedule(){
      <div class="chks"><label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label><label class="chk ntf" title="توصلك رسالة واتساب لما يبدأ إرسالها ولما يخلص"><input type="checkbox" data-ntf="${s.key}" ${s.notify?'checked':''} ${ed&&s.on?'':'disabled'}>نبّهني</label></div>
      <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?(blk(i)?`<span class="muted sn-w">بعد ${STEP[blk(i)][0]}</span>`:`<button class="sn" data-now="${s.key}">أرسل الحين</button>`):''}</div></div>`;
   });
-  h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
-   <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل المناسبة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
-   <div class="fld"><label>الضيوف اللي ينضافون بعد بدء الإرسال</label><div class="chips">${[['now','تنرسل لهم فوراً'],['batch','دفعة يومية الساعة 7 م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div></div>
-   <div><label class="tg">الاحتياط ياخذ مكان المعتذر تلقائياً<input type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
-   <label class="tg">ملخص الردود كل صبح على الواتساب<input type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
-   <p class="muted" style="font-size:13px">ما نرسل أي رسالة بين 10 الليل و9 الصبح، تتأجل لـ 9 الصبح.</p>
+  /* sending settings: one tidy card, each setting a row with its words on one side and its control on the other (Ali) */
+  h+=`</div><div class="sset"><h4>إعدادات الإرسال</h4>
+   <div class="srow"><div class="t"><b>آخر موعد للرد</b><small>يوصل للضيوف في آخر تذكير</small></div><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل المناسبة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
+   <div class="srow"><div class="t"><b>الضيوف اللي ينضافون بعد بدء الإرسال</b><small>متى توصلهم الدعوة</small></div><div class="chips seg">${[['now','فوراً'],['batch','دفعة يومية 7 م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div>
+   <label class="srow"><div class="t"><b>الاحتياط ياخذ مكان المعتذر</b><small>تلقائياً، أول ما أحد يعتذر</small></div><input class="sw" type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
+   <label class="srow"><div class="t"><b>ملخص الردود كل صبح</b><small>يوصلك على الواتساب</small></div><input class="sw" type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
+   <div class="sfoot"><span class="muted"><span class="qi" data-i="clock"></span>ما نرسل بين 10 الليل و9 الصبح، تتأجل الرسائل لـ 9 الصبح.</span>
    ${ed?(sc.started?`<button class="btn o sm" data-pause>إيقاف الإرسال مؤقتاً</button>`:`<button class="btn g sm" data-start>ابدأ الإرسال <span data-i="arrow"></span></button>`):''}</div></div>`;
   return h;
 }

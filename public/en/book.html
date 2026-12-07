@@ -13,13 +13,20 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 .bk{background:var(--ivory);min-height:calc(100vh - 84px);padding:40px 0 70px}
-.prog{display:flex;justify-content:center;align-items:center;margin-bottom:34px}
-.prog>div:not(.ln){display:flex;align-items:center;gap:10px;font-size:16px;color:#a39b90}
-.prog .n{width:34px;height:34px;border-radius:50%;border:1.5px solid #cfc6b8;display:grid;place-items:center;font-family:'Cinzel';font-size:15px;flex:none}
-.prog .on{color:var(--black);font-weight:500}.prog .on .n{background:var(--black);border-color:var(--black);color:#fff}
-.prog .done .n{background:var(--gold);border-color:var(--gold);color:#fff}
-.prog .ln{width:90px;height:2px;border-radius:2px;background:#d8cfc0;margin:0 14px;flex:none;transition:background .3s}
+.prog{display:flex;justify-content:center;align-items:flex-start;margin-bottom:34px}
+.prog>div:not(.ln){display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;font-size:14.5px;color:#a39b90;text-align:center;line-height:1.3}
+.prog .n{width:34px;height:34px;border-radius:50%;border:1.5px solid #cfc6b8;display:grid;place-items:center;font-family:'Cinzel';font-size:15px;flex:none;background:#fff}
+.prog>div.on{color:var(--black);font-weight:500}.prog .on .n{background:var(--black);border-color:var(--black);color:#fff}
+.prog>div.done{color:var(--gold)}.prog .done .n{background:var(--gold);border-color:var(--gold);color:#fff}
+.prog .ln{width:110px;height:2px;border-radius:2px;background:#d8cfc0;margin:16px -34px 0;flex:none;transition:background .3s}
 .prog .ln.done{background:var(--gold)}
+/* optional extras on the invitations */
+.f label.xo{display:flex;flex-direction:row;font-weight:300;gap:14px;align-items:center;border:1px solid var(--sand);border-radius:var(--r);padding:14px 16px;cursor:pointer;margin:0 0 10px;background:#fff;transition:border-color .2s,background .2s}
+.xo:has(input:checked){border-color:var(--gold);background:#fbf6ec}
+.xo input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin:0}
+.xo .t{flex:1;min-width:0}.xo .t b{display:block;font-weight:500;font-size:15.5px}.xo .t small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.5}
+.xo .p{font-family:'Cinzel';color:var(--gold);font-weight:600;white-space:nowrap;font-size:15px}
+.xo .ic.sm{width:40px;height:40px}.xo .ic.sm>span{width:21px;height:21px}
 .lay{display:grid;grid-template-columns:1fr 380px;gap:30px;align-items:start}
 .main{background:#fff;border-radius:16px;padding:36px}
 .main h2{font-size:28px;margin-bottom:4px}
@@ -98,11 +105,11 @@
 .nx-st{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sand);font-size:17px;text-align:left}
 .nx-st:last-child{border:0}
 .mobsum{display:none}
-@media (max-width:1060px){.lay{grid-template-columns:1fr}.side{position:static}.prog .ln{width:40px;margin:0 10px}}
+@media (max-width:1060px){.lay{grid-template-columns:1fr}.side{position:static}}
 @media (max-width:760px){
  .bk{padding:22px 0 50px}.main{padding:22px 18px}.main h2{font-size:23px}.side{padding:20px}
- .prog{margin-bottom:20px}.prog>div:not(.ln){font-size:0;gap:0}.prog .ln{width:46px;margin:0 8px}
- .prog div.on{font-size:14px;gap:8px}
+ .prog{margin-bottom:20px}.prog>div:not(.ln){width:86px;font-size:12.5px;gap:6px}.prog .n{width:30px;height:30px;font-size:13px}.prog .ln{width:60px;margin:14px -24px 0}
+ .xo{padding:12px 13px;gap:11px}.xo .ic.sm{display:none}
  .days{gap:5px}.days button{padding:9px 0;font-size:15px;border-radius:8px}.cal{padding:12px}
  .fg{grid-template-columns:1fr}.fg .full{grid-column:auto}
  .ad{grid-template-columns:1fr 1fr}
@@ -124,6 +131,10 @@
 <h2>When is your event and how many guests?</h2><p class="sub" id="sub1">Greyed-out days don’t have enough covers for your guest count.</p>
 <div class="f"><span class="lb">Service</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>Phone camera covering<small>Our team covers your guests’ cameras</small></span></label><label><input type="radio" name="svc" value="both"><span>Covering + invitations<small>With WhatsApp e-invitations</small></span></label><label><input type="radio" name="svc" value="invites"><span>E-invitations only<small>No camera covering</small></span></label></div></div>
 <div class="f hide2" id="fTier"><span class="lb">Invitations package: number of guests</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">Includes: card design or your own upload, WhatsApp invitations, RSVP, reminders, a QR entry pass, and family members can add their own guests.</p><div class="msg">Pick a package</div></div>
+<div class="f hide2" id="fExtras"><span class="lb">Optional extras for the invitations</span>
+<label class="xo" id="xoScan"><input type="checkbox" id="xScan"><span class="ic sm"><span data-i="qr"></span></span><span class="t"><b>Staff to scan entry passes</b><small>One of our team scans your guests' QR codes at the door.</small></span><b class="p" id="pScan">30 KD</b></label>
+<label class="xo"><input type="checkbox" id="xCare"><span class="ic sm"><span data-i="list"></span></span><span class="t"><b>We manage your guest list</b><small>Send us the names and numbers in any form, and we enter them and follow up the replies for you.</small></span><b class="p" id="pCare">15 KD</b></label>
+<p class="staffnote" id="scanFree" style="display:block">With the covering, our team at the door scans the entry passes at no extra cost.</p></div>
 <div class="f" id="fGuests"><span class="lb">Guests</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="More"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="Guests"><button type="button" data-g="-50" aria-label="Fewer"><span data-i="minus"></span></button></div><span class="muted">From 50 to 500 guests</span></div></div>
 <p class="staffnote" id="staffNote1"></p>
 <div class="f" id="fDate" style="margin-top:22px"><span class="lb">Event date</span><div class="cal"><div class="hd"><button type="button" class="pv" id="pv" aria-label="Previous month"><span data-i="arrow"></span></button><h3 id="mon"></h3><button type="button" class="nx" id="nx" aria-label="Next month"><span data-i="arrow"></span></button></div>
@@ -154,11 +165,21 @@
 <div class="xrow"><span>Want an extra staff member? <span class="muted" id="xPrice">30 KD each</span></span><div class="xstep"><button type="button" data-x="1" aria-label="More"><span data-i="plus"></span></button><b id="xN">0</b><button type="button" data-x="-1" aria-label="Fewer"><span data-i="minus"></span></button></div></div></div></div>
 <label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>I agree to the <button type="button" class="lnk" data-pol="pTerms">Terms & conditions</button> and the <button type="button" class="lnk" data-pol="pCancel">Cancellation policy</button><span id="agreeCov">, and I understand that 1.500 KD is deducted from the deposit for each damaged or missing cover</span>.</span></label>
 <div class="pol" id="pTerms"><div class="ph"><b>Terms & conditions</b><button type="button" class="x" aria-label="Close"><span data-i="x"></span></button></div>
-<p><b>Booking & deposit:</b> Your date is held as a tentative booking once the 100 KD deposit is paid. The deposit comes back the next working day after the event, in full or minus 1.500 KD per damaged or lost cover.</p>
-<p><b>Payment:</b> The full amount is paid 7 days before the event by payment link, then the booking is confirmed.</p>
-<p><b>On the day:</b> The team is at the venue from 7:30 pm until the end of the event. The exclusion list can be sent any time before the event.</p></div>
+<p class="cov-t"><b>Booking & deposit:</b> Your date is held as a tentative booking once the 100 KD deposit is paid. The deposit comes back the next working day after the event, in full or minus 1.500 KD per damaged or lost cover.</p>
+<p class="cov-t"><b>Payment:</b> The full amount is paid 7 days before the event by payment link, then the booking is confirmed.</p>
+<p class="cov-t"><b>On the day:</b> The team is at the venue from 7:30 pm until the end of the event. The exclusion list can be sent any time before the event.</p>
+<p class="inv-t"><b>Payment:</b> The invitations package and any extras are paid in full when you book. We send no message before payment.</p>
+<p class="inv-t"><b>Card and content:</b> You are responsible for the card text and for any photos or designs you upload, and for having the right to use them. We may stop any content that breaks public decency or the laws of Kuwait.</p>
+<p class="inv-t"><b>Guest list:</b> You are responsible for correct names and numbers, and for your guests agreeing to receive messages about your occasion. We are not liable for a message sent to a wrong number or not delivered because a number is incorrect.</p>
+<p class="inv-t"><b>Sending:</b> Messages go out from our official WhatsApp number on the dates you choose. We do not send between 10 pm and 9 am unless you ask, and never between midnight and 6 am. A sent message cannot be taken back, so check the card and the list before you start.</p>
+<p class="inv-t"><b>Delivery:</b> WhatsApp is a service of Meta, so we cannot guarantee every message arrives. We are not liable for delays or failed delivery caused by WhatsApp or the internet, or because a guest blocked the number, has no WhatsApp or has their phone off. A message that does not arrive can be sent from your own WhatsApp with one tap on your page.</p>
+<p class="inv-t"><b>Replies and attendance:</b> We show your guests' replies as they send them. We are not responsible for the actual attendance, for guests keeping to their replies, or for their behaviour at the occasion.</p>
+<p class="inv-t"><b>Entry pass:</b> Every guest who confirms gets an entry pass with a personal QR code, scanned once at the door. Scanning at the door is the host's responsibility, unless you book our door scanning staff or have our covering service.</p>
+<p class="inv-t"><b>Extras:</b> Our scanning staff is at the door from 7:30 pm until guests finish arriving. For guest list management, send us the list at least two days before the invitation date.</p>
+<p class="inv-t"><b>Privacy:</b> We use your guests' numbers only for your occasion's messages. We never share them or use them for anything else.</p>
+<p class="inv-t"><b>Liability:</b> In all cases, our liability is limited to the amount you paid for the invitations service.</p></div>
 <div class="pol" id="pCancel"><div class="ph"><b>Cancellation policy</b><button type="button" class="x" aria-label="Close"><span data-i="x"></span></button></div>
-<ul class="cl"><li>Cancel more than 14 days before the event: full deposit back.</li><li>Cancel 14 to 8 days before: half the deposit back.</li><li>Cancel in the last 7 days: the deposit is kept, the rest of what you paid comes back.</li><li>One free postponement to another date, subject to availability.</li></ul></div>
+<ul class="cl"><li class="cov-t">Cancel more than 14 days before the event: full deposit back.</li><li class="cov-t">Cancel 14 to 8 days before: half the deposit back.</li><li class="cov-t">Cancel in the last 7 days: the deposit is kept, the rest of what you paid comes back.</li><li>One free postponement to another date, subject to availability.</li><li class="inv-t">Invitations: cancel before sending starts and the invitations amount is refunded in full; after sending starts it is not refunded.</li><li class="inv-t">Extras (door scanning and guest list management): refunded in full if you cancel them before we start on them.</li></ul></div>
 <div class="alert" id="err"></div>
 <div class="nav"><button class="back" type="button" data-next="2"><span data-i="arrow"></span>Back</button><button class="btn g" type="button" id="send">Send booking request <span data-i="arrow"></span></button></div>
 </div>
@@ -168,6 +189,8 @@
 <div class="row"><span class="muted">Date</span><b id="sDate">—</b></div>
 <div class="row" id="rGuests"><span class="muted">Guests</span><b id="sGuests">—</b></div>
 <div class="row hide2" id="rInv"><span class="muted">E-invitations</span><b id="sInv">—</b></div>
+<div class="row hide2" id="rScan"><span class="muted">Entry pass scanning</span><b id="sScan">—</b></div>
+<div class="row hide2" id="rCare"><span class="muted">Guest list management</span><b id="sCare">—</b></div>
 <div class="row"><span class="muted">Venue</span><b id="sVenue">—</b></div>
 <div class="row cov"><span class="muted">Team arrives</span><b>7:30 pm</b></div>
 <div class="row cov"><span class="muted">Service team</span><b id="sStaff">—</b></div>
@@ -218,7 +241,7 @@
   const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
   const nice=d=>{const x=new Date(d+'T00:00:00Z');return WD[x.getUTCDay()]+' '+ar(x.getUTCDate())+' '+MONTHS[x.getUTCMonth()]+' '+ar(x.getUTCFullYear())};
 
-  const st={code:'',cp:null,before:null,guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,prices:{100:45,200:70,300:95,400:120,500:145}};
+  const st={code:'',cp:null,before:null,guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,scan:false,care:false,scanP:30,careP:15,prices:{100:45,200:70,300:95,400:120,500:145}};
   const onlyInv=()=>st.svc==='invites', withInv=()=>st.svc!=='covers';
   const staffFor=g=>g<=200?2:g<=300?3:4;
   const girls=n=>n+' staff';
@@ -250,13 +273,17 @@
     renderTiers();
     $('fTier').classList.toggle('hide2',!withInv());
     [$('fGuests'),$('staffNote1'),$('fType'),$('fDress'),$('staffBox'),$('agreeCov'),$('rGuests')].forEach(x=>x.classList.toggle('hide2',onlyInv()));
-    document.querySelectorAll('.cov').forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    document.querySelectorAll('.cov,.cov-t').forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    document.querySelectorAll('.inv-t').forEach(x=>x.classList.toggle('hide2',!withInv()));
     $('rInv').classList.toggle('hide2',!withInv());
+    $('fExtras').classList.toggle('hide2',!withInv());$('xoScan').classList.toggle('hide2',!onlyInv());$('scanFree').classList.toggle('hide2',onlyInv());
     $('sub3').textContent=onlyInv()?'Send your request and pay the full amount online, then prepare your invitations in My account.':'We send your request, and our team contacts you to confirm the details and the 100 KD deposit that holds your date.';
     $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
     $('sub1').textContent=onlyInv()?'Pick the date of your event and the number of guests.':'Greyed-out days don’t have enough covers for your guest count.';
     renderCal();summary();quote();}
   document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>setSvc(r.value)));
+  $('xScan').addEventListener('change',e=>{st.scan=e.target.checked;summary();quote();});
+  $('xCare').addEventListener('change',e=>{st.care=e.target.checked;summary();quote();});
   $('tiers').addEventListener('change',e=>{if(e.target.name==='tier'){st.tier=+e.target.value;$('fTier').classList.remove('err');summary();quote();}});
 
   // calendar
@@ -285,8 +312,10 @@
 
   // quote and summary
   let qt;
-  const qUrl=c=>(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+st.guests+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))+(c?'&code='+encodeURIComponent(c):'');
-  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{try{const k=st.svc+st.guests+st.tier+st.extra+st.code;const r=await (await fetch(qUrl(st.code))).json();if(k!==st.svc+st.guests+st.tier+st.extra+st.code)return;setQuote(r);}catch(e){}},150);}
+  const scanOn=()=>onlyInv()&&st.scan, careOn=()=>withInv()&&st.care;
+  const qUrl=c=>(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+st.guests+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))+(scanOn()?'&doorScan=1':'')+(careOn()?'&guestCare=1':'')+(c?'&code='+encodeURIComponent(c):'');
+  const qKey=()=>[st.svc,st.guests,st.tier,st.extra,st.code,scanOn(),careOn()].join('|');
+  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{try{const k=qKey();const r=await (await fetch(qUrl(st.code))).json();if(k!==qKey())return;setQuote(r);}catch(e){}},150);}
   // discount code (the dashboard keeps the codes and checks them)
   const CPERR={unknown:'This code is not valid',expired:'This code has expired',used_up:'This code has been used up',not_for_service:'This code does not cover the service you picked',offline:'We could not check the code right now, try again shortly',too_many:'Too many tries, try again shortly'};
   const CPSC={covers:'on camera covering',invites:'on e-invitations',both:'on covering and invitations'};
@@ -328,6 +357,8 @@
     const on=!!(st.code&&st.cp);$('cpForm').classList.toggle('hide',on);$('cpOn').classList.toggle('hide',!on);$('rBefore').classList.toggle('hide',!on);$('rOff').classList.toggle('hide',!on);
     if(on){$('cpCode').textContent=st.cp.code;$('cpTxt').textContent=(/%$/.test(st.cp.label)?st.cp.label:kd(parseFloat(st.cp.label)))+' '+CPSC[st.cp.scope];$('sBefore').textContent=kd(st.before);$('sOff').textContent='- '+kd(st.cp.off);$('lOff').textContent='Code ';$('lOff').appendChild(Object.assign(document.createElement('span'),{dir:'ltr',textContent:st.cp.code}));}
     $('sInv').textContent=st.tier?'Up to '+ar(st.tier)+' guests':'—';
+    $('rScan').classList.toggle('hide2',!scanOn());$('rCare').classList.toggle('hide2',!careOn());
+    $('sScan').textContent=kd(st.scanP);$('sCare').textContent=kd(st.careP);$('pScan').textContent=kd(st.scanP);$('pCare').textContent=kd(st.careP);
     $('lBal').textContent=onlyInv()?'Paid when booking':'A week before the event';
   }
   ['venue'].forEach(id=>$(id).addEventListener('input',summary));
@@ -372,7 +403,7 @@
     const body={date:st.date,guests:st.guests,name:val('name'),phone:val('phone').replace(/[\s-]/g,''),email:val('email'),
       venueType:(document.querySelector('input[name=vt]:checked')||{}).value,venue:val('venue'),area:val('area'),address:val('address'),
       dress:onlyInv()?'':(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:onlyInv()?0:st.extra,agree:true,
-      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0,couponCode:st.code||''};
+      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0,doorScan:scanOn(),guestCare:careOn(),couponCode:st.code||''};
     try{
       const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json().catch(()=>({}));
@@ -390,7 +421,7 @@
     finally{btn.disabled=false;btn.innerHTML=lbl;}
   };
 
-  SITE.then(c=>{if(c.invitePrices){st.prices=c.invitePrices;renderTiers();}});
+  SITE.then(c=>{if(c.invitePrices){st.prices=c.invitePrices;renderTiers();}if(c.doorScanPrice!=null)st.scanP=c.doorScanPrice;if(c.guestCarePrice!=null)st.careP=c.guestCarePrice;summary();});
   setSvc(st.svc);load(vy,vm);
   // preload next month too
   load(vm===11?vy+1:vy,(vm+1)%12);

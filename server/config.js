@@ -22,6 +22,10 @@ module.exports = {
   extraStaffPrice: num(process.env.EVENTS_EXTRA_STAFF_PRICE, 30),
   // e-invitations package: guests up to -> total KD (Ali, 7 Dec 2026); the dashboard's prices win when it answers
   invitePrices: { 100: 45, 200: 70, 300: 95, 400: 120, 500: 145 },
+  /* optional extras on the invitations (Ali, 7 Dec 2026): our team scans the guests' QR at the door (invitations
+     alone; with the covering it is free) and we enter the guests' numbers and follow up for the host */
+  doorScanPrice: num(process.env.EVENTS_DOOR_SCAN_PRICE, 30),
+  guestCarePrice: num(process.env.EVENTS_GUEST_CARE_PRICE, 15),
   maxExtraStaff: num(process.env.EVENTS_MAX_EXTRA_STAFF, 4),
 
   // Bookings that could not reach the dashboard wait here and are sent again later.

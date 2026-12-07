@@ -118,16 +118,24 @@ function withCode(out, q, code) {
   if (q && q.coupon) return Object.assign(out, { coupon: q.coupon, before: q.before });
   return Object.assign(out, { couponError: (q && q.couponError) || 'offline' });
 }
-async function quote(guests, extra = 0, tier = 0, service = 'covers', code = '') {
+/* the invitation extras picked: the door QR scan only with the invitations alone, both only with a package */
+function extrasOf(x, tier, service) {
+  const on = (v) => v === true || v === '1' || v === 1 || v === 'true';
+  const doorScan = !!(tier && service === 'invites' && x && on(x.doorScan)), guestCare = !!(tier && x && on(x.guestCare));
+  return { doorScan, guestCare, price: (doorScan ? config.doorScanPrice : 0) + (guestCare ? config.guestCarePrice : 0) };
+}
+async function quote(guests, extra = 0, tier = 0, service = 'covers', code = '', extras = null) {
   tier = tierOf(tier); code = codeOf(code);
-  const cq = code ? '&code=' + encodeURIComponent(code) : '';
-  const inv = tier ? config.invitePrices[tier] : 0;
+  const ex = extrasOf(extras, tier, service);
+  const cq = (code ? '&code=' + encodeURIComponent(code) : '') + (ex.doorScan ? '&doorScan=1' : '') + (ex.guestCare ? '&guestCare=1' : '');
+  const inv = tier ? config.invitePrices[tier] + ex.price : 0;
+  const tag = (o) => Object.assign(o, { doorScan: ex.doorScan, guestCare: ex.guestCare });
   if (service === 'invites') {
     if (backendOn()) {
-      try { const q = await dash('GET', `/quote?service=invites&invitesTier=${tier}${cq}`); if (q.total != null) return withCode({ service, guests: 0, invitesTier: tier, invitesPrice: q.invitesPrice, total: q.total, deposit: 0 }, q, code); }
+      try { const q = await dash('GET', `/quote?service=invites&invitesTier=${tier}${cq}`); if (q.total != null) return tag(withCode({ service, guests: 0, invitesTier: tier, invitesPrice: q.invitesPrice, total: q.total, deposit: 0 }, q, code)); }
       catch (e) { console.error('quote via dashboard failed', e.message); }
     }
-    return withCode({ service, guests: 0, invitesTier: tier, invitesPrice: inv, total: inv, deposit: 0 }, null, code);
+    return tag(withCode({ service, guests: 0, invitesTier: tier, invitesPrice: inv, total: inv, deposit: 0 }, null, code));
   }
   let base = totalFor(guests), deposit = config.deposit;
   if (backendOn()) {
@@ -137,16 +145,16 @@ async function quote(guests, extra = 0, tier = 0, service = 'covers', code = '')
       // newer dashboards include the extra staff (and the invitations package) in their total
       if (q.extraStaff !== undefined && q.total != null) {
         const withInv = q.invitesTier !== undefined;
-        return withCode({ guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)),
-          invitesTier: tier, invitesPrice: withInv ? q.invitesPrice || 0 : inv, total: withInv ? q.total : r3(q.total + inv), deposit }, q, code);
+        return tag(withCode({ guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)),
+          invitesTier: tier, invitesPrice: withInv ? q.invitesPrice || 0 : inv, total: withInv ? q.total : r3(q.total + inv), deposit }, q, code));
       }
       base = q.total;
     }
     catch (e) { console.error('quote via dashboard failed', e.message); }
   }
   const extraTotal = r3(extra * config.extraStaffPrice);
-  return withCode({ guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal, invitesTier: tier, invitesPrice: inv,
-    total: base == null ? null : r3(base + extraTotal + inv), deposit }, null, code);
+  return tag(withCode({ guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal, invitesTier: tier, invitesPrice: inv,
+    total: base == null ? null : r3(base + extraTotal + inv), deposit }, null, code));
 }
 
 /* covers taken per day; never who booked */
@@ -198,6 +206,7 @@ function cleanBooking(b) {
   if (!b.agree) errors.push('agree');
   o.extraStaff = service === 'invites' ? 0 : extraOf(b.extraStaff);
   if (service === 'invites') o.dress = '';
+  const ex = extrasOf(b, o.invitesTier, service); o.doorScan = ex.doorScan; o.guestCare = ex.guestCare;
   if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.time || ''))) o.time = String(b.time);
   return { booking: o, errors };
 }
@@ -487,17 +496,18 @@ async function handleApi(req, res, url) {
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
-    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests, extraStaffPrice: config.extraStaffPrice, maxExtraStaff: config.maxExtraStaff, invitePrices: config.invitePrices });
+    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests, extraStaffPrice: config.extraStaffPrice, maxExtraStaff: config.maxExtraStaff, invitePrices: config.invitePrices, doorScanPrice: config.doorScanPrice, guestCarePrice: config.guestCarePrice });
   }
 
   if (req.method === 'GET' && p === '/api/quote') {
     const tier = tierOf(url.searchParams.get('invites')), code = codeOf(url.searchParams.get('code'));
+    const ex = { doorScan: url.searchParams.get('doorScan'), guestCare: url.searchParams.get('guestCare') };
     /* trying codes one after another: 30 an hour from one address, 600 an hour for the whole site */
     if (code && (tooMany(ipOf(req), 'code', 30) || tooMany('*', 'all-code', 600))) return sendJson(res, 429, { error: 'too_many' });
-    if (url.searchParams.get('service') === 'invites') return tier ? sendJson(res, 200, await quote(0, 0, tier, 'invites', code)) : sendJson(res, 422, { error: 'invitesTier' });
+    if (url.searchParams.get('service') === 'invites') return tier ? sendJson(res, 200, await quote(0, 0, tier, 'invites', code, ex)) : sendJson(res, 422, { error: 'invitesTier' });
     const g = Math.round(Number(url.searchParams.get('guests')));
     if (!(g >= config.minGuests && g <= config.maxGuests)) return sendJson(res, 422, { error: 'guests' });
-    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra')), tier, 'covers', code));
+    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra')), tier, 'covers', code, ex));
   }
 
   if (req.method === 'GET' && p === '/api/availability') {

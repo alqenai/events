@@ -13,13 +13,20 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 .bk{background:var(--ivory);min-height:calc(100vh - 84px);padding:40px 0 70px}
-.prog{display:flex;justify-content:center;align-items:center;margin-bottom:34px}
-.prog>div:not(.ln){display:flex;align-items:center;gap:10px;font-size:16px;color:#a39b90}
-.prog .n{width:34px;height:34px;border-radius:50%;border:1.5px solid #cfc6b8;display:grid;place-items:center;font-family:'Cinzel';font-size:15px;flex:none}
-.prog .on{color:var(--black);font-weight:500}.prog .on .n{background:var(--black);border-color:var(--black);color:#fff}
-.prog .done .n{background:var(--gold);border-color:var(--gold);color:#fff}
-.prog .ln{width:90px;height:2px;border-radius:2px;background:#d8cfc0;margin:0 14px;flex:none;transition:background .3s}
+.prog{display:flex;justify-content:center;align-items:flex-start;margin-bottom:34px}
+.prog>div:not(.ln){display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;font-size:14.5px;color:#a39b90;text-align:center;line-height:1.3}
+.prog .n{width:34px;height:34px;border-radius:50%;border:1.5px solid #cfc6b8;display:grid;place-items:center;font-family:'Cinzel';font-size:15px;flex:none;background:#fff}
+.prog>div.on{color:var(--black);font-weight:500}.prog .on .n{background:var(--black);border-color:var(--black);color:#fff}
+.prog>div.done{color:var(--gold)}.prog .done .n{background:var(--gold);border-color:var(--gold);color:#fff}
+.prog .ln{width:110px;height:2px;border-radius:2px;background:#d8cfc0;margin:16px -34px 0;flex:none;transition:background .3s}
 .prog .ln.done{background:var(--gold)}
+/* optional extras on the invitations */
+.f label.xo{display:flex;flex-direction:row;font-weight:300;gap:14px;align-items:center;border:1px solid var(--sand);border-radius:var(--r);padding:14px 16px;cursor:pointer;margin:0 0 10px;background:#fff;transition:border-color .2s,background .2s}
+.xo:has(input:checked){border-color:var(--gold);background:#fbf6ec}
+.xo input{width:20px;height:20px;accent-color:var(--gold);flex:none;margin:0}
+.xo .t{flex:1;min-width:0}.xo .t b{display:block;font-weight:500;font-size:15.5px}.xo .t small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.5}
+.xo .p{font-family:'Cinzel';color:var(--gold);font-weight:600;white-space:nowrap;font-size:15px}
+.xo .ic.sm{width:40px;height:40px}.xo .ic.sm>span{width:21px;height:21px}
 .lay{display:grid;grid-template-columns:1fr 380px;gap:30px;align-items:start}
 .main{background:#fff;border-radius:16px;padding:36px}
 .main h2{font-size:28px;margin-bottom:4px}
@@ -92,17 +99,17 @@
 .xstep b{font-family:'El Messiri';font-size:22px;min-width:22px;text-align:center}
 .alert{background:#fbeaea;color:#8a2a20;border-radius:var(--r);padding:12px 16px;margin-top:16px;display:none}
 .alert.on{display:block}
-.done{max-width:760px;margin:0 auto;text-align:center}
-.done .badge{width:96px;height:96px;margin:30px auto 18px;background:var(--gold);border-radius:50%;color:#fff;display:grid;place-items:center}
-.done .badge span{width:52px;height:52px}
+#done{max-width:760px;margin:0 auto;text-align:center}
+#done .badge{width:96px;height:96px;margin:30px auto 18px;background:var(--gold);border-radius:50%;color:#fff;display:grid;place-items:center}
+#done .badge span{width:52px;height:52px}
 .nx-st{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sand);font-size:17px;text-align:right}
 .nx-st:last-child{border:0}
 .mobsum{display:none}
-@media (max-width:1060px){.lay{grid-template-columns:1fr}.side{position:static}.prog .ln{width:40px;margin:0 10px}}
+@media (max-width:1060px){.lay{grid-template-columns:1fr}.side{position:static}}
 @media (max-width:760px){
  .bk{padding:22px 0 50px}.main{padding:22px 18px}.main h2{font-size:23px}.side{padding:20px}
- .prog{margin-bottom:20px}.prog>div:not(.ln){font-size:0;gap:0}.prog .ln{width:46px;margin:0 8px}
- .prog div.on{font-size:14px;gap:8px}
+ .prog{margin-bottom:20px}.prog>div:not(.ln){width:86px;font-size:12.5px;gap:6px}.prog .n{width:30px;height:30px;font-size:13px}.prog .ln{width:60px;margin:14px -24px 0}
+ .xo{padding:12px 13px;gap:11px}.xo .ic.sm{display:none}
  .days{gap:5px}.days button{padding:9px 0;font-size:15px;border-radius:8px}.cal{padding:12px}
  .fg{grid-template-columns:1fr}.fg .full{grid-column:auto}
  .ad{grid-template-columns:1fr 1fr}
@@ -124,6 +131,10 @@
 <h2>متى مناسبتك وكم عدد ضيوفك؟</h2><p class="sub" id="sub1">الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.</p>
 <div class="f"><span class="lb">الخدمة</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>تغطية كاميرات الهواتف<small>فريقنا يغطي كاميرات ضيوفك</small></span></label><label><input type="radio" name="svc" value="both"><span>التغطية + الدعوات<small>مع دعوات إلكترونية بالواتساب</small></span></label><label><input type="radio" name="svc" value="invites"><span>الدعوات الإلكترونية فقط<small>بدون تغطية الكاميرات</small></span></label></div></div>
 <div class="f hide2" id="fTier"><span class="lb">باقة الدعوات: عدد المدعوين</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">تشمل: تصميم البطاقة أو رفع تصميمك، إرسال الدعوات بالواتساب، تأكيد الحضور، التذكيرات، بطاقة دخول QR، والأهل يضيفون ضيوفهم.</p><div class="msg">اختر الباقة</div></div>
+<div class="f hide2" id="fExtras"><span class="lb">إضافات اختيارية للدعوات</span>
+<label class="xo" id="xoScan"><input type="checkbox" id="xScan"><span class="ic sm"><span data-i="qr"></span></span><span class="t"><b>موظفة لمسح بطاقات الدخول</b><small>وحدة من فريقنا تمسح باركود ضيوفك على باب المناسبة.</small></span><b class="p" id="pScan">30 د.ك</b></label>
+<label class="xo"><input type="checkbox" id="xCare"><span class="ic sm"><span data-i="list"></span></span><span class="t"><b>إحنا ندير قائمة ضيوفك</b><small>ترسل لنا الأسامي والأرقام بأي شكل، وإحنا ندخلها ونتابع ردود الضيوف عنك.</small></span><b class="p" id="pCare">15 د.ك</b></label>
+<p class="staffnote" id="scanFree" style="display:block">مع التغطية، فريقنا على الباب يمسح بطاقات الدخول بدون رسوم إضافية.</p></div>
 <div class="f" id="fGuests"><span class="lb">عدد الضيوف</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="زيادة"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="عدد الضيوف"><button type="button" data-g="-50" aria-label="نقص"><span data-i="minus"></span></button></div><span class="muted">من 50 إلى 500 ضيف</span></div></div>
 <p class="staffnote" id="staffNote1"></p>
 <div class="f" id="fDate" style="margin-top:22px"><span class="lb">تاريخ المناسبة</span><div class="cal"><div class="hd"><button type="button" class="pv" id="pv" aria-label="الشهر السابق"><span data-i="arrow"></span></button><h3 id="mon"></h3><button type="button" class="nx" id="nx" aria-label="الشهر التالي"><span data-i="arrow"></span></button></div>
@@ -154,11 +165,21 @@
 <div class="xrow"><span>تبي بنت إضافية؟ <span class="muted" id="xPrice">كل وحدة 30 د.ك</span></span><div class="xstep"><button type="button" data-x="1" aria-label="زيادة"><span data-i="plus"></span></button><b id="xN">0</b><button type="button" data-x="-1" aria-label="نقص"><span data-i="minus"></span></button></div></div></div></div>
 <label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>أوافق على <button type="button" class="lnk" data-pol="pTerms">الشروط والأحكام</button> و<button type="button" class="lnk" data-pol="pCancel">سياسة الإلغاء</button><span id="agreeCov">، وأعرف إن 1.500 د.ك تنخصم من التأمين عن كل غطاء تالف أو مفقود</span>.</span></label>
 <div class="pol" id="pTerms"><div class="ph"><b>الشروط والأحكام</b><button type="button" class="x" aria-label="إغلاق"><span data-i="x"></span></button></div>
-<p><b>الحجز والتأمين:</b> يثبت الموعد كحجز مبدئي بعد دفع تأمين 100 د.ك. التأمين يرجع يوم العمل التالي للمناسبة، كامل أو بعد خصم 1.500 د.ك عن كل غطاء تالف أو مفقود.</p>
-<p><b>الدفع:</b> المبلغ كامل يُدفع قبل المناسبة بـ 7 أيام عن طريق رابط الدفع، وبعدها يتأكد الحجز.</p>
-<p><b>يوم المناسبة:</b> يكون الفريق في مكان المناسبة الساعة 7:30 مساءً إلى نهاية المناسبة. قائمة الاستثناء تُرسل في أي وقت قبل المناسبة.</p></div>
+<p class="cov-t"><b>الحجز والتأمين:</b> يثبت الموعد كحجز مبدئي بعد دفع تأمين 100 د.ك. التأمين يرجع يوم العمل التالي للمناسبة، كامل أو بعد خصم 1.500 د.ك عن كل غطاء تالف أو مفقود.</p>
+<p class="cov-t"><b>الدفع:</b> المبلغ كامل يُدفع قبل المناسبة بـ 7 أيام عن طريق رابط الدفع، وبعدها يتأكد الحجز.</p>
+<p class="cov-t"><b>يوم المناسبة:</b> يكون الفريق في مكان المناسبة الساعة 7:30 مساءً إلى نهاية المناسبة. قائمة الاستثناء تُرسل في أي وقت قبل المناسبة.</p>
+<p class="inv-t"><b>الدفع:</b> قيمة باقة الدعوات والإضافات تُدفع كاملة عند الحجز، وما نرسل أي رسالة قبل الدفع.</p>
+<p class="inv-t"><b>البطاقة والمحتوى:</b> أنت مسؤول عن نص البطاقة والصور والتصاميم اللي ترفعها، وإن لك حق استخدامها. نقدر نوقف أي محتوى يخالف الآداب العامة أو قوانين دولة الكويت.</p>
+<p class="inv-t"><b>قائمة الضيوف:</b> أنت مسؤول عن صحة الأسماء والأرقام، وعن موافقة ضيوفك على استلام رسائل مناسبتك. ما نتحمل رسالة راحت لرقم غلط أو ما وصلت بسبب رقم غير صحيح.</p>
+<p class="inv-t"><b>الإرسال:</b> الرسائل تنرسل من رقمنا الرسمي على الواتساب حسب المواعيد اللي تختارها. ما نرسل بين 10 الليل و9 الصبح إلا إذا طلبت، وأبداً بين 12 الليل و6 الصبح. الرسالة اللي انرسلت ما تنسحب، فراجع البطاقة والقائمة قبل ما تبدأ.</p>
+<p class="inv-t"><b>وصول الرسائل:</b> الواتساب خدمة من شركة Meta، فما نضمن وصول كل رسالة. ما نتحمل أي تأخير أو عدم وصول بسبب الواتساب أو الإنترنت، أو لأن الضيف حاظر الرقم أو ما عنده واتساب أو جواله مقفل. الرسالة اللي ما توصل تقدر ترسلها من واتسابك بضغطة من صفحتك.</p>
+<p class="inv-t"><b>الردود والحضور:</b> نعرض لك ردود الضيوف مثل ما يرسلونها. ما نتحمل عدد الحضور الفعلي، ولا التزام الضيوف بردودهم أو تصرفاتهم في المناسبة.</p>
+<p class="inv-t"><b>بطاقة الدخول:</b> كل ضيف يأكد حضوره توصله بطاقة دخول بباركود شخصي، تنمسح مرة وحدة على الباب. المسح على الباب مسؤولية صاحب المناسبة، إلا إذا حجزت موظفة المسح من عندنا أو كانت معك التغطية.</p>
+<p class="inv-t"><b>الإضافات:</b> موظفة المسح تكون على الباب من 7:30 مساءً إلى نهاية دخول الضيوف. لإدارة قائمة الضيوف، أرسل لنا القائمة قبل موعد الدعوة بيومين على الأقل.</p>
+<p class="inv-t"><b>الخصوصية:</b> أرقام ضيوفك نستخدمها بس لرسائل مناسبتك، وما نشاركها مع أحد ولا نستخدمها لأي غرض ثاني.</p>
+<p class="inv-t"><b>المسؤولية:</b> في كل الأحوال، مسؤوليتنا ما تزيد عن المبلغ اللي دفعته لخدمة الدعوات.</p></div>
 <div class="pol" id="pCancel"><div class="ph"><b>سياسة الإلغاء</b><button type="button" class="x" aria-label="إغلاق"><span data-i="x"></span></button></div>
-<ul class="cl"><li>الإلغاء قبل المناسبة بأكثر من 14 يوم: يرجع لك التأمين كامل.</li><li>الإلغاء قبل المناسبة من 14 إلى 8 أيام: يرجع لك نص التأمين.</li><li>الإلغاء خلال آخر 7 أيام قبل المناسبة: ما يرجع التأمين، ويرجع لك باقي المبلغ المدفوع.</li><li>لك تأجيل واحد مجاني لموعد ثاني حسب التوفر.</li></ul></div>
+<ul class="cl"><li class="cov-t">الإلغاء قبل المناسبة بأكثر من 14 يوم: يرجع لك التأمين كامل.</li><li class="cov-t">الإلغاء قبل المناسبة من 14 إلى 8 أيام: يرجع لك نص التأمين.</li><li class="cov-t">الإلغاء خلال آخر 7 أيام قبل المناسبة: ما يرجع التأمين، ويرجع لك باقي المبلغ المدفوع.</li><li>لك تأجيل واحد مجاني لموعد ثاني حسب التوفر.</li><li class="inv-t">الدعوات: إذا ألغيت قبل ما يبدأ إرسال الدعوات يرجع لك مبلغها كامل، وبعد بدء الإرسال ما يرجع.</li><li class="inv-t">الإضافات (موظفة المسح وإدارة القائمة): ترجع قيمتها كاملة إذا ألغيتها قبل ما نبدأ فيها.</li></ul></div>
 <div class="alert" id="err"></div>
 <div class="nav"><button class="back" type="button" data-next="2"><span data-i="arrow"></span>رجوع</button><button class="btn g" type="button" id="send">أرسل طلب الحجز <span data-i="arrow"></span></button></div>
 </div>
@@ -168,6 +189,8 @@
 <div class="row"><span class="muted">التاريخ</span><b id="sDate">—</b></div>
 <div class="row" id="rGuests"><span class="muted">عدد الضيوف</span><b id="sGuests">—</b></div>
 <div class="row hide2" id="rInv"><span class="muted">الدعوات الإلكترونية</span><b id="sInv">—</b></div>
+<div class="row hide2" id="rScan"><span class="muted">مسح بطاقات الدخول</span><b id="sScan">—</b></div>
+<div class="row hide2" id="rCare"><span class="muted">إدارة قائمة الضيوف</span><b id="sCare">—</b></div>
 <div class="row"><span class="muted">المكان</span><b id="sVenue">—</b></div>
 <div class="row cov"><span class="muted">وقت الحضور</span><b>7:30 مساءً</b></div>
 <div class="row cov"><span class="muted">فريق الخدمة</span><b id="sStaff">—</b></div>
@@ -218,7 +241,7 @@
   const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
   const nice=d=>{const x=new Date(d+'T00:00:00Z');return WD[x.getUTCDay()]+' '+ar(x.getUTCDate())+' '+MONTHS[x.getUTCMonth()]+' '+ar(x.getUTCFullYear())};
 
-  const st={code:'',cp:null,before:null,guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,prices:{100:45,200:70,300:95,400:120,500:145}};
+  const st={code:'',cp:null,before:null,guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,scan:false,care:false,scanP:30,careP:15,prices:{100:45,200:70,300:95,400:120,500:145}};
   const onlyInv=()=>st.svc==='invites', withInv=()=>st.svc!=='covers';
   const staffFor=g=>g<=200?2:g<=300?3:4;
   const girls=n=>n===1?'بنت وحدة':n===2?'بنتين':ar(n)+' بنات';
@@ -250,13 +273,17 @@
     renderTiers();
     $('fTier').classList.toggle('hide2',!withInv());
     [$('fGuests'),$('staffNote1'),$('fType'),$('fDress'),$('staffBox'),$('agreeCov'),$('rGuests')].forEach(x=>x.classList.toggle('hide2',onlyInv()));
-    document.querySelectorAll('.cov').forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    document.querySelectorAll('.cov,.cov-t').forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    document.querySelectorAll('.inv-t').forEach(x=>x.classList.toggle('hide2',!withInv()));
     $('rInv').classList.toggle('hide2',!withInv());
+    $('fExtras').classList.toggle('hide2',!withInv());$('xoScan').classList.toggle('hide2',!onlyInv());$('scanFree').classList.toggle('hide2',onlyInv());
     $('sub3').textContent=onlyInv()?'نرسل طلبك وتدفع المبلغ كامل أونلاين، وبعدها تجهز دعواتك من حسابي.':'نرسل طلبك، ويتصل فيك فريقنا لتأكيد التفاصيل ودفع التأمين 100 د.ك لتثبيت الموعد.';
     $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
     $('sub1').textContent=onlyInv()?'اختر تاريخ المناسبة وعدد المدعوين.':'الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.';
     renderCal();summary();quote();}
   document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>setSvc(r.value)));
+  $('xScan').addEventListener('change',e=>{st.scan=e.target.checked;summary();quote();});
+  $('xCare').addEventListener('change',e=>{st.care=e.target.checked;summary();quote();});
   $('tiers').addEventListener('change',e=>{if(e.target.name==='tier'){st.tier=+e.target.value;$('fTier').classList.remove('err');summary();quote();}});
 
   // calendar
@@ -285,8 +312,10 @@
 
   // quote and summary
   let qt;
-  const qUrl=c=>(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+st.guests+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))+(c?'&code='+encodeURIComponent(c):'');
-  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{try{const k=st.svc+st.guests+st.tier+st.extra+st.code;const r=await (await fetch(qUrl(st.code))).json();if(k!==st.svc+st.guests+st.tier+st.extra+st.code)return;setQuote(r);}catch(e){}},150);}
+  const scanOn=()=>onlyInv()&&st.scan, careOn=()=>withInv()&&st.care;
+  const qUrl=c=>(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+st.guests+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))+(scanOn()?'&doorScan=1':'')+(careOn()?'&guestCare=1':'')+(c?'&code='+encodeURIComponent(c):'');
+  const qKey=()=>[st.svc,st.guests,st.tier,st.extra,st.code,scanOn(),careOn()].join('|');
+  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{try{const k=qKey();const r=await (await fetch(qUrl(st.code))).json();if(k!==qKey())return;setQuote(r);}catch(e){}},150);}
   // discount code (the dashboard keeps the codes and checks them)
   const CPERR={unknown:'الكود غير صحيح',expired:'الكود منتهي الصلاحية',used_up:'الكود انتهى عدد مرات استخدامه',not_for_service:'هذا الكود ما يشمل الخدمة اللي اخترتها',offline:'ما قدرنا نتحقق من الكود الحين، حاول بعد شوي',too_many:'محاولات كثيرة، حاول بعد شوي'};
   const CPSC={covers:'على تغطية الكاميرات',invites:'على الدعوات الإلكترونية',both:'على التغطية والدعوات'};
@@ -328,6 +357,8 @@
     const on=!!(st.code&&st.cp);$('cpForm').classList.toggle('hide',on);$('cpOn').classList.toggle('hide',!on);$('rBefore').classList.toggle('hide',!on);$('rOff').classList.toggle('hide',!on);
     if(on){$('cpCode').textContent=st.cp.code;$('cpTxt').textContent='خصم '+(/%$/.test(st.cp.label)?st.cp.label:kd(parseFloat(st.cp.label)))+' '+CPSC[st.cp.scope];$('sBefore').textContent=kd(st.before);$('sOff').textContent='- '+kd(st.cp.off);$('lOff').textContent='خصم ';$('lOff').appendChild(Object.assign(document.createElement('span'),{dir:'ltr',textContent:st.cp.code}));}
     $('sInv').textContent=st.tier?'إلى '+ar(st.tier)+' شخص':'—';
+    $('rScan').classList.toggle('hide2',!scanOn());$('rCare').classList.toggle('hide2',!careOn());
+    $('sScan').textContent=kd(st.scanP);$('sCare').textContent=kd(st.careP);$('pScan').textContent=kd(st.scanP);$('pCare').textContent=kd(st.careP);
     $('lBal').textContent=onlyInv()?'يندفع عند الحجز':'قبل المناسبة بأسبوع';
   }
   ['venue'].forEach(id=>$(id).addEventListener('input',summary));
@@ -372,7 +403,7 @@
     const body={date:st.date,guests:st.guests,name:val('name'),phone:val('phone').replace(/[\s-]/g,''),email:val('email'),
       venueType:(document.querySelector('input[name=vt]:checked')||{}).value,venue:val('venue'),area:val('area'),address:val('address'),
       dress:onlyInv()?'':(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:onlyInv()?0:st.extra,agree:true,
-      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0,couponCode:st.code||''};
+      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0,doorScan:scanOn(),guestCare:careOn(),couponCode:st.code||''};
     try{
       const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json().catch(()=>({}));
@@ -390,7 +421,7 @@
     finally{btn.disabled=false;btn.innerHTML=lbl;}
   };
 
-  SITE.then(c=>{if(c.invitePrices){st.prices=c.invitePrices;renderTiers();}});
+  SITE.then(c=>{if(c.invitePrices){st.prices=c.invitePrices;renderTiers();}if(c.doorScanPrice!=null)st.scanP=c.doorScanPrice;if(c.guestCarePrice!=null)st.careP=c.guestCarePrice;summary();});
   setSvc(st.svc);load(vy,vm);
   // preload next month too
   load(vm===11?vy+1:vy,(vm+1)%12);
