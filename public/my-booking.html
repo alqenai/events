@@ -33,7 +33,7 @@ function flash(el,t,bad){const s=document.getElementById(el);if(!s)return;s.text
 function render(){
   const b=B,st=ACC.state(b),ed=b.editable!==false&&st.i>=0&&st.i<3,ex=Array.isArray(b.exclusions)?b.exclusions:[];
   const p=ACC.dParts(b.date),ref=b.order||b.id;
-  let h=`<div class="top"><div><div class="crumb"><a href="/my">حسابي</a> / <span class="cz">${esc(ref)}</span></div><h1>حفلة ${p.wd} ${p.dd} ${p.mon}</h1></div><div style="text-align:left"><div class="en gold" style="font-size:13px">Booking</div><b class="cz" style="font-size:22px">${esc(ref)}</b><a class="gold" style="display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:14px;margin-top:6px" href="/summary?id=${encodeURIComponent(b.id)}"><span data-i="doc" style="width:16px;height:16px"></span>ملخص الحجز PDF</a></div></div>`;
+  let h=`<div class="top"><div><div class="crumb"><a href="/my">حسابي</a> / <span class="cz">${esc(ref)}</span></div><h1>مناسبة ${p.wd} ${p.dd} ${p.mon}</h1></div><div style="text-align:left"><div class="en gold" style="font-size:13px">Booking</div><b class="cz" style="font-size:22px">${esc(ref)}</b><a class="gold" style="display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:14px;margin-top:6px" href="/summary?id=${encodeURIComponent(b.id)}"><span data-i="doc" style="width:16px;height:16px"></span>ملخص الحجز PDF</a></div></div>`;
   const inv=b.service==='invites';
   // invitations only: no deposit, so: awaiting payment -> confirmed -> done
   const steps=inv?STEPS_INV:STEPS,si=inv?(st.i<=1?0:st.i===2?1:2):st.i;
@@ -44,14 +44,14 @@ function render(){
   ${iv?`<div class="kv" style="border-color:#333"><span style="color:#bdb3a2">مؤكد حضورهم</span><b style="color:var(--gold)">${ar(iv.yesPeople)}</b></div><div class="kv" style="border-color:#333"><span style="color:#bdb3a2">معتذر · ما رد</span><b>${ar(iv.no)} · ${ar(iv.waiting)}</b></div>`:'<p style="color:#bdb3a2;margin:0 0 12px;font-size:15px">صمم البطاقة، أضف ضيوفك، وخل الأهل يضيفون ضيوفهم.</p>'}
   <a class="btn g sm" href="/invitations?id=${encodeURIComponent(b.id)}" style="margin-top:12px">افتح صفحة الدعوات <span data-i="arrow"></span></a></div>`;}
   if(!inv){
-  h+=`<div class="box"><h3>قائمة الاستثناء <small>${ar(ex.length)} ${ex.length>2&&ex.length<11?'أسماء':'اسم'}${ed?' · تقدر تعدل إلى يوم الحفلة':''}</small></h3>
+  h+=`<div class="box"><h3>قائمة الاستثناء <small>${ar(ex.length)} ${ex.length>2&&ex.length<11?'أسماء':'اسم'}${ed?' · تقدر تعدل إلى يوم المناسبة':''}</small></h3>
   <div id="exl">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<span class="ex"><span class="exn"><b>${esc(e.n)}</b>${e.p?`<small class="muted" dir="ltr">${ACC.exPhone(e.p)}</small>`:''}</span>${ed?`<button data-del="${i}" aria-label="حذف ${esc(e.n)}"><i data-i="x"></i></button>`:''}</span>`;}).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">ما في أسماء للحين.</p>'}</div>
   ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="60" placeholder="اسم الضيف" required><input class="in" id="exp" type="tel" inputmode="numeric" maxlength="8" placeholder="رقم الموبايل" dir="ltr" required><button class="btn k sm" type="submit">إضافة <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
   <p class="muted" style="font-size:14px;margin:12px 0 0">هالضيوف ياخذون ملصق خاص وما تنغطى كاميرات هواتفهم. <span class="saved" id="exs"></span></p></div>`;
-  h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم الحفلة':''} <span class="saved" id="drs"></span></small></h3>
+  h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم المناسبة':''} <span class="saved" id="drs"></span></small></h3>
   <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n,l])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>`;
   }
-  h+=`<div class="box"><h3>تفاصيل الحفلة <small>للتعديل <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">كلمنا واتساب</a></small></h3>
+  h+=`<div class="box"><h3>تفاصيل المناسبة <small>للتعديل <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">كلمنا واتساب</a></small></h3>
   <div class="kv"><span class="muted">التاريخ</span><b>${ACC.shortDate(b.date)} · ${ACC.time(b.time)}</b></div>
   <div class="kv"><span class="muted">المكان</span><b>${esc(ACC.venue(b))}</b></div>
   ${b.address?`<div class="kv"><span class="muted">العنوان</span><b style="text-align:left;word-break:break-word">${esc(b.address)}</b></div>`:''}
@@ -70,7 +70,7 @@ function render(){
   const invs=(Array.isArray(b.invoices)?b.invoices:[]).filter((v)=>v.state!=='cancel');
   if(invs.length)h+=`<div class="box"><h3>الفواتير</h3>${invs.map((v)=>`<div class="kv"><span>${esc(v.name||'فاتورة')}</span>${v.url?`<a class="gold" style="display:flex;gap:6px;align-items:center" href="${esc(v.url)}" target="_blank" rel="noopener"><span data-i="doc" style="width:16px;height:16px"></span>عرض PDF</a>`:'<span class="muted">—</span>'}</div>`).join('')}</div>`;
   if(!inv) h+=b.refund!=null?`<div class="box" style="background:var(--ivory)"><h3 style="font-size:18px">التأمين</h3><div class="kv"><span class="muted">رجع لك</span><b class="ok">${kd(b.refund)}</b></div>${b.refundedAt?`<div class="kv"><span class="muted">تاريخ الاسترجاع</span><b>${ACC.shortDate(b.refundedAt)}</b></div>`:''}${b.deduction?`<div class="kv"><span class="muted">خصم أغطية تالفة أو مفقودة</span><b>${kd(b.deduction)}</b></div>`:''}</div>`
-    :`<div class="box" style="background:var(--ivory)"><h3 style="font-size:18px">بعد الحفلة</h3><p class="muted" style="margin:0">يرجع لك التأمين يوم العمل التالي${b.returnBy?' ('+ACC.shortDate(b.returnBy)+')':''}، كامل أو بعد خصم 1.500 د.ك عن كل غطاء تالف أو مفقود.</p></div>`;
+    :`<div class="box" style="background:var(--ivory)"><h3 style="font-size:18px">بعد المناسبة</h3><p class="muted" style="margin:0">يرجع لك التأمين يوم العمل التالي${b.returnBy?' ('+ACC.shortDate(b.returnBy)+')':''}، كامل أو بعد خصم 1.500 د.ك عن كل غطاء تالف أو مفقود.</p></div>`;
   h+=`</div></div>`;
   const app=document.getElementById('app');app.innerHTML=h;fillIcons(app);
   window.SITE.then((s)=>{const w=s.contact&&s.contact.whatsapp;app.querySelectorAll('[data-c=whatsapp]').forEach((a)=>{if(w)a.href='https://wa.me/'+w;else a.classList.add('hide');});});

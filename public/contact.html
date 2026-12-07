@@ -28,7 +28,7 @@ a.way:hover{border-color:var(--gold)}.fg{display:grid;grid-template-columns:1fr 
 <div class="way"><div class="ic"><span data-i="calendar"></span></div><div><b>احجز مباشرة</b><br><span class="muted">شوف التواريخ المتاحة وأرسل طلبك أونلاين.</span> <a class="gold" href="/book">احجز الآن</a></div></div>
 </div><form class="card" id="cf" novalidate><h2 style="font-size:28px;margin-bottom:18px">أرسل استفسارك</h2>
 <div class="fg"><div class="f"><label for="cn">الاسم</label><input class="in" id="cn" required placeholder="الاسم"></div><div class="f"><label for="cp">رقم الهاتف</label><input class="in" id="cp" type="tel" dir="ltr" style="text-align:right" placeholder="+965"></div>
-<div class="f"><label for="cd">تاريخ الحفلة (تقريبي)</label><input class="in" id="cd" type="date"></div><div class="f"><label for="cg">عدد الضيوف</label><input class="in" id="cg" type="number" min="50" max="500" placeholder="مثال: 300"></div>
+<div class="f"><label for="cd">تاريخ المناسبة (تقريبي)</label><input class="in" id="cd" type="date"></div><div class="f"><label for="cg">عدد الضيوف</label><input class="in" id="cg" type="number" min="50" max="500" placeholder="مثال: 300"></div>
 <div class="f full"><label for="cm">رسالتك</label><textarea class="in" id="cm" placeholder="اكتب استفسارك"></textarea></div></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><span class="muted" style="font-size:14px" id="cfn">ترسل رسالتك لنا على الواتساب.</span><button class="btn g" type="submit">إرسال <span data-i="arrow"></span></button></div></form></div></section>
 
@@ -39,9 +39,9 @@ SITE.then(s=>{const c=s.contact||{};const f=document.getElementById('cf');
  else if(!c.whatsapp){document.getElementById('cfn').textContent='ترسل رسالتك لنا على الإيميل.';}
  f.addEventListener('submit',e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();
   if(!v('cn')){document.getElementById('cn').focus();return}
-  const t=['استفسار من موقع كفراتي إيفنتس','الاسم: '+v('cn'),v('cp')&&'الهاتف: '+v('cp'),v('cd')&&'تاريخ الحفلة: '+v('cd'),v('cg')&&'عدد الضيوف: '+v('cg'),v('cm')].filter(Boolean).join('\n');
+  const t=['استفسار من موقع كفراتي إيفنتس','الاسم: '+v('cn'),v('cp')&&'الهاتف: '+v('cp'),v('cd')&&'تاريخ المناسبة: '+v('cd'),v('cg')&&'عدد الضيوف: '+v('cg'),v('cm')].filter(Boolean).join('\n');
   if(c.whatsapp) open('https://wa.me/'+c.whatsapp+'?text='+encodeURIComponent(t),'_blank');
-  else if(c.email) location.href='mailto:'+c.email+'?subject='+encodeURIComponent('استفسار حفلة')+'&body='+encodeURIComponent(t);
+  else if(c.email) location.href='mailto:'+c.email+'?subject='+encodeURIComponent('استفسار مناسبة')+'&body='+encodeURIComponent(t);
   else location.href='/book';});});
 </script>
 </body>

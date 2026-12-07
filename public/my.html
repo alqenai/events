@@ -40,7 +40,7 @@ ACC.api('me').then((me)=>{
   const up=list.filter((b)=>!ACC.past(b)),old=list.filter(ACC.past).reverse();
   const first=(me.name||'').trim().split(/\s+/)[0];
   const n=up.length?ACC.daysTo(up[0].date):null;
-  const sub=n==null?'ما عندك حجز قادم.':n===0?'حفلتك اليوم!':n===1?'حفلتك بكرة.':`عندك حجز قادم بعد ${ar(n)} يوم.`;
+  const sub=n==null?'ما عندك حجز قادم.':n===0?'مناسبتك اليوم!':n===1?'مناسبتك بكرة.':`عندك حجز قادم بعد ${ar(n)} يوم.`;
   let h=`<div class="top"><div><div class="crumb">حسابي</div><h1>أهلاً${first?' '+esc(first):''}</h1><p class="muted" style="margin:4px 0 0">${sub}</p></div><div style="display:flex;gap:18px;align-items:center"><button class="out" id="out">خروج</button><a class="btn g sm" href="/book">حجز جديد <span data-i="arrow"></span></a></div></div>`;
   h+=up.length?up.map(card).join(''):`<div class="box empty"><p class="muted" style="margin:0 0 16px">ما عندك حجوزات قادمة على هالرقم.</p><a class="btn g sm" href="/book">احجز الحين <span data-i="arrow"></span></a></div>`;
   if(old.length)h+=`<h3 style="font-size:20px;margin:34px 0 14px;color:var(--muted)">حجوزات سابقة</h3>`+old.map(card).join('');
