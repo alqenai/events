@@ -19,6 +19,8 @@ module.exports = {
   coversPerDay: num(process.env.EVENTS_COVERS, 500),
   minGuests: num(process.env.EVENTS_MIN_GUESTS, 50),
   maxGuests: num(process.env.EVENTS_MAX_GUESTS, 500),
+  extraStaffPrice: num(process.env.EVENTS_EXTRA_STAFF_PRICE, 30),
+  maxExtraStaff: num(process.env.EVENTS_MAX_EXTRA_STAFF, 4),
 
   // Bookings that could not reach the dashboard wait here and are sent again later.
   dataDir: process.env.DATA_DIR || path.join(os.homedir(), 'cavaraty-events-data'),

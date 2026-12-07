@@ -95,13 +95,19 @@ setTimeout(flushQueue, 15 * 1000).unref();
 
 /* ---------- business rules ---------- */
 function totalFor(guests) { return config.coverPrice == null ? null : r3(guests * config.coverPrice); }
+/* staff at the event, by guests (Ali's rule): up to 200 -> 2, up to 300 -> 3, up to 500 -> 4 */
+function staffFor(g) { return g <= 200 ? 2 : g <= 300 ? 3 : 4; }
+const extraOf = (v) => Math.max(0, Math.min(config.maxExtraStaff, Math.round(Number(v) || 0)));
 
-async function quote(guests) {
+async function quote(guests, extra = 0) {
+  let base = totalFor(guests), deposit = config.deposit;
   if (backendOn()) {
-    try { const q = await dash('GET', '/quote?guests=' + guests); return { guests, total: q.total, deposit: q.deposit != null ? q.deposit : config.deposit }; }
+    try { const q = await dash('GET', '/quote?guests=' + guests); base = q.total; if (q.deposit != null) deposit = q.deposit; }
     catch (e) { console.error('quote via dashboard failed', e.message); }
   }
-  return { guests, total: totalFor(guests), deposit: config.deposit };
+  const extraTotal = r3(extra * config.extraStaffPrice);
+  return { guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal,
+    total: base == null ? null : r3(base + extraTotal), deposit };
 }
 
 /* covers taken per day; never who booked */
@@ -146,6 +152,7 @@ function cleanBooking(b) {
   if (!o.venueType) errors.push('venueType');
   if (o.venue.length < 2) errors.push('venue');
   if (!b.agree) errors.push('agree');
+  o.extraStaff = extraOf(b.extraStaff);
   return { booking: o, errors };
 }
 
@@ -162,13 +169,13 @@ async function handleApi(req, res, url) {
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
-    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests });
+    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests, extraStaffPrice: config.extraStaffPrice, maxExtraStaff: config.maxExtraStaff });
   }
 
   if (req.method === 'GET' && p === '/api/quote') {
     const g = Math.round(Number(url.searchParams.get('guests')));
     if (!(g >= config.minGuests && g <= config.maxGuests)) return sendJson(res, 422, { error: 'guests' });
-    return sendJson(res, 200, await quote(g));
+    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra'))));
   }
 
   if (req.method === 'GET' && p === '/api/availability') {
@@ -189,7 +196,10 @@ async function handleApi(req, res, url) {
     const free = av.days[booking.date] ? av.days[booking.date].free : config.coversPerDay;
     if (free < booking.guests) return sendJson(res, 409, { error: 'full', free });
 
-    const q = await quote(booking.guests);
+    const extra = booking.extraStaff; delete booking.extraStaff;
+    const q = await quote(booking.guests, extra);
+    const staffLine = `الموظفات: ${q.staff}` + (extra ? ` + ${extra} إضافية (+${q.extraTotal} د.ك، الإجمالي مع الإضافة ${q.total} د.ك)` : '');
+    booking.notes = [staffLine, booking.notes].filter(Boolean).join('\n');
     if (backendOn()) {
       try {
         const r = await dash('POST', '/bookings', booking);
