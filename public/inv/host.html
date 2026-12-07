@@ -88,7 +88,7 @@ function ago(ts){const s=Math.max(1,Math.round((Date.now()-ts)/1000));const m=Ma
 function sendBox(){
   const p=V.sending;if(!p||!p.total)return '<div id="sendp"></div>';
   const pc=Math.round((p.sent+p.failed)/p.total*100),w=(n)=>(n/p.total*100).toFixed(2)+'%';
-  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',p.canLate&&V.editable?`<button class="btn o sm" data-late>أرسل الحين</button>`:`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
+  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',p.canLate&&V.editable?`<button class="btn o sm" data-latego>أرسل الحين</button>`:`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
   const foot=p.quiet?(p.hard?'من 12 بالليل إلى 6 الصبح ما نرسل أبداً، ويكمل الإرسال الساعة 9 الصبح':'ما نرسل من 10 بالليل إلى 9 الصبح عشان ما نزعج الضيوف، إلا إذا ضغطت "أرسل الحين"'):p.late&&!p.done?'اخترت الإرسال وقت الهدوء: يوقف الساعة 12 بالليل ويكمل الصبح':p.lastAt?`آخر رسالة: ${esc(p.lastName)}، ${ago(p.lastAt)}`:'';
   return `<div id="sendp" class="box sendp ${head[0]}">
    <div class="sp-h"><div><span class="dot"></span><b>${head[1]}</b></div><span class="muted">${head[2]}</span></div>
@@ -313,7 +313,7 @@ app.addEventListener('click',async(e)=>{
   if(d.lf){lf=d.lf;lmax=20;reLog();return;}
   if(d.lk){lk=d.lk;lf='all';lmax=20;reLog();return;}
   if(d.lmore!==undefined){lmax+=50;reLog();return;}
-  if(d.late!==undefined){const h=(new Date(Date.now()+3*3600000)).getUTCHours(),n=(V.sending&&V.sending.left)||0;
+  if(d.latego!==undefined){const h=(new Date(Date.now()+3*3600000)).getUTCHours(),n=(V.sending&&V.sending.left)||0;
     if(await askSend({late:true,n,title:'متأكد تبي ترسل الحين؟',warn:`الساعة ${h>=12?'بعد 10 بالليل':'قبل 9 الصبح'}، والرسائل ممكن تزعج الضيوف.`,ok:'إيه، أرسل الحين'}))act('lateOk',{},'يبدأ الإرسال خلال دقايق ✓');return;}
   if(d.start!==undefined){const n=V.guests.filter(g=>g.state==='ready').length;
     if(await askSend({n,title:'نبدأ إرسال الدعوات؟',ok:'أكد وابدأ الإرسال',note:`أول رسالة ${IV.when(V.schedule.steps[0].at)}، وبعدها التذكيرات حسب المواعيد.`}))act('start',{},'بدأ الإرسال ✓');return;}
