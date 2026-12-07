@@ -78,6 +78,9 @@
 .pol .x span{width:16px;height:16px}
 .pol p{margin:6px 16px 12px;color:var(--muted);font-size:15px}
 .pol .cl{margin:6px 16px 14px;padding:0 18px 0 0;color:var(--muted);font-size:15px}
+.svc label{padding:14px 12px;line-height:1.45}.svc small{display:block;font-size:13px;color:var(--muted);font-weight:300}
+.tiers label{padding:10px 0}.tiers small{display:block;font-size:13px;color:var(--gold)}
+.hide2{display:none!important}
 .staffnote{margin:12px 0 0;color:var(--muted);font-size:15px;display:flex;gap:8px;align-items:center}
 .staffnote b{color:var(--black);font-weight:500}
 .staffbox{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--sand);border-radius:var(--r);padding:18px;margin-bottom:26px;background:var(--ivory)}
@@ -118,8 +121,10 @@
 <div class="lay"><div class="main">
 
 <div data-s="1">
-<h2>When is your event and how many guests?</h2><p class="sub">Greyed-out days don’t have enough covers for your guest count.</p>
-<div class="f"><span class="lb">Guests</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="More"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="Guests"><button type="button" data-g="-50" aria-label="Fewer"><span data-i="minus"></span></button></div><span class="muted">From 50 to 500 guests</span></div></div>
+<h2>When is your event and how many guests?</h2><p class="sub" id="sub1">Greyed-out days don’t have enough covers for your guest count.</p>
+<div class="f"><span class="lb">Service</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>Phone camera covering<small>Our team covers your guests’ cameras</small></span></label><label><input type="radio" name="svc" value="both"><span>Covering + invitations<small>With WhatsApp e-invitations</small></span></label><label><input type="radio" name="svc" value="invites"><span>E-invitations only<small>No camera covering</small></span></label></div></div>
+<div class="f hide2" id="fTier"><span class="lb">Invitations package: number of guests</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">Includes: card design or your own upload, WhatsApp invitations, RSVP, reminders, a QR entry pass, and family members can add their own guests.</p><div class="msg">Pick a package</div></div>
+<div class="f" id="fGuests"><span class="lb">Guests</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="More"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="Guests"><button type="button" data-g="-50" aria-label="Fewer"><span data-i="minus"></span></button></div><span class="muted">From 50 to 500 guests</span></div></div>
 <p class="staffnote" id="staffNote1"></p>
 <div class="f" id="fDate" style="margin-top:22px"><span class="lb">Event date</span><div class="cal"><div class="hd"><button type="button" class="pv" id="pv" aria-label="Previous month"><span data-i="arrow"></span></button><h3 id="mon"></h3><button type="button" class="nx" id="nx" aria-label="Next month"><span data-i="arrow"></span></button></div>
 <div class="days" id="days"></div>
@@ -137,19 +142,19 @@
 <div class="f" id="fVenue"><label for="venue">Venue name</label><input class="in" id="venue" placeholder="e.g. hotel or hall name"><div class="msg">Enter the venue name</div></div>
 <div class="f"><label for="area">Area</label><input class="in" id="area" placeholder="e.g. Shuwaikh"></div>
 <div class="f full"><label for="address">Address or map link</label><input class="in" id="address" placeholder="Block, street, or Google Maps link"></div>
-<div class="f full"><span class="lb">Staff dress colour</span><div class="dress" id="dress"></div></div>
+<div class="f full" id="fDress"><span class="lb">Staff dress colour</span><div class="dress" id="dress"></div></div>
 <div class="f full"><label for="notes">Notes <span class="muted" style="font-weight:300">(optional)</span></label><textarea class="in" id="notes" placeholder="Anything you’d like us to know"></textarea></div>
 </div>
 <div class="nav"><button class="back" type="button" data-next="1"><span data-i="arrow"></span>Back</button><button class="btn k" type="button" data-next="3">Next <span data-i="arrow"></span></button></div>
 </div>
 
 <div data-s="3" class="hide">
-<h2>Review and confirm</h2><p class="sub">We send your request, and our team contacts you to confirm the details and the 100 KD deposit that holds your date.</p>
-<div class="staffbox"><div class="ic sm"><span data-i="team"></span></div><div class="st-t"><b>Service team</b><p id="staffNote3"></p>
+<h2>Review and confirm</h2><p class="sub" id="sub3">We send your request, and our team contacts you to confirm the details and the 100 KD deposit that holds your date.</p>
+<div class="staffbox" id="staffBox"><div class="ic sm"><span data-i="team"></span></div><div class="st-t"><b>Service team</b><p id="staffNote3"></p>
 <div class="xrow"><span>Want an extra staff member? <span class="muted" id="xPrice">30 KD each</span></span><div class="xstep"><button type="button" data-x="1" aria-label="More"><span data-i="plus"></span></button><b id="xN">0</b><button type="button" data-x="-1" aria-label="Fewer"><span data-i="minus"></span></button></div></div></div></div>
 <h3 style="font-size:20px;margin:0 0 12px">Add-ons <span class="soon" style="font-size:12px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 10px;font-family:'Readex Pro';font-weight:300">Soon</span></h3>
-<div class="ad"><div><span class="ic sm"><span data-i="mail"></span></span>E-invitations</div><div><span class="ic sm"><span data-i="power"></span></span>Power banks</div><div><span class="ic sm"><span data-i="mirror"></span></span>Small mirrors</div><div><span class="ic sm"><span data-i="car"></span></span>Valet parking</div><div><span class="ic sm"><span data-i="team"></span></span>Reception hostesses</div></div>
-<label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>I agree to the <button type="button" class="lnk" data-pol="pTerms">Terms & conditions</button> and the <button type="button" class="lnk" data-pol="pCancel">Cancellation policy</button>, and I understand 1.500 KD is deducted from the deposit for each damaged or lost cover.</span></label>
+<div class="ad"><div><span class="ic sm"><span data-i="power"></span></span>Power banks</div><div><span class="ic sm"><span data-i="mirror"></span></span>Small mirrors</div><div><span class="ic sm"><span data-i="car"></span></span>Valet parking</div><div><span class="ic sm"><span data-i="team"></span></span>Reception hostesses</div></div>
+<label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>I agree to the <button type="button" class="lnk" data-pol="pTerms">Terms & conditions</button> and the <button type="button" class="lnk" data-pol="pCancel">Cancellation policy</button><span id="agreeCov">, and I understand that 1.500 KD is deducted from the deposit for each damaged or missing cover</span>.</span></label>
 <div class="pol" id="pTerms"><div class="ph"><b>Terms & conditions</b><button type="button" class="x" aria-label="Close"><span data-i="x"></span></button></div>
 <p><b>Booking & deposit:</b> Your date is held as a tentative booking once the 100 KD deposit is paid. The deposit comes back the next working day after the event, in full or minus 1.500 KD per damaged or lost cover.</p>
 <p><b>Payment:</b> The full amount is paid 7 days before the event by payment link, then the booking is confirmed.</p>
@@ -163,27 +168,32 @@
 </div>
 <aside class="side" id="side"><h3>Booking summary</h3>
 <div class="row"><span class="muted">Date</span><b id="sDate">—</b></div>
-<div class="row"><span class="muted">Guests</span><b id="sGuests">—</b></div>
+<div class="row" id="rGuests"><span class="muted">Guests</span><b id="sGuests">—</b></div>
+<div class="row hide2" id="rInv"><span class="muted">E-invitations</span><b id="sInv">—</b></div>
 <div class="row"><span class="muted">Venue</span><b id="sVenue">—</b></div>
-<div class="row"><span class="muted">Team arrives</span><b>7:30 pm</b></div>
-<div class="row"><span class="muted">Service team</span><b id="sStaff">—</b></div>
+<div class="row cov"><span class="muted">Team arrives</span><b>7:30 pm</b></div>
+<div class="row cov"><span class="muted">Service team</span><b id="sStaff">—</b></div>
 <div class="tot"><div class="row" style="border:0;padding:0 0 6px;align-items:center"><span>Total</span><span class="big" id="sTotal">—</span></div>
-<div class="row" style="border:0;padding:4px 0"><span class="muted">Deposit to hold the date (refundable)</span><b class="gold" id="sDep">100 KD</b></div>
-<div class="row" style="border:0;padding:4px 0"><span class="muted">A week before the event</span><b id="sBal">—</b></div></div>
-<div style="display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px" class="muted"><span style="width:22px;height:22px;color:var(--gold)" data-i="shield"></span>The deposit comes back after the event</div><div style="border-top:1px solid var(--sand);margin-top:16px;padding-top:16px"><div style="font-size:14px;font-weight:500;margin-bottom:10px">Payment methods</div><div class="pays"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">Pay in <b>instalments with Taly</b>, or all at once with Apple Pay.</p></div></aside>
+<div class="row cov" style="border:0;padding:4px 0"><span class="muted">Deposit to hold the date (refundable)</span><b class="gold" id="sDep">100 KD</b></div>
+<div class="row" style="border:0;padding:4px 0"><span class="muted" id="lBal">A week before the event</span><b id="sBal">—</b></div></div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px" class="muted cov"><span style="width:22px;height:22px;color:var(--gold)" data-i="shield"></span>The deposit comes back after the event</div><div style="border-top:1px solid var(--sand);margin-top:16px;padding-top:16px"><div style="font-size:14px;font-weight:500;margin-bottom:10px">Payment methods</div><div class="pays"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">Pay in <b>instalments with Taly</b>, or all at once with Apple Pay.</p></div></aside>
 </div></div>
 
 <div id="done" class="done hide">
 <div class="badge"><span data-i="check"></span></div>
 <h1 style="font-size:clamp(30px,5vw,42px)" id="dTitle">We received your booking request</h1><p class="muted" style="font-size:18px;margin:6px 0 4px" id="dSum"></p>
 <p class="muted">Keep your request number. Our team will contact you soon.</p>
-<div class="main hide" id="payBox" style="margin-top:24px;text-align:center"><h3 style="font-size:22px">Pay the 100 KD deposit to hold your date</h3><p class="muted" style="margin:6px 0 18px">We’ll take you to the secure payment page in a few seconds. The deposit comes back after the event.</p><a class="btn g" id="payBtn" href="#">Pay the deposit now <span data-i="arrow"></span></a><div style="margin-top:18px"><div class="pays" style="justify-content:center"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">Pay in <b>instalments with Taly</b>, or all at once with Apple Pay.</p></div></div>
+<div class="main hide" id="payBox" style="margin-top:24px;text-align:center"><h3 style="font-size:22px" id="payH">Pay the 100 KD deposit to hold your date</h3><p class="muted" style="margin:6px 0 18px">We’ll take you to the secure payment page in a few seconds. The deposit comes back after the event.</p><a class="btn g" id="payBtn" href="#">Pay the deposit now <span data-i="arrow"></span></a><div style="margin-top:18px"><div class="pays" style="justify-content:center"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">Pay in <b>instalments with Taly</b>, or all at once with Apple Pay.</p></div></div>
 <div class="main" style="text-align:left;margin-top:30px"><h3 style="font-size:22px;margin-bottom:10px">Next steps</h3>
-<div class="nx-st"><div class="ic sm"><span data-i="call"></span></div><span>Our team calls you to confirm the details within 24 hours</span></div>
+<div id="nxCov"><div class="nx-st"><div class="ic sm"><span data-i="call"></span></div><span>Our team calls you to confirm the details within 24 hours</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="shield"></span></div><span>You pay the 100 KD deposit and your date is held</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="list"></span></div><span>Send us your exclusion list any time before the event</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="card"></span></div><span>A week before the event you receive the payment link</span></div>
-<div class="nx-st"><div class="ic sm"><span data-i="refund"></span></div><span>Your deposit comes back the next working day after the event</span></div>
+<div class="nx-st"><div class="ic sm"><span data-i="refund"></span></div><span>Your deposit comes back the next working day after the event</span></div></div>
+<div id="nxInv" class="hide2"><div class="nx-st"><div class="ic sm"><span data-i="card"></span></div><span>Pay the amount and your request is confirmed</span></div>
+<div class="nx-st"><div class="ic sm"><span data-i="users"></span></div><span>Sign in to My account with your number and open the invitations page</span></div>
+<div class="nx-st"><div class="ic sm"><span data-i="star"></span></div><span>Design the card or upload your own, then add your guests or let your family add theirs</span></div>
+<div class="nx-st"><div class="ic sm"><span data-i="whats"></span></div><span>We send the invitations on WhatsApp 12 days before the event and handle replies and reminders</span></div></div>
 <div style="display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap"><a class="btn k hide" data-c="whatsapp" target="_blank" rel="noopener">WhatsApp us <span data-i="arrow"></span></a><a class="btn o" href="/en/">Home</a></div></div>
 </div>
 </div></div>
@@ -203,12 +213,15 @@
   const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
   const nice=d=>{const x=new Date(d+'T00:00:00Z');return WD[x.getUTCDay()]+' '+ar(x.getUTCDate())+' '+MONTHS[x.getUTCMonth()]+' '+ar(x.getUTCFullYear())};
 
-  const st={guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4};
+  const st={guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,prices:{100:45,200:70,300:95,400:120,500:145}};
+  const onlyInv=()=>st.svc==='invites', withInv=()=>st.svc!=='covers';
   const staffFor=g=>g<=200?2:g<=300?3:4;
   const girls=n=>n+' staff';
   const xGirls=n=>n+' extra';
   const q=new URLSearchParams(location.search);
   if(+q.get('guests')>=MIN&&+q.get('guests')<=MAX) st.guests=Math.round(+q.get('guests'));
+  if(['covers','both','invites'].includes(q.get('service'))) st.svc=q.get('service');
+  if(st.prices[+q.get('invites')]) st.tier=+q.get('invites');
   const t0=kw(); let vy=+t0.slice(0,4), vm=+t0.slice(5,7)-1;
   const minDay=(()=>{const x=new Date(t0+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)})();
   const maxMonth=vy*12+vm+18;
@@ -225,8 +238,24 @@
   gi.addEventListener('change',()=>setG(+gi.value));
   gi.value=st.guests;
 
+  // service: covers, covers + invitations, or invitations alone
+  function renderTiers(){$('tiers').innerHTML=Object.keys(st.prices).map(t=>`<label><input type="radio" name="tier" value="${t}"${+t===st.tier?' checked':''}><span>Up to ${ar(t)}<small>${kd(st.prices[t])}</small></span></label>`).join('');}
+  function setSvc(v){st.svc=v;const r=document.querySelector(`input[name=svc][value="${v}"]`);if(r)r.checked=true;
+    if(withInv()&&!st.tier) st.tier=onlyInv()?100:[100,200,300,400,500].find(t=>t>=st.guests)||500;
+    renderTiers();
+    $('fTier').classList.toggle('hide2',!withInv());
+    [$('fGuests'),$('staffNote1'),$('fType'),$('fDress'),$('staffBox'),$('agreeCov'),$('rGuests')].forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    document.querySelectorAll('.cov').forEach(x=>x.classList.toggle('hide2',onlyInv()));
+    $('rInv').classList.toggle('hide2',!withInv());
+    $('sub3').textContent=onlyInv()?'Send your request and pay the full amount online, then prepare your invitations in My account.':'We send your request, and our team contacts you to confirm the details and the 100 KD deposit that holds your date.';
+    $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
+    $('sub1').textContent=onlyInv()?'Pick the date of your event and the number of guests.':'Greyed-out days don’t have enough covers for your guest count.';
+    renderCal();summary();quote();}
+  document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>setSvc(r.value)));
+  $('tiers').addEventListener('change',e=>{if(e.target.name==='tier'){st.tier=+e.target.value;$('fTier').classList.remove('err');summary();quote();}});
+
   // calendar
-  const free=d=>st.avail[d]?st.avail[d].free:PER_DAY;
+  const free=d=>onlyInv()?PER_DAY:st.avail[d]?st.avail[d].free:PER_DAY;
   const loaded={};
   async function load(y,m){
     const k=y+'-'+m; if(loaded[k]) return; loaded[k]=1;
@@ -251,7 +280,7 @@
 
   // quote and summary
   let qt;
-  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{const g=st.guests;try{const r=await (await fetch('/api/quote?guests='+g+'&extra='+st.extra)).json();if(g!==st.guests)return;st.total=r.total;st.deposit=r.deposit;summary();}catch(e){}},150);}
+  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{const g=st.guests;try{const k=st.svc+g+st.tier+st.extra;const r=await (await fetch(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+g+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))).json();if(k!==st.svc+st.guests+st.tier+st.extra)return;st.total=r.total;st.deposit=r.deposit;summary();}catch(e){}},150);}
   function venue(){const t=document.querySelector('input[name=vt]:checked');const n={hotel:'Hotel',hall:'Hall',home:'Home'};const v=$('venue').value.trim();return v||(t?n[t.value]:'—');}
   function summary(){
     const n=staffFor(st.guests);
@@ -267,6 +296,8 @@
     $('sTotal').textContent=T;$('mTotal').textContent=T;
     $('sDep').textContent=kd(st.deposit);
     $('sBal').textContent=st.total==null?'—':kd(st.total);
+    $('sInv').textContent=st.tier?'Up to '+ar(st.tier)+' guests':'—';
+    $('lBal').textContent=onlyInv()?'Paid when booking':'A week before the event';
   }
   ['venue'].forEach(id=>$(id).addEventListener('input',summary));
   document.querySelectorAll('input[name=vt]').forEach(r=>r.addEventListener('change',()=>{$('fType').classList.remove('err');summary()}));
@@ -276,9 +307,9 @@
   const phoneOk=p=>/^\+?\d{8,15}$/.test(p.replace(/[\s-]/g,''));
   function check(n){
     let ok=true; const bad=(id,c)=>{$(id).classList.toggle('err',c);if(c)ok=false;};
-    if(n>=1) bad('fDate',!st.date);
+    if(n>=1){bad('fDate',!st.date);bad('fTier',withInv()&&!st.tier);}
     if(n>=2){bad('fName',val('name').length<2);bad('fPhone',!phoneOk(val('phone')));bad('fEmail',!!val('email')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));
-      bad('fType',!document.querySelector('input[name=vt]:checked'));bad('fVenue',val('venue').length<2);}
+      bad('fType',!onlyInv()&&!document.querySelector('input[name=vt]:checked'));bad('fVenue',val('venue').length<2);}
     if(!ok){const e=document.querySelector('.f.err');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});}
     return ok;
   }
@@ -309,14 +340,15 @@
     const btn=$('send');btn.disabled=true;const lbl=btn.innerHTML;btn.innerHTML='Sending…';
     const body={date:st.date,guests:st.guests,name:val('name'),phone:val('phone').replace(/[\s-]/g,''),email:val('email'),
       venueType:(document.querySelector('input[name=vt]:checked')||{}).value,venue:val('venue'),area:val('area'),address:val('address'),
-      dress:(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:st.extra,agree:true};
+      dress:onlyInv()?'':(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:onlyInv()?0:st.extra,agree:true,
+      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0};
     try{
       const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json().catch(()=>({}));
       if(r.status===201){
         $('flow').classList.add('hide');$('mobsum').classList.add('hide');$('done').classList.remove('hide');
-        if(d.payUrl){$('payBox').classList.remove('hide');$('payBtn').href=d.payUrl;$('dTitle').textContent='Booking received. One step left: the deposit';setTimeout(()=>{location.href=d.payUrl},5000);}
-        $('dSum').innerHTML='Request no. <b style="color:var(--black);font-family:\'Cinzel\'">'+(d.ref||'')+'</b> · '+nice(st.date)+' · '+st.guests+' guests';
+        if(d.payUrl){$('payBox').classList.remove('hide');$('payBtn').href=d.payUrl;$('dTitle').textContent=onlyInv()?'Request received, payment pending':'Booking received. One step left: the deposit';if(onlyInv()){$('payH').textContent='Pay '+kd(st.total)+' to confirm your request';$('payBtn').firstChild.textContent='Pay now ';}setTimeout(()=>{location.href=d.payUrl},5000);}
+        $('dSum').innerHTML='Request no. <b style="color:var(--black);font-family:\'Cinzel\'">'+(d.ref||'')+'</b> · '+nice(st.date)+' · '+(onlyInv()?'invitations for up to '+ar(st.tier)+' guests':st.guests+' guests');
         scrollTo({top:0});return;
       }
       if(r.status===409){st.avail[st.date]={free:d.free||0};st.date='';renderCal();summary();go(1);$('fDate').classList.add('err');return;}
@@ -326,7 +358,8 @@
     finally{btn.disabled=false;btn.innerHTML=lbl;}
   };
 
-  renderCal();summary();quote();load(vy,vm);
+  SITE.then(c=>{if(c.invitePrices){st.prices=c.invitePrices;renderTiers();}});
+  setSvc(st.svc);load(vy,vm);
   // preload next month too
   load(vm===11?vy+1:vy,(vm+1)%12);
 })();

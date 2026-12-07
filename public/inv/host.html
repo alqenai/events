@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدعوات الإلكترونية · كفراتي إيفنتس</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+<link rel="stylesheet" href="/assets/inv.css">
+</head>
+<body data-page="my">
+<script src="/assets/js/icons.js"></script>
+<main class="acc"><div class="wrap" id="app"><div class="load">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/account.js"></script>
+<script src="/assets/js/inv.js"></script>
+<script src="/assets/js/invcard.js"></script>
+<script>
+const {esc,ar,people}=IV;
+const id=new URLSearchParams(location.search).get('id')||'';
+let V=null,tab=location.hash.slice(1)||'guests',flt='all',q='',draft=null,busy=false;
+const app=document.getElementById('app');
+const STEP={invite:['الدعوة','لكل الضيوف، مع البطاقة وأزرار: أحضر / أعتذر'],r1:['تذكير بالرد','بعد يومين لمن ما رد'],r2:['آخر تذكير','لمن ما رد، مع آخر موعد للرد'],pass:['بطاقة الدخول','رمز QR شخصي للمؤكدين'],dayBefore:['تذكير قبل يوم','للمؤكدين، مع الموقع'],thanks:['شكراً لحضوركم','لمن حضر، بعد المناسبة']};
+const kwIn=(ts)=>ts?new Date(Number(ts)+3*3600000).toISOString().slice(0,16):'';
+const kwOut=(v)=>v?new Date(Date.parse(v+':00+03:00')).toISOString():'';
+const photoSrc=(u)=>u?u.replace(/^https?:\/\/[^/]+/,''):'';
+
+async function act(action,data,msg){
+  if(busy)return null;busy=true;
+  try{const r=await IV.api('host',{id,action,data:data||{}});V=r;if(msg)IV.toast(msg);render();return r;}
+  catch(e){IV.toast(e.message,true);return null;}
+  finally{busy=false;}
+}
+async function load(){
+  try{V=await IV.api('host',null,{id});}
+  catch(e){
+    if(e.status===401){location.href='/login?next='+encodeURIComponent(location.pathname+location.search);return;}
+    app.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">${esc(e.code==='no_package'?'هالحجز ما فيه باقة الدعوات الإلكترونية':e.message)}</h3><p class="muted">تقدر تضيف الباقة من <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">واتساب</a>.</p><a class="btn o sm" href="/my">رجوع إلى حسابي</a></div>`;return;
+  }
+  draft=JSON.parse(JSON.stringify(V.card));draft.fields=Object.assign({kind:'wedding',opening:'love',font:'messiri',photoPlace:'none',showInviters:true,showNoPhoto:true},draft.fields);
+  render();
+}
+
+function render(){
+  const s=V.stats,ed=V.editable,sc=V.schedule;
+  const pend=V.guests.filter(g=>g.state==='pending').length;
+  let h=`<div class="top"><div><div class="crumb"><a href="/my">حسابي</a> / <a href="/my-booking?id=${encodeURIComponent(V.bookingId)}">الحجز</a> / الدعوات</div><h1>${esc(V.event.title||'الدعوات الإلكترونية')}</h1><div class="meta"><span><i data-i="calendar"></i>${esc(V.event.dateAr)} · ${esc(V.event.timeAr)}</span>${V.event.venue?`<span><i data-i="pin"></i>${esc(V.event.venue)}</span>`:''}</div></div>
+  <div style="text-align:left"><span class="pill p-k">الباقة: إلى ${ar(V.tier)} شخص</span><div class="muted" style="font-size:13px;margin-top:8px">${sc.started?'<span class="pill p-ok">الإرسال شغال</span>':'<span class="pill p-wait">ما بدأ الإرسال</span>'}</div></div></div>`;
+  h+=`<div class="iv-stats">
+   <div class="box dark"><b>${ar(s.people)}<small style="font-size:16px"> / ${ar(V.tier)}</small></b><span>شخص مدعو</span><div class="ivbar" style="background:#333"><i style="width:${Math.min(100,s.people/V.tier*100)}%;background:var(--gold)"></i></div></div>
+   <div class="box"><b style="color:#3E7C59">${ar(s.yesPeople)}</b><span>مؤكد حضورهم (${ar(s.yes)} دعوة)</span></div>
+   <div class="box"><b style="color:#A4473B">${ar(s.no)}</b><span>معتذر</span></div>
+   <div class="box"><b>${ar(s.waiting)}</b><span>ما ردوا للحين</span></div>
+   <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
+  if(!sc.started&&ed) h+=setup();
+  const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0]];
+  h+=`<div class="iv-tabs">${tabs.map(([k,t,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</div>`;
+  h+=`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
+  if(!ed) h=`<div class="note warn">انتهت المناسبة، الصفحة للعرض فقط.</div>`+h;
+  app.innerHTML=h;fillIcons(app);
+  if(tab==='card'&&draft.mode!=='upload') drawCard();
+}
+function setup(){
+  const st=[[!!V.event.title,'اكتب اسم المناسبة','card'],[V.card.approved,'صمم البطاقة أو ارفعها واعتمدها','card'],[V.guests.some(g=>g.state!=='reserve'),'أضف الضيوف (أو خل الأهل يضيفون)','guests']];
+  const ready=st.every(x=>x[0]);
+  return `<div class="box" style="background:#fbf6ec"><h3>خطوات قبل الإرسال</h3><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${st.map(([ok,t,k],i)=>`<a href="#${k}" data-tab="${k}" class="chk" style="color:inherit;text-decoration:none"><span class="pill ${ok?'p-ok':'p-wait'}">${ok?'✓':ar(i+1)}</span>${t}</a>`).join('')}
+  <button class="btn ${ready?'g':'o'} sm" data-start ${ready?'':'disabled'} style="margin-inline-start:auto">ابدأ الإرسال <span data-i="arrow"></span></button></div>
+  <p class="muted" style="font-size:13.5px;margin:10px 0 0">لما تبدأ، تنرسل الدعوات حسب المواعيد (أول رسالة ${IV.when(V.schedule.steps[0].at)}). ما نرسل بين ١٠ الليل و٩ الصبح.</p></div>`;
+}
+
+/* ---------- guests ---------- */
+function guests(){
+  const ed=V.editable,F={all:'الكل',yes:'مؤكد',invited:'ما رد',no:'معتذر',ready:'بانتظار الإرسال',pending:'بانتظار موافقتك',reserve:'احتياط'};
+  const dl={};V.delegates.forEach(d=>dl[d.id]=d);
+  let list=V.guests.filter(g=>flt==='all'||g.state===flt);
+  if(q) list=list.filter(g=>g.name.includes(q)||g.phone.includes(q.replace(/\D/g,'')||'¤'));
+  const pend=V.guests.filter(g=>g.state==='pending');
+  let h='';
+  if(pend.length&&ed) h+=`<div class="note warn" style="margin:0 0 14px;align-items:center"><span>في ${ar(pend.length)} ${pend.length>2&&pend.length<11?'ضيوف':'ضيف'} أضافهم الأهل وينتظرون موافقتك.</span><span style="margin-inline-start:auto;display:flex;gap:8px"><button class="btn k sm" data-appr="1">وافق على الكل</button><button class="btn o sm" data-flt="pending">راجعهم</button></span></div>`;
+  h+=`<div class="tb"><div class="flt">${Object.entries(F).map(([k,t])=>{const n=k==='all'?V.guests.length:V.guests.filter(g=>g.state===k).length;return (n||k==='all')?`<button data-flt="${k}" class="${flt===k?'on':''}">${t} ${ar(n)}</button>`:'';}).join('')}</div>
+  <input class="in" id="q" placeholder="ابحث بالاسم أو الرقم" value="${esc(q)}" style="max-width:220px;padding:8px 12px;font-size:14px"></div>`;
+  h+=list.length?`<table class="ivt"><thead><tr><th>الضيف</th><th>الرقم</th><th>العدد</th><th>أضافه</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(g=>`<tr>
+   <td><b>${esc(g.name)}</b>${g.replaces?' <span class="pill p-res">بديل</span>':''}${g.read&&g.state==='invited'?' <small class="muted">قرأ الرسالة</small>':''}</td>
+   <td><span class="ph">${IV.phone(g.phone)}</span></td>
+   <td>${ed&&!g.by?`<input class="n" type="number" min="1" max="20" value="${g.allowed}" data-allow="${g.id}">`:ar(g.allowed)}</td>
+   <td class="muted" style="font-size:13px">${g.by?esc((dl[g.by]||{}).name||g.side||'الأهل'):'أنت'}</td>
+   <td>${IV.pill(g)}${g.inside?` <span class="pill p-k">دخل ${ar(g.inside)}</span>`:''}</td>
+   <td class="act">${ed?(g.state==='pending'?`<button data-ok="${g.id}">موافقة</button><button data-rej="${g.id}">رفض</button>`:
+     ['invited','no','ready'].includes(g.state)?`<button data-yes="${g.id}">سجل حضور</button>`:'')+(g.state==='yes'?`<button data-nope="${g.id}">سجل اعتذار</button>`:'')+`<button data-rm="${g.id}" title="حذف">حذف</button>`:''}</td></tr>`).join('')}</tbody></table>`
+   :`<p class="muted" style="text-align:center;padding:20px 0">${V.guests.length?'ما في ضيوف بهالفلتر.':'ما أضفت ضيوف للحين.'}</p>`;
+  if(!ed) return h;
+  h+=`<form class="addg" id="addf"><div><label>اسم الضيف</label><input class="in" name="name" maxlength="80" required placeholder="مثال: أم خالد"></div>
+   <div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
+   <div><label>العدد</label><input class="in" name="allowed" type="number" min="1" max="20" value="1"></div>
+   <label class="chk"><input type="checkbox" name="reserve">احتياط</label>
+   <button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
+   <p class="muted" style="font-size:13px;margin:8px 0 0">الباقي لك: <b>${IV.people(Math.max(0,V.room))}</b>. العدد = الضيف ومرافقينه. الاحتياط ما ينحسب، وياخذ مكان أي أحد يعتذر تلقائياً.</p>
+   <details style="margin-top:16px"><summary class="gold" style="cursor:pointer">إضافة قائمة كاملة (لصق من إكسل أو ملف CSV)</summary>
+   <p class="muted" style="font-size:13.5px">كل ضيف بسطر: الاسم، الرقم، العدد. تقدر تنسخ الأعمدة من إكسل وتلصقها هني مباشرة.</p>
+   <textarea class="in" id="bulk" rows="6" style="width:100%;font-family:inherit" placeholder="أم خالد، 99001122، 3&#10;نورة العلي، 66112233، 2"></textarea>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ملف CSV<input type="file" id="csv" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+   <label class="chk"><input type="checkbox" id="bres">كلهم احتياط</label><button class="btn k sm" id="bulkgo" type="button">أضف القائمة</button><span class="muted" id="bmsg" style="font-size:13.5px"></span></div></details>`;
+  return h;
+}
+
+/* ---------- family helpers ---------- */
+function family(){
+  const ed=V.editable,ds=V.delegates;
+  let h=`<h3>الأهل يضيفون ضيوفهم <small>كل واحد ياخذ رابط على الواتساب ويضيف إلى العدد اللي تحدده</small></h3>`;
+  h+=ds.length?`<table class="ivt"><thead><tr><th>الاسم</th><th>الجهة</th><th>الرقم</th><th>المستخدم</th><th>المراجعة</th><th></th></tr></thead><tbody>${ds.map(d=>`<tr>
+   <td><b>${esc(d.name)}</b><br><small class="muted">${d.opened?'فتح الرابط ✓':d.sent?'انرسل له الرابط':'بينرسل الرابط قريب'}</small></td><td>${esc(d.side)}</td><td><span class="ph">${IV.phone(d.phone)}</span></td>
+   <td style="min-width:130px">${ar(d.used)} من ${ed?`<input class="n" type="number" min="${Math.max(1,d.used)}" value="${d.quota}" data-quota="${d.id}">`:ar(d.quota)}<div class="ivbar"><i style="width:${Math.min(100,d.used/d.quota*100)}%;background:var(--gold)"></i></div></td>
+   <td>${ed?`<label class="chk"><input type="checkbox" data-rev="${d.id}" ${d.review?'checked':''}>أراجع قبل الإرسال</label>`:d.review?'نعم':'لا'}${d.pending?` <span class="pill p-res">${ar(d.pending)} بانتظارك</span>`:''}</td>
+   <td class="act">${ed?`<button data-resend="${d.id}">أرسل الرابط مرة ثانية</button><button data-drm="${d.id}">إلغاء</button>`:''}</td></tr>`).join('')}</tbody></table>`
+   :`<p class="muted">ما أضفت أحد للحين. مثال: أم العروس ١٠٠ شخص، أم المعرس ١٠٠ شخص.</p>`;
+  if(!ed) return h;
+  h+=`<form class="addg" id="delf" style="grid-template-columns:1.2fr 1.1fr 1fr 90px auto auto"><div><label>الاسم</label><input class="in" name="name" required maxlength="60" placeholder="أم العروس"></div>
+   <div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
+   <div><label>الجهة</label><select class="in" name="side"><option>أهل العروس</option><option>أهل المعرس</option><option>الأصدقاء</option><option>أخرى</option></select></div>
+   <div><label>العدد</label><input class="in" name="quota" type="number" min="1" max="${Math.max(1,V.room)}" required value="${Math.min(50,Math.max(1,V.room))}"></div>
+   <label class="chk"><input type="checkbox" name="review">أراجع قبل الإرسال</label><button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
+   <p class="muted" style="font-size:13px;margin:8px 0 0">الباقي لك بعد حصص الأهل: <b>${IV.people(Math.max(0,V.room))}</b>. الرابط خاص بالشخص، وإذا ألغيته يوقف فوراً.</p>`;
+  return h;
+}
+
+/* ---------- card ---------- */
+function card(){
+  const ed=V.editable,f=draft.fields,T=INVCARD.TPL;
+  const chips=(key,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button type="button" data-f="${key}" data-v="${v}" class="${String(f[key]??'')===v?'on':''}">${t}</button>`).join('')}</div>`;
+  let h=`<div class="addg" style="grid-template-columns:1.3fr 1.3fr auto;margin:0 0 20px"><div><label>اسم المناسبة (يطلع بالرسائل)</label><input class="in" id="evt" maxlength="80" value="${esc(V.event.title)}" placeholder="مثال: زفاف سارة ومحمد"></div>
+   <div><label>رابط الموقع على الخريطة (اختياري)</label><input class="in" id="evm" dir="ltr" value="${esc(V.event.mapUrl)}" placeholder="https://maps.google.com/..."></div>${ed?`<button class="btn k sm" id="evsave" type="button">حفظ</button>`:''}</div>`;
+  h+=V.card.approved?`<div class="note" style="margin:0 0 18px"><span class="pill p-ok">✓ معتمدة</span> البطاقة معتمدة وجاهزة للإرسال. أي تعديل يحتاج اعتماد من جديد.</div>`:'';
+  h+=`<div class="mode"><button type="button" data-mode="design" class="${draft.mode!=='upload'?'on':''}"><span class="ic"><span data-i="star"></span></span><span><b>صمم على الموقع</b>اختر قالب وعدل النصوص والألوان، أو خل قالبنا الأساسي</span></button>
+   <button type="button" data-mode="upload" class="${draft.mode==='upload'?'on':''}"><span class="ic"><span data-i="doc"></span></span><span><b>عندي تصميم جاهز</b>ارفع البطاقة صورة (JPG أو PNG) وتنرسل مثل ما هي</span></button></div>`;
+  if(draft.mode==='upload'){
+    h+=`<div class="design" style="grid-template-columns:1fr 360px"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (٤:٥). الملف PDF؟ صوره كصورة أول.</span></label>
+     <p class="muted" style="font-size:13.5px">بيانات المناسبة (التاريخ، المكان، الوقت) تطلع بصفحة الدعوة والتذكيرات من الحجز.</p>
+     ${ed&&V.card.image&&V.card.mode==='upload'?`<button class="btn g" id="approve" type="button" ${V.card.approved?'disabled':''}>${V.card.approved?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
+     <div class="prev">${V.card.image&&V.card.mode==='upload'?`<img src="${esc(photoSrc(V.card.image))}" alt="البطاقة">`:'<div class="drop" style="aspect-ratio:4/5;display:grid;place-items:center">المعاينة</div>'}</div></div>`;
+    return h;
+  }
+  h+=`<div class="gal">${Object.entries(T).map(([k,t])=>`<button type="button" data-tpl="${k}" class="${draft.template===k?'on':''}"><canvas data-mini="${k}"></canvas>${t.name}${t.base?' <small class="gold">(الأساسي)</small>':''}</button>`).join('')}</div>`;
+  const wed=['wedding','milka','engage'].includes(f.kind);
+  h+=`<div class="design"><div><h4>النصوص</h4>
+   <div class="fld"><label>نوع المناسبة</label>${chips('kind',[['wedding','زفاف'],['milka','ملكة'],['engage','خطوبة'],['grad','تخرج'],['birthday','ميلاد'],['other','أخرى']])}</div>
+   ${wed?`<div class="fld"><label>اسم العروس</label><input class="in" data-in="bride" maxlength="40" value="${esc(f.bride||'')}"></div><div class="fld"><label>اسم المعرس</label><input class="in" data-in="groom" maxlength="40" value="${esc(f.groom||'')}"></div>`
+     :`<div class="fld"><label>العنوان الكبير</label><input class="in" data-in="title" maxlength="40" value="${esc(f.title||'')}" placeholder="${esc(V.event.title)}"></div>`}
+   <div class="fld"><label>الداعين</label><input class="in" data-in="inviters" maxlength="60" value="${esc(f.inviters||'')}" placeholder="مثال: عائلة العلي وعائلة الصالح"></div>
+   <div class="fld"><label>العبارة</label>${chips('opening',[['love','بكل الحب'],['honor','يتشرفون'],['god','بمشيئة الله'],['custom','أكتبها بنفسي']])}${f.opening==='custom'?`<input class="in" data-in="openingCustom" maxlength="120" value="${esc(f.openingCustom||'')}" style="margin-top:8px">`:''}</div>
+   <div class="fld"><label>آية أو بيت شعر (اختياري)</label><input class="in" data-in="verse" maxlength="120" value="${esc(f.verse||'')}" placeholder="وَخَلَقْنَاكُمْ أَزْوَاجًا"></div></div>
+   <div class="prev"><canvas id="cv"></canvas>
+   ${ed?`<button class="btn g" id="approve" type="button" style="width:100%;margin-top:14px" ${V.card.approved&&!dirty()?'disabled':''}>${V.card.approved&&!dirty()?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
+   <div><h4>الشكل</h4>
+   <div class="fld"><label>اللون</label><div class="sw">${Object.entries(INVCARD.PAL).map(([k,p])=>`<button type="button" data-f="color" data-v="${k}" class="${(f.color||T[draft.template].pal)===k?'on':''}" style="background:${p.bg}" title="${k}"></button>`).join('')}</div></div>
+   <div class="fld"><label>الخط</label>${chips('font',[['messiri','المسيري'],['readex','ريدكس'],['cinzel','Cinzel']])}</div>
+   <div class="fld"><label>صورة (اختياري)</label>${chips('photoPlace',[['none','بدون'],['top','دائرة فوق'],['middle','بالوسط'],['bg','خلفية كاملة']])}
+   ${f.photoPlace&&f.photoPlace!=='none'&&ed?`<label class="btn o sm" style="margin-top:8px;cursor:pointer">${draft.photo?'غير الصورة':'ارفع صورة'}<input type="file" id="upphoto" accept="image/*" hidden></label>`:''}</div>
+   <label class="tg">اسم الداعين على البطاقة<input type="checkbox" data-t="showInviters" ${f.showInviters!==false?'checked':''}></label>
+   <label class="tg">"مناسبة خاصة بدون تصوير"<input type="checkbox" data-t="showNoPhoto" ${f.showNoPhoto?'checked':''}></label></div></div>`;
+  return h;
+}
+const dirty=()=>JSON.stringify({m:draft.mode,t:draft.template,f:draft.fields})!==JSON.stringify({m:V.card.mode,t:V.card.template,f:V.card.fields});
+const cardData=(tpl)=>({template:tpl||draft.template,fields:tpl?Object.assign({},draft.fields,{color:''}):draft.fields,photo:photoSrc(draft.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue}});
+let drawT=0;
+function drawCard(){
+  clearTimeout(drawT);drawT=setTimeout(async()=>{
+    const cv=document.getElementById('cv');if(cv) await INVCARD.draw(cv,cardData());
+    for(const c of document.querySelectorAll('canvas[data-mini]')){ if(!c._d){c._d=1;await INVCARD.draw(c,cardData(c.dataset.mini));} }
+  },120);
+}
+async function approveCard(){
+  const title=(document.getElementById('evt')||{}).value||V.event.title;
+  if(!title.trim()){IV.toast('اكتب اسم المناسبة أول.',true);document.getElementById('evt').focus();return;}
+  const b=document.getElementById('approve');b.disabled=true;b.textContent='جاري الاعتماد…';
+  try{
+    if(title!==V.event.title) await IV.api('host',{id,action:'event',data:{title,mapUrl:(document.getElementById('evm')||{}).value||''}});
+    if(draft.mode!=='upload'){
+      await IV.api('host',{id,action:'card',data:{mode:'design',template:draft.template,fields:draft.fields}});
+      const cv=document.createElement('canvas');await INVCARD.draw(cv,cardData());
+      await IV.api('host',{id,action:'cardImage',data:{kind:'card',data:cv.toDataURL('image/jpeg',0.9)}});
+    }
+    V=await IV.api('host',{id,action:'approveCard'});
+    draft.mode=V.card.mode;IV.toast('البطاقة معتمدة ✓');render();
+  }catch(e){IV.toast(e.message,true);render();}
+}
+
+/* ---------- schedule ---------- */
+function schedule(){
+  const sc=V.schedule,ed=V.editable;
+  let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ الحفلة، وتقدر تعدلها</small></h3><div class="steps">`;
+  sc.steps.forEach((s,i)=>{
+    const [t,d]=STEP[s.key];
+    h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5>${t}</h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
+     <div>${s.key==='r1'?`<span class="muted" style="font-size:13px">بعد ${ar(s.after)} أيام من الدعوة</span>`:`<input type="datetime-local" data-at="${s.key}" value="${kwIn(s.at)}" ${ed?'':'disabled'}>`}</div>
+     <label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label>
+     <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?`<button class="sn" data-now="${s.key}">أرسل الحين</button>`:''}</div></div>`;
+  });
+  h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
+   <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل الحفلة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
+   <div class="fld"><label>الضيوف اللي ينضافون بعد بدء الإرسال</label><div class="chips">${[['now','تنرسل لهم فوراً'],['batch','دفعة يومية الساعة ٧ م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div></div>
+   <div><label class="tg">الاحتياط ياخذ مكان المعتذر تلقائياً<input type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
+   <label class="tg">ملخص الردود كل صبح على الواتساب<input type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
+   <p class="muted" style="font-size:13px">ما نرسل أي رسالة بين ١٠ الليل و٩ الصبح، تتأجل لـ ٩ الصبح.</p>
+   ${ed?(sc.started?`<button class="btn o sm" data-pause>إيقاف الإرسال مؤقتاً</button>`:`<button class="btn g sm" data-start>ابدأ الإرسال <span data-i="arrow"></span></button>`):''}</div></div>`;
+  return h;
+}
+
+/* ---------- event day ---------- */
+function door(){
+  const s=V.stats;
+  return `<h3>يوم الحفلة <small>فريقنا يمسح بطاقة الدخول على الباب</small></h3>
+  <div class="iv-stats" style="grid-template-columns:repeat(3,1fr)"><div class="box dark"><b>${ar(s.inside)}</b><span>دخلوا</span></div><div class="box" style="background:var(--ivory)"><b>${ar(s.yesPeople)}</b><span>متوقع حضورهم</span></div><div class="box" style="background:var(--ivory)"><b>${ar(Math.max(0,s.yesPeople-s.inside))}</b><span>باقي</span></div></div>
+  <div class="note"><span data-i="qr" style="width:22px;height:22px;color:var(--gold);flex:none"></span><span>رابط الماسح للفريق (يفتح كاميرا الهاتف):<br><a class="gold" dir="ltr" href="${esc(V.scanUrl)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(V.scanUrl)}</a> <button class="sn" data-copy="${esc(V.scanUrl)}" style="all:unset;cursor:pointer;color:var(--gold);margin-inline-start:8px">نسخ</button></span></div>
+  <p class="muted" style="font-size:13.5px">كل بطاقة تدخل عدد الأشخاص المؤكد فقط، ومرة وحدة. الضيوف اللي بقائمة الاستثناء يطلعون للفريق عند المسح.</p>
+  <h4 style="font-family:'El Messiri';margin:18px 0 8px">آخر عمليات المسح</h4>
+  ${V.scans.length?`<table class="ivt"><tbody>${V.scans.map(x=>`<tr><td>${esc(x.name||'بطاقة غير معروفة')}</td><td>${x.ok?`<span class="pill p-ok">دخل ${ar(x.n||1)}</span>`:`<span class="pill p-no">${({used:'مستخدمة',declined:'معتذر',not_confirmed:'ما أكد',unknown:'غير معروفة'})[x.why]||'مرفوض'}</span>`}</td><td class="muted">${IV.when(x.at)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ما في مسح للحين.</p>'}`;
+}
+
+/* ---------- events ---------- */
+app.addEventListener('click',async(e)=>{
+  const t=e.target.closest('button,a[data-tab]');if(!t)return;
+  const d=t.dataset;
+  if(d.tab){e.preventDefault();tab=d.tab;history.replaceState(null,'','#'+tab);render();return;}
+  if(d.flt){flt=d.flt;tab='guests';render();return;}
+  if(d.start!==undefined){if(confirmBox('نبدأ الإرسال؟ الدعوات بتنرسل حسب المواعيد.'))act('start',{},'بدأ الإرسال ✓');return;}
+  if(d.pause!==undefined){act('pause',{},'وقف الإرسال');return;}
+  if(d.appr){act('approveGuests',{yes:true},'تمت الموافقة ✓');return;}
+  if(d.ok){act('approveGuests',{ids:[d.ok],yes:true},'تمت الموافقة ✓');return;}
+  if(d.rej){act('approveGuests',{ids:[d.rej],yes:false},'انحذف');return;}
+  if(d.yes){const g=V.guests.find(x=>x.id===d.yes);act('rsvp',{id:d.yes,yes:true,count:g.allowed},'انسجل حضوره ✓');return;}
+  if(d.nope){act('rsvp',{id:d.nope,yes:false},'انسجل اعتذاره');return;}
+  if(d.rm){const g=V.guests.find(x=>x.id===d.rm);if(confirmBox('نحذف '+g.name+'؟'))act('removeGuest',{id:d.rm},'انحذف');return;}
+  if(d.resend){act('editDelegate',{id:d.resend,resend:true},'بينرسل الرابط مرة ثانية');return;}
+  if(d.drm){const x=V.delegates.find(y=>y.id===d.drm);if(confirmBox('نلغي رابط '+x.name+'؟ الضيوف اللي أضافهم يبقون.'))act('removeDelegate',{id:d.drm},'انلغى');return;}
+  if(d.now){if(confirmBox('نرسل "'+STEP[d.now][0]+'" الحين؟'))act('sendNow',{step:d.now},'بتنرسل خلال دقايق');return;}
+  if(d.late){act('schedule',{lateMode:d.late},'انحفظ ✓');return;}
+  if(d.copy){navigator.clipboard.writeText(d.copy).then(()=>IV.toast('انسخ ✓'));return;}
+  if(d.mode){draft.mode=d.mode;render();return;}
+  if(d.tpl){draft.template=d.tpl;draft.fields.color='';render();return;}
+  if(d.f){draft.fields[d.f]=d.v;render();return;}
+  if(t.id==='approve'){approveCard();return;}
+  if(t.id==='evsave'){act('event',{title:document.getElementById('evt').value,mapUrl:document.getElementById('evm').value},'انحفظ ✓');return;}
+  if(t.id==='bulkgo'){bulkAdd();return;}
+});
+const confirmBox=(m)=>window.confirm(m);
+app.addEventListener('input',(e)=>{
+  const t=e.target;
+  if(t.id==='q'){q=t.value.trim();const pos=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);return;}
+  if(t.dataset.in){draft.fields[t.dataset.in]=t.value;drawCard();const b=document.getElementById('approve');if(b){b.disabled=false;b.innerHTML='اعتمد البطاقة <span data-i="check"></span>';}}
+});
+app.addEventListener('change',async(e)=>{
+  const t=e.target,d=t.dataset;
+  if(d.allow){act('editGuest',{id:d.allow,allowed:+t.value},'انحفظ ✓');return;}
+  if(d.quota){act('editDelegate',{id:d.quota,quota:+t.value},'انحفظ ✓');return;}
+  if(d.rev){act('editDelegate',{id:d.rev,review:t.checked},'انحفظ ✓');return;}
+  if(d.t){draft.fields[d.t]=t.checked;drawCard();return;}
+  if(d.on){act('schedule',{steps:{[d.on]:{on:t.checked}}},'انحفظ ✓');return;}
+  if(d.at){act('schedule',{steps:{[d.at]:{at:kwOut(t.value)}}},'انحفظ ✓');return;}
+  if(t.id==='rd'){act('schedule',{rsvpDays:+t.value},'انحفظ ✓');return;}
+  if(t.id==='ra'){act('schedule',{reserveAuto:t.checked},'انحفظ ✓');return;}
+  if(t.id==='sm'){act('schedule',{summary:t.checked},'انحفظ ✓');return;}
+  if(t.id==='csv'&&t.files[0]){const txt=await t.files[0].text();document.getElementById('bulk').value=txt;return;}
+  if((t.id==='upcard'||t.id==='upphoto')&&t.files[0]){
+    IV.toast('جاري الرفع…');
+    try{const data=await INVCARD.shrink(t.files[0],t.id==='upcard'?1600:1200);
+      const r=await IV.api('host',{id,action:'card',data:{mode:t.id==='upcard'?'upload':'design'}});
+      V=await IV.api('host',{id,action:'cardImage',data:{kind:t.id==='upcard'?'card':'photo',data}});
+      if(t.id==='upphoto')draft.photo=V.card.photo;IV.toast('انرفعت ✓');render();
+    }catch(err){IV.toast(err.message,true);}
+  }
+});
+app.addEventListener('submit',async(e)=>{
+  e.preventDefault();const f=new FormData(e.target);
+  if(e.target.id==='addf'){
+    const r=await act('addGuests',{guests:[{name:f.get('name'),phone:IV.cleanPhone(f.get('phone')),allowed:+f.get('allowed')||1,reserve:!!f.get('reserve')}]},'انضاف ✓');
+    if(r){const n=document.querySelector('#addf [name=name]');if(n)n.focus();}
+  }
+  if(e.target.id==='delf'){
+    act('addDelegate',{name:f.get('name'),phone:IV.cleanPhone(f.get('phone')),side:f.get('side'),quota:+f.get('quota'),review:!!f.get('review')},'انضاف، وبينرسل له الرابط على الواتساب ✓');
+  }
+});
+async function bulkAdd(){
+  const p=IV.parseList(document.getElementById('bulk').value),m=document.getElementById('bmsg');
+  if(!p.list.length){m.textContent='ما لقينا أسماء وأرقام بالقائمة.';return;}
+  const res=document.getElementById('bres').checked;
+  p.list.forEach(g=>g.reserve=res);
+  const r=await act('addGuests',{guests:p.list},'انضاف '+ar(p.list.length)+' ضيف ✓');
+  if(r&&p.errs.length) IV.toast('انضافوا، وفي سطور ما فهمناها: '+p.errs.map(ar).join('، '),true);
+}
+load();
+</script>
+</body>
+</html>

@@ -36,18 +36,24 @@ function render(){
   h+=st.i<0?`<div class="box" style="text-align:center"><span class="chip x">هالحجز ملغي</span></div>`:`<div class="stat">${STEPS.map((t,i)=>`<div class="${i<st.i?'done':i===st.i?'on':''}">${t}</div>`).join('')}</div>`;
   // left column (in RTL: first = right)
   h+=`<div class="cols"><div>`;
+  if(b.invitesTier){const iv=b.invites;h+=`<div class="box" style="background:var(--black);color:#fff"><h3 style="color:#fff">الدعوات الإلكترونية <small style="color:#bdb3a2">إلى ${ar(b.invitesTier)} شخص</small></h3>
+  ${iv?`<div class="kv" style="border-color:#333"><span style="color:#bdb3a2">مؤكد حضورهم</span><b style="color:var(--gold)">${ar(iv.yesPeople)}</b></div><div class="kv" style="border-color:#333"><span style="color:#bdb3a2">معتذر · ما رد</span><b>${ar(iv.no)} · ${ar(iv.waiting)}</b></div>`:'<p style="color:#bdb3a2;margin:0 0 12px;font-size:15px">صمم البطاقة، أضف ضيوفك، وخل الأهل يضيفون ضيوفهم.</p>'}
+  <a class="btn g sm" href="/invitations?id=${encodeURIComponent(b.id)}" style="margin-top:12px">افتح صفحة الدعوات <span data-i="arrow"></span></a></div>`;}
+  const inv=b.service==='invites';
+  if(!inv){
   h+=`<div class="box"><h3>قائمة الاستثناء <small>${ar(ex.length)} ${ex.length>2&&ex.length<11?'أسماء':'اسم'}${ed?' · تقدر تعدل إلى يوم الحفلة':''}</small></h3>
   <div id="exl">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<span class="ex"><span class="exn"><b>${esc(e.n)}</b>${e.p?`<small class="muted" dir="ltr">${ACC.exPhone(e.p)}</small>`:''}</span>${ed?`<button data-del="${i}" aria-label="حذف ${esc(e.n)}"><i data-i="x"></i></button>`:''}</span>`;}).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">ما في أسماء للحين.</p>'}</div>
   ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="60" placeholder="اسم الضيف" required><input class="in" id="exp" type="tel" inputmode="numeric" maxlength="8" placeholder="رقم الموبايل" dir="ltr" required><button class="btn k sm" type="submit">إضافة <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
   <p class="muted" style="font-size:14px;margin:12px 0 0">هالضيوف ياخذون ملصق خاص وما تنغطى كاميرات هواتفهم. <span class="saved" id="exs"></span></p></div>`;
   h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم الحفلة':''} <span class="saved" id="drs"></span></small></h3>
   <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n,l])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>`;
+  }
   h+=`<div class="box"><h3>تفاصيل الحفلة <small>للتعديل <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">كلمنا واتساب</a></small></h3>
   <div class="kv"><span class="muted">التاريخ</span><b>${ACC.shortDate(b.date)} · ${ACC.time(b.time)}</b></div>
   <div class="kv"><span class="muted">المكان</span><b>${esc(ACC.venue(b))}</b></div>
   ${b.address?`<div class="kv"><span class="muted">العنوان</span><b style="text-align:left;word-break:break-word">${esc(b.address)}</b></div>`:''}
-  <div class="kv"><span class="muted">عدد الضيوف</span><b>${ar(b.guests)} ضيف</b></div>
-  <div class="kv"><span class="muted">فريق الخدمة</span><b>${ACC.staff(b)}</b></div></div>`;
+  ${inv?`<div class="kv"><span class="muted">الخدمة</span><b>الدعوات الإلكترونية فقط</b></div>`:`<div class="kv"><span class="muted">عدد الضيوف</span><b>${ar(b.guests)} ضيف</b></div>
+  <div class="kv"><span class="muted">فريق الخدمة</span><b>${ACC.staff(b)}</b></div>`}</div>`;
   h+=`</div><div>`;
   h+=`<div class="box"><h3>الدفع</h3>
   <div class="kv"><span class="muted">الإجمالي</span><b>${kd(b.total)}</b></div>
@@ -65,7 +71,7 @@ function render(){
   h+=`</div></div>`;
   const app=document.getElementById('app');app.innerHTML=h;fillIcons(app);
   window.SITE.then((s)=>{const w=s.contact&&s.contact.whatsapp;app.querySelectorAll('[data-c=whatsapp]').forEach((a)=>{if(w)a.href='https://wa.me/'+w;else a.classList.add('hide');});});
-  if(!ed)return;
+  if(!ed||B.service==='invites')return;
   app.querySelectorAll('[data-del]').forEach((x)=>x.onclick=()=>{const l=ex.slice();l.splice(+x.dataset.del,1);B.exclusions=l;render();save({exclusions:l},'exs');});
   document.getElementById('exf').onsubmit=(e)=>{e.preventDefault();const n=document.getElementById('exn').value.trim().replace(/ · /g,' '),ph=document.getElementById('exp').value.replace(/[٠-٩]/g,(c)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(!n)return;if(ph.length!==8){flash('exs','اكتب رقم موبايل من ٨ أرقام.',true);document.getElementById('exp').focus();return;}const l=ex.concat(n+' · '+ph);B.exclusions=l;render();document.getElementById('exn').focus();save({exclusions:l},'exs');};
   app.querySelectorAll('[data-dress]').forEach((x)=>x.onclick=()=>{if(B.dress===x.dataset.dress)return;B.dress=x.dataset.dress;render();save({dress:B.dress},'drs');});

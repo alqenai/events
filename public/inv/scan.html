@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماسح الدخول · كفراتي إيفنتس</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+<link rel="stylesheet" href="/assets/inv.css">
+</head>
+<body data-nofooter data-nowa>
+<script src="/assets/js/icons.js"></script>
+<main class="acc" style="padding-top:20px"><div class="wrap scan" id="app" style="max-width:520px"><div class="load">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/inv.js"></script>
+<script src="/assets/js/vendor/jsQR.js"></script>
+<script>
+const {esc,ar,people}=IV;
+const k=new URLSearchParams(location.search).get('k')||'';
+const app=document.getElementById('app');
+let S=null,last='',lastAt=0,busy=false,stream=null,det=null;
+const WHY={used:'مستخدمة من قبل',declined:'الضيف معتذر',not_confirmed:'ما أكد حضوره',unknown:'بطاقة غير معروفة'};
+async function load(){
+  try{S=await IV.api('scan',null,{k});shell();}
+  catch(e){app.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">${esc(e.message)}</h3></div>`;}
+}
+function shell(){
+  app.innerHTML=`<div class="box" style="background:var(--black);color:#fff;padding:18px 20px"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${esc(S.event.title||'المناسبة')}</b><br><small style="color:#bdb3a2">${esc(S.event.dateAr)}</small></div>
+   <div style="text-align:left"><b id="inside" style="font-family:Cinzel;font-size:30px;color:var(--gold)">${ar(S.inside)}</b><small style="color:#bdb3a2"> / ${ar(S.expected)}</small><br><small style="color:#bdb3a2">دخلوا</small></div></div></div>
+   <video id="v" playsinline muted hidden></video><canvas id="c" hidden></canvas>
+   <div id="cam" style="text-align:center;margin-top:10px"><button class="btn g" id="go">شغل الكاميرا <span data-i="qr"></span></button></div>
+   <div id="res"></div>
+   <form id="man" style="display:flex;gap:8px;margin-top:14px"><input class="in" id="code" dir="ltr" placeholder="أو اكتب الرمز" style="flex:1"><button class="btn k sm">تحقق</button></form>
+   <div class="box" style="margin-top:16px"><h3>آخر الداخلين</h3><div id="log"></div></div>`;
+  fillIcons(app);log();
+}
+function log(){
+  document.getElementById('log').innerHTML=S.scans.length?`<table class="ivt"><tbody>${S.scans.slice(0,15).map(x=>`<tr><td>${esc(x.name||'—')}</td><td>${x.ok?`<span class="pill p-ok">دخل ${ar(x.n||1)}</span>`:`<span class="pill p-no">${WHY[x.why]||'مرفوض'}</span>`}</td><td class="muted" style="font-size:12.5px">${IV.when(x.at)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ما في مسح للحين.</p>';
+}
+async function check(code){
+  code=String(code||'').trim();if(!code||busy)return;
+  if(code===last&&Date.now()-lastAt<4000)return;
+  last=code;lastAt=Date.now();busy=true;
+  const box=document.getElementById('res');
+  try{
+    const r=await IV.api('scan',{k,code});
+    if(navigator.vibrate)navigator.vibrate(r.ok?80:[60,60,60]);
+    box.innerHTML=r.ok?`<div class="res ok"><h3 style="color:#3E7C59">✓ أهلاً ${esc(r.name)}</h3><p style="margin:0;font-size:18px">يدخل <b>${people(r.took)}</b>${r.allowed>1?` <span class="muted">(${ar(r.inside)} من ${ar(r.allowed)})</span>`:''}</p>${r.side?`<p class="muted" style="margin:4px 0 0">${esc(r.side)}</p>`:''}
+      ${r.excluded?`<div class="note warn" style="margin-top:10px"><b>بقائمة الاستثناء: حط له الملصق الخاص ولا تغطي الكاميرا.</b></div>`:''}</div>`
+     :`<div class="res no"><h3 style="color:#A4473B">✕ ${WHY[r.why]||'مرفوض'}</h3>${r.name?`<p style="margin:0;font-size:17px">${esc(r.name)}</p>`:''}<p class="muted" style="margin:4px 0 0">${esc(r.message||'')}</p></div>`;
+    S=await IV.api('scan',null,{k});document.getElementById('inside').textContent=ar(S.inside);log();
+  }catch(e){box.innerHTML=`<div class="res no"><h3>${esc(e.message)}</h3></div>`;}
+  finally{busy=false;}
+}
+async function camera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const v=document.getElementById('v');v.hidden=false;v.srcObject=stream;await v.play();
+    document.getElementById('cam').hidden=true;
+    if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']});}catch(e){det=null;}}
+    const c=document.getElementById('c'),x=c.getContext('2d',{willReadFrequently:true});
+    const loop=async()=>{
+      if(v.readyState>=2&&!busy){
+        try{
+          if(det){const r=await det.detect(v);if(r[0])check(r[0].rawValue);}
+          else{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(r)check(r.data);}
+        }catch(e){/* next frame */}
+      }
+      setTimeout(loop,250);
+    };
+    loop();
+  }catch(e){IV.toast('ما قدرنا نشغل الكاميرا. اسمح للمتصفح يستخدمها، أو اكتب الرمز.',true);}
+}
+app.addEventListener('click',(e)=>{if(e.target.closest('#go'))camera();});
+app.addEventListener('submit',(e)=>{e.preventDefault();const i=document.getElementById('code');last='';check(i.value);i.value='';});
+load();
+</script>
+</body>
+</html>

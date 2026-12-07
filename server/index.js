@@ -99,21 +99,36 @@ function totalFor(guests) { return config.coverPrice == null ? null : r3(guests 
 function staffFor(g) { return g <= 200 ? 2 : g <= 300 ? 3 : 4; }
 const extraOf = (v) => Math.max(0, Math.min(config.maxExtraStaff, Math.round(Number(v) || 0)));
 
-async function quote(guests, extra = 0) {
+const tierOf = (v) => (config.invitePrices[Math.round(Number(v))] ? Math.round(Number(v)) : 0);
+/* service 'covers' (with an optional e-invitations package) or 'invites' (the package alone: no covers, no deposit) */
+async function quote(guests, extra = 0, tier = 0, service = 'covers') {
+  tier = tierOf(tier);
+  const inv = tier ? config.invitePrices[tier] : 0;
+  if (service === 'invites') {
+    if (backendOn()) {
+      try { const q = await dash('GET', `/quote?service=invites&invitesTier=${tier}`); if (q.total != null) return { service, guests: 0, invitesTier: tier, invitesPrice: q.invitesPrice, total: q.total, deposit: 0 }; }
+      catch (e) { console.error('quote via dashboard failed', e.message); }
+    }
+    return { service, guests: 0, invitesTier: tier, invitesPrice: inv, total: inv, deposit: 0 };
+  }
   let base = totalFor(guests), deposit = config.deposit;
   if (backendOn()) {
     try {
-      const q = await dash('GET', `/quote?guests=${guests}&extraStaff=${extra}`);
+      const q = await dash('GET', `/quote?guests=${guests}&extraStaff=${extra}&invitesTier=${tier}`);
       if (q.deposit != null) deposit = q.deposit;
-      // newer dashboards include the extra staff in their total
-      if (q.extraStaff !== undefined && q.total != null) return { guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)), total: q.total, deposit };
+      // newer dashboards include the extra staff (and the invitations package) in their total
+      if (q.extraStaff !== undefined && q.total != null) {
+        const withInv = q.invitesTier !== undefined;
+        return { guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)),
+          invitesTier: tier, invitesPrice: withInv ? q.invitesPrice || 0 : inv, total: withInv ? q.total : r3(q.total + inv), deposit };
+      }
       base = q.total;
     }
     catch (e) { console.error('quote via dashboard failed', e.message); }
   }
   const extraTotal = r3(extra * config.extraStaffPrice);
-  return { guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal,
-    total: base == null ? null : r3(base + extraTotal), deposit };
+  return { guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal, invitesTier: tier, invitesPrice: inv,
+    total: base == null ? null : r3(base + extraTotal + inv), deposit };
 }
 
 /* covers taken per day; never who booked */
@@ -137,8 +152,11 @@ async function availability(from, to) {
 function cleanBooking(b) {
   const errors = [];
   if (!b || typeof b !== 'object') return { errors: ['invalid_body'] };
-  const guests = Math.round(Number(b.guests));
+  const service = b.service === 'invites' ? 'invites' : 'covers';
+  const guests = service === 'invites' ? 0 : Math.round(Number(b.guests));
   const o = {
+    service,
+    invitesTier: tierOf(b.invitesTier),
     date: String(b.date || ''),
     guests,
     name: txt(b.name, 80),
@@ -151,14 +169,17 @@ function cleanBooking(b) {
     notes: txt(b.notes, 1000),
   };
   if (!isDay(o.date) || o.date <= today()) errors.push('date');
-  if (!(guests >= config.minGuests && guests <= config.maxGuests)) errors.push('guests');
+  if (service === 'invites') { if (!o.invitesTier) errors.push('invitesTier'); }
+  else if (!(guests >= config.minGuests && guests <= config.maxGuests)) errors.push('guests');
   if (o.name.length < 2) errors.push('name');
   if (!/^\+?\d{8,15}$/.test(o.phone)) errors.push('phone');
   if (o.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) errors.push('email');
-  if (!o.venueType) errors.push('venueType');
+  if (!o.venueType && service !== 'invites') errors.push('venueType');
   if (o.venue.length < 2) errors.push('venue');
   if (!b.agree) errors.push('agree');
-  o.extraStaff = extraOf(b.extraStaff);
+  o.extraStaff = service === 'invites' ? 0 : extraOf(b.extraStaff);
+  if (service === 'invites') o.dress = '';
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.time || ''))) o.time = String(b.time);
   return { booking: o, errors };
 }
 
@@ -323,19 +344,82 @@ async function handleAccount(req, res, p) {
   return sendJson(res, 404, { error: 'not_found' });
 }
 
+/* ---------- e-invitations (dashboard: server/invites.js) ----------
+   The host's page uses their sign-in cookie; guests (/i/<code>), family helpers (/d/<code>) and the door scanner
+   (/scan?k=) use their own secret code. Pictures of the cards are served at /c/<file> for WhatsApp and the pages. */
+const code = (v) => (/^[A-Za-z0-9_-]{10,40}$/.test(String(v || '')) ? String(v) : '');
+async function handleInv(req, res, url) {
+  const p = url.pathname;
+  if (!backendOn()) return sendJson(res, 503, { error: 'off', message: 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
+  const ip = ipOf(req);
+  const big = p === '/api/inv/host' ? 7 * 1024 * 1024 : 64 * 1024;
+  const body = req.method === 'POST' ? await readBody(req, big).then((t) => JSON.parse(t || '{}')).catch(() => null) : {};
+  if (body === null) return sendJson(res, 400, { error: 'invalid_json', message: 'الملف كبير أو غير صالح.' });
+  const D = '/invites/';
+  try {
+    if (p === '/api/inv/host') {
+      const token = tokenOf(req);
+      if (!token) return sendJson(res, 401, { error: 'login' });
+      if (token === DEMO) return req.method === 'GET' ? sendJson(res, 404, { error: 'demo', message: 'الحساب التجريبي ما فيه دعوات.' }) : demoNo(res);
+      const id = txt(req.method === 'GET' ? url.searchParams.get('id') : body.id, 60);
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'host?token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id), null, 15000));
+      if (tooMany(ip, 'invhost', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
+      return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data: body.data || {} }, 30000));
+    }
+    if (p === '/api/inv/guest') {
+      const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
+      if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الدعوة غير موجودة.' });
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'guest?t=' + t));
+      if (tooMany(ip, 'invreply', 60)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثيرة، جرب بعد شوي.' });
+      return sendJson(res, 200, await dash('POST', D + 'guest', { t, yes: !!body.yes, count: Math.round(Number(body.count) || 0) }));
+    }
+    if (p === '/api/inv/delegate') {
+      const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
+      if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'delegate?t=' + t));
+      if (tooMany(ip, 'invdel', 300)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
+      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data: body.data || {} }, 20000));
+    }
+    if (p === '/api/inv/scan') {
+      const k = code(req.method === 'GET' ? url.searchParams.get('k') : body.k);
+      if (!k) return sendJson(res, 404, { error: 'not_found', message: 'رابط الماسح غير صالح.' });
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'scan?k=' + k));
+      return sendJson(res, 200, await dash('POST', D + 'scan', { k, code: txt(body.code, 200), n: Math.round(Number(body.n) || 0) }));
+    }
+  } catch (e) {
+    if (e.status === 401 && p === '/api/inv/host') setToken(res, null);
+    return accErr(res, e);
+  }
+  return sendJson(res, 404, { error: 'not_found' });
+}
+/* a card picture from the dashboard (WhatsApp fetches it for the invite's header) */
+async function cardPic(res, name) {
+  if (!/^[cp][A-Za-z0-9_-]{8,20}\.(jpg|png|webp)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
+  try {
+    const r = await fetch(config.dashboardApiUrl + '/invites/card?f=' + name, { headers: { 'X-Api-Key': config.dashboardApiKey }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) { res.writeHead(404); return res.end(); }
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.writeHead(200, { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Content-Length': buf.length });
+    return res.end(buf);
+  } catch (e) { console.error('card picture failed', e.message); res.writeHead(502); return res.end(); }
+}
+
 async function handleApi(req, res, url) {
   const p = url.pathname;
   if (p.startsWith('/api/account/')) return handleAccount(req, res, p);
+  if (p.startsWith('/api/inv/')) return handleInv(req, res, url);
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
-    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests, extraStaffPrice: config.extraStaffPrice, maxExtraStaff: config.maxExtraStaff });
+    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests, extraStaffPrice: config.extraStaffPrice, maxExtraStaff: config.maxExtraStaff, invitePrices: config.invitePrices });
   }
 
   if (req.method === 'GET' && p === '/api/quote') {
+    const tier = tierOf(url.searchParams.get('invites'));
+    if (url.searchParams.get('service') === 'invites') return tier ? sendJson(res, 200, await quote(0, 0, tier, 'invites')) : sendJson(res, 422, { error: 'invitesTier' });
     const g = Math.round(Number(url.searchParams.get('guests')));
     if (!(g >= config.minGuests && g <= config.maxGuests)) return sendJson(res, 422, { error: 'guests' });
-    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra'))));
+    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra')), tier));
   }
 
   if (req.method === 'GET' && p === '/api/availability') {
@@ -354,15 +438,15 @@ async function handleApi(req, res, url) {
 
     const av = await availability(booking.date, booking.date);
     const free = av.days[booking.date] ? av.days[booking.date].free : config.coversPerDay;
-    if (free < booking.guests) return sendJson(res, 409, { error: 'full', free });
+    if (booking.guests && free < booking.guests) return sendJson(res, 409, { error: 'full', free });
 
     const extra = booking.extraStaff; // sent as its own field too (dashboard field extraStaff, 0-4)
-    const q = await quote(booking.guests, extra);
+    const q = await quote(booking.guests, extra, booking.invitesTier, booking.service);
     if (backendOn()) {
       try {
         const r = await dash('POST', '/bookings', booking, 25000);
         const b = r.booking || {};
-        return sendJson(res, 201, { ref: b.order || b.id, date: booking.date, guests: booking.guests, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit, payUrl: safePayUrl(b.payUrl) });
+        return sendJson(res, 201, { ref: b.order || b.id, date: booking.date, guests: booking.guests, service: booking.service, invitesTier: booking.invitesTier, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit, payUrl: safePayUrl(b.payUrl) });
       } catch (e) {
         console.error('booking forward failed', e.message);
         if (e.status && e.status < 500 && e.status !== 401 && e.status !== 403) return sendJson(res, 422, { error: 'rejected', detail: e.message });
@@ -380,8 +464,12 @@ async function handleApi(req, res, url) {
   return sendJson(res, 404, { error: 'not_found' });
 }
 
+/* invitation pages: /i/<code> guest, /d/<code> family helper, /scan door scanner, /invitations host (Arabic) */
+const INV_PAGES = [[/^\/i\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/invite.html'], [/^\/d\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/delegate.html'], [/^\/scan\/?$/, '/inv/scan.html'], [/^\/invitations\/?$/, '/inv/host.html']];
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
+  const ip = INV_PAGES.find(([re]) => re.test(rel));
+  if (ip) rel = ip[1];
   if (rel === '/en') { res.writeHead(301, { Location: '/en/' + url.search }); return res.end(); }
   if (rel.endsWith('/')) rel += 'index.html';
   if (!path.extname(rel)) rel += '.html'; // /book -> /book.html
@@ -408,6 +496,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+    if (url.pathname.startsWith('/c/')) return await cardPic(res, url.pathname.slice(3));
     return serveStatic(req, res, url);
   } catch (e) {
     console.error(e);
