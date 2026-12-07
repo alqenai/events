@@ -475,6 +475,7 @@ async function handleApi(req, res, url) {
 }
 
 /* invitation pages: /i/<code> guest, /d/<code> family helper, /scan door scanner, /invitations host (Arabic) */
+const ASSET_VER = Date.now().toString(36);
 const INV_PAGES = [[/^\/i\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/invite.html'], [/^\/d\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/delegate.html'], [/^\/scan\/?$/, '/inv/scan.html'], [/^\/invitations\/?$/, '/inv/host.html']];
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
@@ -498,7 +499,8 @@ function serveStatic(req, res, url) {
     const ext = path.extname(file);
     const cache = ext === '.html' ? 'no-cache' : (rel.startsWith('/assets/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
     res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache });
-    res.end(data);
+    /* pages ask for this deploy's CSS and JS (?v=), so a browser never mixes a new page with yesterday's cached files */
+    res.end(ext === '.html' ? String(data).replace(/((?:href|src)=["'])(\/assets\/[^"'?#]+\.(?:css|js))(["'])/g, '$1$2?v=' + ASSET_VER + '$3') : data);
   });
 }
 
