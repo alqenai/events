@@ -121,3 +121,14 @@
 .rv-t input.in{padding:7px 10px;font-size:14px;width:100%}.rv-t td{padding:6px 8px}.rv-x td{background:#fbeeec}.rv-x input[data-k=phone]{border-color:#c0392b}.rv-bad{color:#b3372a;display:block;font-size:12px;margin-top:3px}h4 .rv-bad{display:inline}
 .rv-del{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.rv-b{display:flex;gap:10px;margin-top:14px}
 @media (max-width:600px){.rv-t th:first-child,.rv-t td:first-child{display:none}.rv{padding:12px}}
+
+/* sending progress bar */
+.sendp{margin:0 0 18px;background:#fff}.sendp.on{border:1px solid var(--gold)}
+.sendp .sp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.sendp .sp-h>div{display:flex;align-items:center;gap:10px}.sendp .sp-h b{font-size:18px}.sendp .sp-h .muted{font-size:14px}.sendp .sp-h .muted b{font-size:14px;color:var(--black)}
+.sendp .dot{width:10px;height:10px;border-radius:50%;background:#3E7C59;box-shadow:0 0 0 5px rgba(62,124,89,.15)}.sendp.off .dot{background:#b9b2a5;box-shadow:0 0 0 5px rgba(0,0,0,.05)}.sendp.done .dot{background:var(--gold);box-shadow:0 0 0 5px rgba(184,146,78,.15)}
+.sendp.on .dot{animation:spd 1.6s ease-in-out infinite}@keyframes spd{50%{box-shadow:0 0 0 8px rgba(62,124,89,.05)}}
+.sendp .sp-n{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px}.sendp .sp-n b{font-family:Cinzel,serif;font-size:34px}.sendp .sp-n em{font-style:normal;margin-inline-start:auto;font-family:Cinzel,serif;color:var(--gold);font-size:20px}
+.sendp .sp-bar{height:12px;border-radius:9px;background:var(--sand);overflow:hidden;display:flex}.sendp .sp-bar i{display:block;height:100%;background:var(--gold);transition:width .6s}.sendp.off .sp-bar i{background:#cdb88f}.sendp .sp-bar i.fl{background:#A4473B}
+.sendp .sp-f{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px}.sendp .sp-last{margin-inline-start:auto}
+.sendp .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:middle;background:var(--gold)}.sendp.off .lg{background:#cdb88f}.sendp .lg.fl{background:#A4473B}.sendp .lg.l{background:var(--sand)}
+@media(max-width:640px){.sendp .sp-last{margin-inline-start:0;width:100%}}

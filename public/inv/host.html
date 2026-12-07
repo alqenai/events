@@ -59,6 +59,7 @@ function render(){
    <div class="box"><b>${ar(s.waiting)}</b><span>ما ردوا للحين</span></div>
    <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
+  h+=sendBox();
   const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0],['log','سجل الواتساب',0]];
   h+=`<div class="iv-tabs">${tabs.map(([k,t,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</div>`;
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
@@ -66,6 +67,24 @@ function render(){
   app.innerHTML=h;fillIcons(app);
   if(tab==='card'&&draft.mode!=='upload') drawCard();
 }
+/* progress bar while invitations go out (Ali, 7 Dec): one message about every 10 seconds, paused at quiet hours */
+function ago(ts){const s=Math.max(1,Math.round((Date.now()-ts)/1000));const m=Math.round(s/60),u=(n,a,b)=>n>=3&&n<=10?a:b;return s<60?`قبل ${s} ${u(s,'ثواني','ثانية')}`:s<3600?`قبل ${m} ${u(m,'دقايق','دقيقة')}`:IV.when(ts);}
+function sendBox(){
+  const p=V.sending;if(!p||!p.total)return '<div id="sendp"></div>';
+  const pc=Math.round((p.sent+p.failed)/p.total*100),w=(n)=>(n/p.total*100).toFixed(2)+'%';
+  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
+  const foot=p.quiet?'ما نرسل من 10 بالليل إلى 9 الصبح عشان ما نزعج الضيوف':p.lastAt?`آخر رسالة: ${esc(p.lastName)}، ${ago(p.lastAt)}${p.done?'':` · رسالة كل ${p.gapSec} ثواني تقريباً`}`:`رسالة كل ${p.gapSec} ثواني تقريباً`;
+  return `<div id="sendp" class="box sendp ${head[0]}">
+   <div class="sp-h"><div><span class="dot"></span><b>${head[1]}</b></div><span class="muted">${head[2]}</span></div>
+   <div class="sp-n"><b>${p.sent+p.failed}</b><span class="muted">من ${p.total} رسالة</span><em>${pc}%</em></div>
+   <div class="sp-bar"><i style="width:${w(p.sent)}"></i>${p.failed?`<i class="fl" style="width:${w(p.failed)}"></i>`:''}</div>
+   <div class="sp-f"><span><i class="lg"></i>انرسلت ${p.sent}</span>${p.failed?`<span><i class="lg fl"></i>ما وصلت ${p.failed}</span>`:''}${p.left?`<span><i class="lg l"></i>باقي ${p.left}</span>`:''}<span class="muted sp-last">${foot}</span></div></div>`;
+}
+/* refresh only the bar every 15 seconds while sending, so nothing the host is typing is lost */
+setInterval(async()=>{
+  if(!V||!V.sending||V.sending.done||document.hidden||busy)return;
+  try{const r=await IV.api('host',null,{id});V.sending=r.sending;V.stats=r.stats;V.log=r.log;const el=document.getElementById('sendp');if(el)el.outerHTML=sendBox();}catch(e){}
+},15000);
 function setup(){
   const st=[[!!V.event.title,'اكتب اسم المناسبة','card'],[V.card.approved,'صمم البطاقة أو ارفعها واعتمدها','card'],[V.guests.some(g=>g.state!=='reserve'),'أضف الضيوف (أو خل الأهل يضيفون)','guests'],[V.paid!==false,'ادفع قيمة الدعوات كاملة','pay']];
   const ready=st.every(x=>x[0]);

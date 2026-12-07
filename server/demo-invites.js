@@ -92,6 +92,7 @@ function build(b, now) {
     log: logFor(gs, delegates.map((x) => Object.assign({ sentAt: started ? plan.invite - DAY : now - 20 * 3600000 }, x)), now, started ? 3 : 5,
       { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', dateAr: arDate(date), venue: b.venue, rsvpAr: arDate(rsvpBy) }),
     editable: false,
+    sending: started ? { sent: 62, failed: 2, left: 36, total: 100, done: false, lastAt: now - 8000, lastName: 'أم خالد', gapSec: 10, quiet: false, resumeAt: 0, etaMin: 7 } : null,
   };
 }
 
