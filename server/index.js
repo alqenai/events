@@ -203,12 +203,40 @@ const accErr = (res, e) => {
 };
 const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)cavaraty\.com$/.test(x.hostname) ? x.href : null; } catch { return null; } };
 
+
+/* ---------- demo account ----------
+   Mobile 00000000 signs in without a WhatsApp code and shows made-up, read-only bookings (for showing customers). */
+const DEMO = 'demo-0000000000';
+const isDemoPhone = (v) => /^(965)?0{8}$/.test(String(v || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''));
+function demoMe() {
+  const d = (n) => { const x = new Date(Date.now() + 3 * 3600000 + n * 86400000); return x.toISOString().slice(0, 10); };
+  return {
+    demo: true, name: 'حساب تجريبي', phone: '96500000000',
+    bookings: [
+      { id: 'DEMO-1', order: 'S00001', date: d(5), time: '19:30', guests: 300, venue: 'فندق تجريبي · قاعة الياسمين', venueType: 'فندق', staff: 3, extraStaff: 1, dress: 'أسود',
+        total: 405, deposit: 100, depositPaid: true, paid: 505, balance: 0, status: 'confirmed', editable: false, payUrl: null,
+        exclusions: ['أم العروس', 'أخت العروس'], invoices: [{ name: 'INV/DEMO/0001', url: null }] },
+      { id: 'DEMO-2', order: 'S00002', date: d(24), time: '19:30', guests: 150, venue: 'منزل · الشويخ', venueType: 'منزل', staff: 2, extraStaff: 0, dress: 'بيج',
+        total: 187.5, deposit: 100, depositPaid: true, paid: 100, balance: 187.5, payBy: d(17), status: 'tentative', editable: false, payUrl: null,
+        exclusions: [], invoices: [] },
+      { id: 'DEMO-3', order: 'S00003', date: d(-30), time: '19:30', guests: 200, venue: 'فندق تجريبي · القاعة الكبرى', venueType: 'فندق', staff: 2, extraStaff: 0, dress: 'أسود',
+        total: 250, deposit: 100, depositPaid: true, paid: 350, balance: 0, deduction: 3, refund: 97, status: 'deposit_returned', editable: false, payUrl: null,
+        exclusions: [], invoices: [{ name: 'INV/DEMO/0003', url: null }] },
+    ],
+  };
+}
+const demoNo = (res) => sendJson(res, 403, { error: 'demo', message: 'هذا حساب تجريبي للعرض فقط، ما تقدر تعدل عليه.' });
+
 async function handleAccount(req, res, p) {
   if (!backendOn()) return sendJson(res, 503, { error: 'off', message: 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
   const ip = ipOf(req);
   const body = req.method === 'POST' ? await readBody(req, 16 * 1024).then((t) => JSON.parse(t || '{}')).catch(() => null) : {};
   if (body === null) return sendJson(res, 400, { error: 'invalid_json' });
 
+  if (req.method === 'POST' && p === '/api/account/start' && isDemoPhone(body.phone)) {
+    setToken(res, DEMO, 0);
+    return sendJson(res, 200, { ok: true, demo: true, name: 'حساب تجريبي' });
+  }
   if (req.method === 'POST' && p === '/api/account/start') {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone);
@@ -260,11 +288,15 @@ async function handleAccount(req, res, p) {
   }
   const token = tokenOf(req);
   if (p === '/api/account/logout') {
-    if (token) await dash('POST', '/logout', { token }).catch(() => {});
+    if (token && token !== DEMO) await dash('POST', '/logout', { token }).catch(() => {});
     setToken(res, null);
     return sendJson(res, 200, { ok: true });
   }
   if (!token) return sendJson(res, 401, { error: 'login' });
+  if (token === DEMO) {
+    if (req.method === 'GET' && p === '/api/account/me') return sendJson(res, 200, demoMe());
+    return demoNo(res);
+  }
   try {
     if (req.method === 'GET' && p === '/api/account/me') {
       const r = await dash('GET', '/me?token=' + encodeURIComponent(token));
