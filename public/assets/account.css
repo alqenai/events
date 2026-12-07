@@ -36,7 +36,8 @@
 .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--sand)}.kv:last-child{border:0}
 .ex{display:inline-flex;gap:8px;align-items:center;background:var(--ivory);border-radius:999px;padding:6px 8px 6px 14px;margin:0 0 8px 8px;font-size:15px}
 .ex i{width:16px;height:16px;display:block;color:var(--muted)}
-.addrow{display:flex;gap:10px;margin-top:8px}.addrow .in{flex:1}
+.addrow{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.addrow .in{flex:1;min-width:140px}.addrow #exp{flex:0 1 150px}
+.ex small{font-size:13px}
 .dress{display:flex;gap:12px;flex-wrap:wrap}.dress div{text-align:center;font-size:12px}
 .dress i{display:block;width:38px;height:38px;border-radius:50%;border:1px solid #ddd;margin:0 auto 5px;outline-offset:3px}
 .dress .on i{outline:2px solid var(--gold)}
@@ -84,3 +85,13 @@
 .exb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 [dir=ltr] .odoo .btn{margin-right:0;margin-left:auto}[dir=ltr] .f[style*="text-align:right"]{text-align:left!important}
 [dir=ltr] .pwrow .in{padding-left:16px;padding-right:70px}[dir=ltr] .pwrow .lnk{left:auto;right:12px}
+
+/* exclusion list: compact 3-column cards */
+#exl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#exl>p{grid-column:1/-1}
+#exl .ex{margin:0;border-radius:10px;padding:7px 10px;justify-content:space-between;align-items:flex-start;font-size:14px;min-width:0}
+#exl .exn{display:flex;flex-direction:column;min-width:0}
+#exl .exn b{font-weight:500;line-height:1.4}
+#exl .exn small{font-size:12px;white-space:nowrap;text-align:right;letter-spacing:-.01em}
+[dir=ltr] #exl .exn small{text-align:left}
+@media (max-width:560px){#exl{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking summary · Cavaraty Events</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+body{background:#ECE6DA}
+.bar{display:flex;gap:12px;justify-content:center;padding:18px 12px}
+.doc{background:#fff;max-width:794px;margin:0 auto 40px;padding:44px 48px;box-shadow:0 10px 40px rgba(0,0,0,.08);color:var(--black);font-size:15px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:22px;border-bottom:2px solid var(--gold)}
+.dh img{height:34px}
+.dh .ref{text-align:right}
+.dh .ref .en{font-family:Cinzel,serif;color:var(--gold);font-size:12px;letter-spacing:.2em}
+.dh .ref b{font-family:Cinzel,serif;font-size:22px;display:block}
+.dh .ref small{color:var(--muted)}
+.doc h1{font-family:'El Messiri',serif;font-size:26px;margin:26px 0 4px}
+.chip{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:2px 12px;font-size:13px}
+.sec{margin-top:26px}
+.sec h2{font-family:'El Messiri',serif;font-size:17px;margin:0 0 10px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--sand)}
+.kv span{color:var(--muted)}
+.kv b{font-weight:500;text-align:right}
+.tot{background:var(--ivory);padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.tot b{font-size:22px}
+.xt{width:100%;border-collapse:collapse}.xt th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;border-bottom:1px solid var(--sand);padding:6px 8px}.xt td{padding:7px 8px;border-bottom:1px solid var(--sand)}.xt td:first-child,.xt th:first-child{width:34px;color:var(--muted)}
+[dir=ltr] .xt th{text-align:right}
+.terms{font-size:13px;color:var(--muted);line-height:1.9;margin:0;padding-inline-start:18px}
+.df{margin-top:30px;padding-top:16px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.load{text-align:center;padding:80px 0;color:var(--muted)}
+@media (max-width:640px){.doc{padding:26px 18px}.grid{grid-template-columns:1fr}.dh img{height:26px}}
+@media print{body{background:#fff}.bar{display:none}.doc{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}}
+.xg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+.xg>div{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--sand);font-size:14px}
+.xg .i{color:var(--muted);min-width:16px}.xg b{font-weight:500;display:block}.xg small{color:var(--muted);font-size:12px;display:block;text-align:left}
+[dir=ltr] .xg small{text-align:right}
+@media (max-width:640px){.xg{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="bar"><a class="btn o sm" id="back" href="/en/my">Back</a><button class="btn g sm" type="button" onclick="print()">Download PDF</button></div>
+<div class="doc" id="app"><div class="load">Loading…</div></div>
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/account.js"></script>
+<script>
+const {esc,kd,ar}=ACC;const id=new URLSearchParams(location.search).get('id');
+document.getElementById('back').href=(document.documentElement.lang==='en'?'/en':'')+'/en/my-booking?id='+encodeURIComponent(id||'');
+ACC.api('me').then((me)=>{
+  const b=(me.bookings||[]).find((x)=>String(x.id)===String(id));
+  const app=document.getElementById('app');
+  if(!b){app.innerHTML='<div class="load">We couldn’t find this booking.</div>';return;}
+  const st=ACC.state(b),ref=b.order||b.id,ex=Array.isArray(b.exclusions)?b.exclusions:[];
+  const dr=ACC.DRESS.find((d)=>d[1]===b.dress);
+  const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+  document.title=ref+' · Cavaraty Events';
+  let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>Issued ${ACC.longDate(today)}</small></div></div>`;
+  h+=`<h1>Booking summary</h1><span class="chip">${st.t}</span>`;
+  const inv=(Array.isArray(b.invoices)?b.invoices:[]).filter((v)=>v.state!=='cancel').map((v)=>v.name).filter(Boolean);
+  h+=`<div class="sec"><h2>References</h2><div class="grid"><div class="kv"><span>Reference</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>Booking no.</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>Invoices</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
+  h+=`<div class="sec"><h2>Customer</h2><div class="grid"><div class="kv"><span>Name</span><b>${esc(me.name||'—')}</b></div><div class="kv"><span>Mobile</span><b dir="ltr">${me.phone?'+'+esc(me.phone):'—'}</b></div></div></div>`;
+  h+=`<div class="sec"><h2>Event details</h2><div class="grid">
+  <div class="kv"><span>Date</span><b>${ACC.longDate(b.date)}</b></div>
+  <div class="kv"><span>Team arrives</span><b>${ACC.time(b.time||'19:30')}</b></div>
+  <div class="kv"><span>Venue</span><b>${esc(ACC.venue(b))}</b></div>
+  <div class="kv"><span>Guests</span><b>${b.guests} guests</b></div>
+  <div class="kv"><span>Service team</span><b>${ACC.staff(b)}</b></div>
+  <div class="kv"><span>Staff dress colour</span><b>${dr?`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:6px"></i>${dr[2]}`:esc(b.dress||'—')}</b></div>
+  ${b.address?`<div class="kv" style="grid-column:1/-1"><span>Address</span><b>${esc(b.address)}</b></div>`:''}</div></div>`;
+  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><div><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
+  h+=`<div class="sec"><h2>Payment</h2>
+  <div class="kv"><span>Service total</span><b>${kd(b.total)}</b></div>
+  <div class="kv"><span>Deposit (refunded after the event)</span><b>${kd(b.deposit)}${b.depositPaid?' · Paid':' · unpaid'}</b></div>
+  ${b.depositPaidAt?`<div class="kv"><span>Deposit paid on</span><b>${ACC.longDate(b.depositPaidAt)}</b></div>`:''}
+  <div class="kv"><span>Paid</span><b>${kd(b.paid||0)}</b></div>
+  ${b.balancePaidAt?`<div class="kv"><span>Balance paid on</span><b>${ACC.longDate(b.balancePaidAt)}</b></div>`:''}
+  ${b.payBy&&b.balance>0?`<div class="kv"><span>Full payment due</span><b>${ACC.longDate(b.payBy)}</b></div>`:''}
+  ${b.refund!=null?`<div class="kv"><span>Deposit returned</span><b>${kd(b.refund)}${b.deduction?' (deduction '+kd(b.deduction)+')':''}</b></div>`:''}
+  ${b.refundedAt?`<div class="kv"><span>Deposit returned on</span><b>${ACC.longDate(b.refundedAt)}</b></div>`:''}
+  <div class="tot"><span>${b.balance>0?'Balance':'Status'}</span><b>${b.balance>0?kd(b.balance):'Paid in full ✓'}</b></div></div>`;
+  h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
+  <li>The Cavaraty Events team arrives at 7:30 pm and stays until the event ends.</li>
+  <li>Full payment is due 7 days before the event; the booking is then confirmed.</li>
+  <li>The deposit is refunded the next working day, in full or minus 1.500 KD for each damaged or missing cover.</li>
+  <li>You can edit the exclusion list and dress colour from your account until the event day.</li></ul></div>`;
+  h+=`<div class="df"><span>events.cavaraty.com</span><span>Cavaraty Events</span></div>`;
+  app.innerHTML=h;
+}).catch((e)=>{document.getElementById('app').innerHTML='<div class="load">'+esc(e.message)+'</div>';});
+</script>
+</body>
+</html>
