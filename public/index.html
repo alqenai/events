@@ -21,9 +21,9 @@
 .h .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:center;min-height:720px}
 .t h1,.t h2{font-size:60px;line-height:1.22;margin:12px 0 14px}
 /* the two services (Ali, 7 Dec 2026): first thing on the page */
-.sv2{background:#fff;padding:70px 0 80px}
+.sv2{background:#fff;padding:36px 0 80px}
 .sv2 .hd{text-align:center;max-width:760px;margin:0 auto 42px}
-.sv2 .hd h1{font-size:clamp(36px,5vw,54px);line-height:1.25;margin:10px 0 12px}
+.sv2 .hd h1{font-size:clamp(36px,5vw,54px);line-height:1.25;margin:0 0 12px}
 .sv2 .hd p{color:var(--muted);font-size:18.5px;margin:0}
 .sv2 .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .sv2 .s{position:relative;border-radius:26px;padding:36px 34px 32px;overflow:hidden;display:flex;flex-direction:column;min-height:520px}
@@ -36,7 +36,7 @@
 .sv2 li i{width:28px;height:28px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}.sv2 li i svg{width:15px;height:15px}
 .sv2 .ft{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
 .sv2 .pr{font-size:13.5px;color:#8a8275;flex-basis:100%;margin-bottom:6px}.sv2 .pr b{display:block;font-family:'El Messiri';font-size:26px;color:var(--gold);line-height:1.2}
-.sv2 .art.ic2{position:absolute;top:34px;left:34px;width:120px;height:120px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)}
+.sv2 .art.ic2{position:absolute;top:34px;inset-inline-end:34px;width:120px;height:120px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)}
 .sv2 .art.ic2:after{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:50%}
 .sv2 .art.ic2 svg{width:56px;height:56px;stroke-width:1.4}
 .sv2 .s.k .art.ic2{background:rgba(184,146,78,.08)}.sv2 .s.i .art.ic2{background:#fff}
@@ -44,7 +44,7 @@
 .sv2 .both a{color:var(--gold);font-weight:500}
 .eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:#6F675C}.eyebrow b{font-family:'Cinzel';color:var(--gold);letter-spacing:2px;font-weight:400}
 @media (max-width:900px){.sv2 .two{grid-template-columns:1fr}.sv2 .s{min-height:0}}
-@media (max-width:560px){.sv2{padding:46px 0 56px}.sv2 .s{padding:28px 22px 24px}.sv2 .s h2{font-size:27px;max-width:none}.sv2 .s .d{max-width:none}.sv2 ul{max-width:none}.sv2 .art.ic2{width:72px;height:72px;top:24px;left:22px}.sv2 .art.ic2:after{inset:6px}.sv2 .art.ic2 svg{width:34px;height:34px}.sv2 .s h2{max-width:72%}.sv2 .ft .btn{flex:1;justify-content:center}}
+@media (max-width:560px){.sv2{padding:26px 0 56px}.sv2 .s{padding:28px 22px 24px}.sv2 .s h2{font-size:27px;max-width:none}.sv2 .s .d{max-width:none}.sv2 ul{max-width:none}.sv2 .art.ic2{width:72px;height:72px;top:24px;inset-inline-end:22px}.sv2 .art.ic2:after{inset:6px}.sv2 .art.ic2 svg{width:34px;height:34px}.sv2 .s h2{max-width:72%}.sv2 .ft .btn{flex:1;justify-content:center}}
 .t p{font-size:19px;color:var(--muted);margin:0 0 30px;max-width:520px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .note2{display:flex;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:14px 18px;margin-top:30px;max-width:520px;border-right:3px solid var(--gold)}
@@ -144,7 +144,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <script src="/assets/js/icons.js"></script>
 
 <section class="sv2"><div class="wrap">
- <div class="hd"><div class="en gold" style="font-size:14px;letter-spacing:3px">Cavaraty Events</div><h1>خدمتين لحفلتك</h1><p>تغطية كاميرات هواتف الضيوف، ودعوات إلكترونية بالواتساب. احجز وحدة منهم أو الثنتين مع بعض.</p></div>
+ <div class="hd"><h1>خدمتين لمناسبتك</h1><p>تغطية كاميرات هواتف الضيوف، ودعوات إلكترونية بالواتساب. احجز وحدة منهم أو الثنتين مع بعض.</p></div>
  <div class="two">
   <div class="s k"><div class="no">01</div><h2>تغطية كاميرات الهواتف للمناسبات</h2><p class="d">نغطي كاميرات هواتف ضيوفك عند الدخول، وفريقنا يرافق حفلتك إلى النهاية.</p>
    <ul><li><i data-i="camoff"></i>الكاميرا الأمامية والخلفية مغطاة</li><li><i data-i="whats"></i>واتساب والاتصالات تشتغل عادي</li><li><i data-i="hanger"></i>فريق موظفات بلون ثيم حفلتك</li><li><i data-i="list"></i>قائمة استثناء لضيوف تختارهم</li></ul>
@@ -285,7 +285,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
   <p style="text-align:center;margin-top:26px"><a class="btn o sm" href="/faq">كل الأسئلة <span data-i="arrow"></span></a></p>
 </div></section>
 
-<section class="cta2"><div class="wrap"><h2 style="font-size:clamp(30px,5vw,40px)">جاهز لحفلتك؟</h2><div class="div" style="margin-bottom:28px"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div>
+<section class="cta2"><div class="wrap"><h2 style="font-size:clamp(30px,5vw,40px)">جاهز لمناسبتك؟</h2><div class="div" style="margin-bottom:28px"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div>
  <div class="ctas" style="justify-content:center"><a class="btn g" href="/book?service=covers">احجز التغطية <span data-i="arrow"></span></a><a class="btn g" href="/book?service=invites">احجز الدعوات <span data-i="arrow"></span></a><a class="btn o hide" data-c="whatsapp" target="_blank" rel="noopener">تواصل واتساب</a></div></div></section>
 
 <script src="/assets/js/site.js"></script>

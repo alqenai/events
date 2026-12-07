@@ -10,7 +10,7 @@ from i18n_en import T
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
 OUT = os.path.join(ROOT, 'en')
-PAGES = r'(?:book|how|pricing|addons|faq|contact|terms|login|my|my-booking)'
+PAGES = r'(?:book|covering|e-invitations|how|pricing|addons|faq|contact|terms|login|my|my-booking)'
 KEEP = ["'٠١٢٣٤٥٦٧٨٩'", '[٠-٩]', 'عربي']  # code that must stay as is
 ARD = '٠١٢٣٤٥٦٧٨٩'
 
