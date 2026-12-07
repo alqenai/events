@@ -25,7 +25,7 @@
 <div class="f" style="text-align:left"><label for="phone">Mobile number</label><div class="ph"><span>+965</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
 <button class="btn g" type="submit">Send code on WhatsApp <span data-i="arrow"></span></button>
 <div class="err" id="e1" role="alert"></div>
-<p class="small">We’ll send a 4-digit code on WhatsApp. No password needed.</p>
+<p class="small">We’ll send a 6-digit code on WhatsApp. No password needed.</p>
 </form>
 <form id="s3" class="hide" novalidate>
 <div class="f" style="text-align:left"><label for="email">Email</label><input class="in" id="email" type="email" autocomplete="username" dir="ltr" placeholder="name@example.com" required></div>
@@ -53,7 +53,7 @@
 <form class="auth hide" id="s2" novalidate>
 <div class="badge" style="background:#fff;border:1.5px solid var(--gold)"><span data-i="whats"></span></div>
 <h1>Enter the code</h1><p class="sub">We sent a sign-in code on WhatsApp to<br><b dir="ltr" id="shown" style="color:var(--black)"></b> · <a class="gold" href="#" id="chg">Change number</a></p>
-<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"></div>
+<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
 <button class="btn k" type="submit">Sign in <span data-i="arrow"></span></button>
 <div class="err" id="e2" role="alert"></div>
 <p class="small" id="again"></p>
@@ -104,7 +104,7 @@ boxes.forEach((b,i)=>{
 });
 $('s2').addEventListener('submit',async(e)=>{
   e.preventDefault();$('e2').textContent='';
-  const code=boxes.map((x)=>x.value).join('');if(code.length<4){$('e2').textContent='Enter the full code.';return;}
+  const code=boxes.map((x)=>x.value).join('');if(code.length<boxes.length){$('e2').textContent='Enter the full code.';return;}
   busy($('s2'),true);
   try{const r=await ACC.api(mode==='signup'?'signup-verify':'verify',{phone,code,remember:$('remember').checked});
     if(r.note&&r.odooAccount===false){$('e2').style.color='var(--muted)';$('e2').textContent=r.note;setTimeout(()=>location.replace(next),4500);return;}
