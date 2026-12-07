@@ -413,14 +413,29 @@ async function handleInv(req, res, url) {
     if (p === '/api/inv/delegate') {
       const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
       if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
-      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'delegate?t=' + t));
+      /* the helper's sign-in (a WhatsApp code to their own number) lives in an HttpOnly cookie for this link only */
+      const ck = 'ced_' + crypto.createHash('sha256').update(t).digest('hex').slice(0, 12);
+      const sm = String(req.headers.cookie || '').match(new RegExp('(?:^|;\\s*)' + ck + '=([A-Za-z0-9_-]{20,64})'));
+      const s = sm ? sm[1] : '';
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'delegate?t=' + t + '&s=' + encodeURIComponent(s)));
+      if (body.action === 'codeStart') {
+        if (tooMany(ip, 'otp', 6) || tooMany(t, 'otp-link', 5) || siteBusy('otp')) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
+        return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: 'codeStart' }, 15000));
+      }
+      if (body.action === 'codeVerify') {
+        if (tooMany(ip, 'verify', 20) || tooMany(t, 'verify-link', 15)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+        const r = await dash('POST', D + 'delegate', { t, action: 'codeVerify', code: String(body.code || '').replace(/[^\d٠-٩]/g, '').slice(0, 8) });
+        if (!/^[A-Za-z0-9_-]{20,64}$/.test(String(r.session || ''))) return sendJson(res, 502, { error: 'failed', message: 'صار خطأ، جرب مرة ثانية.' });
+        res.setHeader('Set-Cookie', `${ck}=${r.session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}`);
+        return sendJson(res, 200, { ok: true });
+      }
       if (tooMany(ip, 'invdel', 300)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
       const data = plain(body.data);
       if (body.action === 'readList') {
         if (!photoOk(data.image)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
         if (tooMany(ip, 'invphoto', 30) || tooMany(t, 'photo-link', 20, 86400000) || siteBusy('photo')) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
       }
-      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data }, body.action === 'readList' ? 120000 : 20000));
+      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, s, action: txt(body.action, 20), data }, body.action === 'readList' ? 120000 : 20000));
     }
     if (p === '/api/inv/scan') {
       const k = code(req.method === 'GET' ? url.searchParams.get('k') : body.k);
