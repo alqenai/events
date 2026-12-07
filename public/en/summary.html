@@ -11,36 +11,40 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 body{background:#ECE6DA}
-.bar{display:flex;gap:12px;justify-content:center;padding:18px 12px}
-.doc{background:#fff;max-width:794px;margin:0 auto 40px;padding:44px 48px;box-shadow:0 10px 40px rgba(0,0,0,.08);color:var(--black);font-size:15px}
-.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:22px;border-bottom:2px solid var(--gold)}
-.dh img{height:34px}
-.dh .ref{text-align:right}
-.dh .ref .en{font-family:Cinzel,serif;color:var(--gold);font-size:12px;letter-spacing:.2em}
-.dh .ref b{font-family:Cinzel,serif;font-size:22px;display:block}
-.dh .ref small{color:var(--muted)}
-.doc h1{font-family:'El Messiri',serif;font-size:26px;margin:26px 0 4px}
-.chip{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:2px 12px;font-size:13px}
-.sec{margin-top:26px}
-.sec h2{font-family:'El Messiri',serif;font-size:17px;margin:0 0 10px;color:var(--gold)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--sand)}
+.bar{display:flex;gap:12px;justify-content:center;padding:14px 12px}
+.doc{background:#fff;width:794px;max-width:100%;margin:0 auto 40px;padding:30px 36px;box-shadow:0 10px 40px rgba(0,0,0,.08);color:var(--black);font-size:13px;line-height:1.5}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid var(--gold)}
+.dh img{height:26px}
+.dh .tt{text-align:center}
+.dh h1{font-family:'El Messiri',serif;font-size:20px;margin:0;line-height:1.2}
+.chip{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:0 10px;font-size:11px;margin-top:3px}
+.dh .ref{text-align:right;line-height:1.3}
+.dh .ref .en{font-family:Cinzel,serif;color:var(--gold);font-size:10px;letter-spacing:.2em}
+.dh .ref b{font-family:Cinzel,serif;font-size:17px;display:block}
+.dh .ref small{color:var(--muted);font-size:10.5px}
+.sec{margin-top:14px}
+.sec h2{font-family:'El Messiri',serif;font-size:14px;margin:0 0 6px;color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--sand);border-inline-start:1px solid var(--sand)}
+.cells.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cell{padding:5px 9px;border-bottom:1px solid var(--sand);border-inline-end:1px solid var(--sand);min-width:0}
+.cell span{display:block;color:var(--muted);font-size:10.5px}
+.cell b{display:block;font-weight:500;font-size:12.5px;word-break:break-word}
+.cell.w2{grid-column:span 2}.cell.full{grid-column:1/-1}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--sand);font-size:12.5px}
 .kv span{color:var(--muted)}
 .kv b{font-weight:500;text-align:right}
-.tot{background:var(--ivory);padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
-.tot b{font-size:22px}
-.xt{width:100%;border-collapse:collapse}.xt th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;border-bottom:1px solid var(--sand);padding:6px 8px}.xt td{padding:7px 8px;border-bottom:1px solid var(--sand)}.xt td:first-child,.xt th:first-child{width:34px;color:var(--muted)}
-[dir=ltr] .xt th{text-align:right}
-.terms{font-size:13px;color:var(--muted);line-height:1.9;margin:0;padding-inline-start:18px}
-.df{margin-top:30px;padding-top:16px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.tot{background:var(--ivory);padding:7px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.tot b{font-size:16px}
+.xg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.xg>div{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid var(--sand);font-size:12px;align-items:baseline}
+.xg .i{color:var(--muted);min-width:14px;font-size:10.5px}.xg b{font-weight:500}.xg small{color:var(--muted);font-size:10.5px;margin-inline-start:auto;white-space:nowrap}
+.terms{font-size:10.5px;color:var(--muted);line-height:1.7;margin:0;padding-inline-start:16px}
+.df{margin-top:14px;padding-top:8px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
 .load{text-align:center;padding:80px 0;color:var(--muted)}
-@media (max-width:640px){.doc{padding:26px 18px}.grid{grid-template-columns:1fr}.dh img{height:26px}}
-@media print{body{background:#fff}.bar{display:none}.doc{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}}
-.xg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
-.xg>div{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--sand);font-size:14px}
-.xg .i{color:var(--muted);min-width:16px}.xg b{font-weight:500;display:block}.xg small{color:var(--muted);font-size:12px;display:block;text-align:left}
-[dir=ltr] .xg small{text-align:right}
-@media (max-width:640px){.xg{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.doc{padding:20px 14px}.two,.pay{grid-template-columns:1fr}.cells{grid-template-columns:1fr 1fr}.xg{grid-template-columns:1fr 1fr}.dh{flex-wrap:wrap}.dh img{height:20px}}
+@media print{body{background:#fff}.bar,#demoBar{display:none}.doc{box-shadow:none;margin:0;width:auto;padding:0}@page{size:A4;margin:12mm}}
 </style>
 </head>
 <body>
@@ -59,29 +63,17 @@ ACC.api('me').then((me)=>{
   const dr=ACC.DRESS.find((d)=>d[1]===b.dress);
   const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   document.title=ref+' · Cavaraty Events';
-  let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>Issued ${ACC.longDate(today)}</small></div></div>`;
-  h+=`<h1>Booking summary</h1><span class="chip">${st.t}</span>`;
+const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></div>`;
+  let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="tt"><h1>Booking summary</h1><span class="chip">${st.t}</span></div><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>Issued ${ACC.longDate(today)}</small></div></div>`;
   const inv=(Array.isArray(b.invoices)?b.invoices:[]).filter((v)=>v.state!=='cancel').map((v)=>v.name).filter(Boolean);
-  h+=`<div class="sec"><h2>References</h2><div class="grid"><div class="kv"><span>Reference</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>Booking no.</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>Invoices</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
-  h+=`<div class="sec"><h2>Customer</h2><div class="grid"><div class="kv"><span>Name</span><b>${esc(me.name||'—')}</b></div><div class="kv"><span>Mobile</span><b dir="ltr">${me.phone?'+'+esc(me.phone):'—'}</b></div></div></div>`;
-  h+=`<div class="sec"><h2>Event details</h2><div class="grid">
-  <div class="kv"><span>Date</span><b>${ACC.longDate(b.date)}</b></div>
-  <div class="kv"><span>Team arrives</span><b>${ACC.time(b.time||'19:30')}</b></div>
-  <div class="kv"><span>Venue</span><b>${esc(ACC.venue(b))}</b></div>
-  <div class="kv"><span>Guests</span><b>${b.guests} guests</b></div>
-  <div class="kv"><span>Service team</span><b>${ACC.staff(b)}</b></div>
-  <div class="kv"><span>Staff dress colour</span><b>${dr?`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:6px"></i>${dr[2]}`:esc(b.dress||'—')}</b></div>
-  ${b.address?`<div class="kv" style="grid-column:1/-1"><span>Address</span><b>${esc(b.address)}</b></div>`:''}</div></div>`;
-  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><div><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
-  h+=`<div class="sec"><h2>Payment</h2>
-  <div class="kv"><span>Service total</span><b>${kd(b.total)}</b></div>
-  <div class="kv"><span>Deposit (refunded after the event)</span><b>${kd(b.deposit)}${b.depositPaid?' · Paid':' · unpaid'}</b></div>
-  ${b.depositPaidAt?`<div class="kv"><span>Deposit paid on</span><b>${ACC.longDate(b.depositPaidAt)}</b></div>`:''}
-  <div class="kv"><span>Paid</span><b>${kd(b.paid||0)}</b></div>
-  ${b.balancePaidAt?`<div class="kv"><span>Balance paid on</span><b>${ACC.longDate(b.balancePaidAt)}</b></div>`:''}
-  ${b.payBy&&b.balance>0?`<div class="kv"><span>Full payment due</span><b>${ACC.longDate(b.payBy)}</b></div>`:''}
-  ${b.refund!=null?`<div class="kv"><span>Deposit returned</span><b>${kd(b.refund)}${b.deduction?' (deduction '+kd(b.deduction)+')':''}</b></div>`:''}
-  ${b.refundedAt?`<div class="kv"><span>Deposit returned on</span><b>${ACC.longDate(b.refundedAt)}</b></div>`:''}
+  h+=`<div class="two"><div class="sec"><h2>References</h2><div class="cells c2">${c('Reference',`<bdi>${esc(b.order||'—')}</bdi>`)}${c('Booking no.',`<bdi>${esc(b.id)}</bdi>`)}${inv.length?c('Invoices',`<bdi>${inv.map(esc).join(' · ')}</bdi>`,'full'):''}</div></div>`;
+  h+=`<div class="sec"><h2>Customer</h2><div class="cells c2">${c('Name',esc(me.name||'—'))}${c('Mobile',`<bdi>${me.phone?'+'+esc(me.phone):'—'}</bdi>`)}</div></div></div>`;
+  const dress=dr?`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:5px"></i>${dr[2]}`:esc(b.dress||'—');
+  h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Team arrives',ACC.time(b.time||'19:30'))}${c('Guests',ar(b.guests)+' guests')}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Service team',ACC.staff(b))}${c('Staff dress colour',dress)}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
+  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
+  const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+  h+=`<div class="sec"><h2>Payment</h2><div class="pay"><div>${kv('Service total',kd(b.total))}${kv('Deposit (refunded after the event)',kd(b.deposit)+(b.depositPaid?' · Paid':' · unpaid'))}${kv('Paid',kd(b.paid||0))}${b.refund!=null?kv('Deposit returned',kd(b.refund)+(b.deduction?' (deduction '+kd(b.deduction)+')':'')):''}</div>
+  <div>${b.depositPaidAt?kv('Deposit paid on',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv('Balance paid on',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('Full payment due',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('Deposit returned on',ACC.longDate(b.refundedAt)):''}</div></div>
   <div class="tot"><span>${b.balance>0?'Balance':'Status'}</span><b>${b.balance>0?kd(b.balance):'Paid in full ✓'}</b></div></div>`;
   h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
   <li>The Cavaraty Events team arrives at 7:30 pm and stays until the event ends.</li>
