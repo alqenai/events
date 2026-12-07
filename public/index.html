@@ -70,8 +70,9 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 .incl i{width:22px;height:22px;color:var(--gold);display:block;flex:none}
 .total{border:1px solid #333;border-radius:20px;padding:40px;text-align:center}
 .total .num{font-family:'El Messiri';font-size:76px;color:var(--gold);line-height:1.1}
-.why{grid-template-columns:repeat(3,1fr)}
-.why .card{display:flex;gap:18px;align-items:flex-start}
+.why{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1060px){.why{grid-template-columns:repeat(2,1fr)}}
+.why .card{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .why h3{font-size:21px}.why p{margin:4px 0 0;color:var(--muted)}
 .adds{grid-template-columns:repeat(5,1fr)}
 .adds .card{text-align:center;padding:26px 14px}
@@ -168,7 +169,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
       <div class="stepper"><button type="button" data-step="50" aria-label="زيادة"><span data-i="plus"></span></button><strong id="gN">٣٠٠ ضيف</strong><button type="button" data-step="-50" aria-label="نقص"><span data-i="minus"></span></button></div>
       <div class="quick" id="quick"><button type="button">100</button><button type="button">200</button><button type="button">300</button><button type="button">400</button><button type="button">500</button></div>
       <div class="incl">
-        <div><i data-i="check"></i>أغطية لكل الضيوف</div><div><i data-i="check"></i>فريق موظفات بلون ثيم حفلتك</div><div><i data-i="check"></i>ملصقات خاصة لقائمة الاستثناء</div><div><i data-i="check"></i>كروت الضيوف مع خصم متجر كفراتي</div>
+        <div><i data-i="check"></i>أغطية لكل الضيوف</div><div><i data-i="check"></i>فريق موظفات بلون ثيم حفلتك</div><div><i data-i="check"></i>ملصقات خاصة لقائمة الاستثناء</div>
       </div>
     </div>
     <div class="total">
@@ -183,6 +184,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <section><div class="wrap">
   <div class="sh"><h2>ليش كفراتي إيفنتس</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
   <div class="grid why">
+    <div class="card iv"><div class="ic"><span data-i="star"></span></div><div><h3>خبرة أكثر من ١٠ سنوات</h3><p>أكثر من عشر سنين في خدمة الحفلات والأعراس.</p></div></div>
     <div class="card iv"><div class="ic"><span data-i="shield"></span></div><div><h3>خصوصية تامة</h3><p>لا صور ولا فيديو من هواتف الضيوف طوال الحفل.</p></div></div>
     <div class="card iv"><div class="ic"><span data-i="list"></span></div><div><h3>قائمة استثناء</h3><p>أرسل أسماء الضيوف اللي ما تنغطى هواتفهم وياخذون ملصق خاص.</p></div></div>
     <div class="card iv"><div class="ic"><span data-i="hanger"></span></div><div><h3>فريق بلون ثيمك</h3><p>اختر لون فستان الموظفات ليتماشى مع الحفلة.</p></div></div>
