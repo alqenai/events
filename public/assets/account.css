@@ -36,7 +36,8 @@
 .kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--sand)}.kv:last-child{border:0}
 .ex{display:inline-flex;gap:8px;align-items:center;background:var(--ivory);border-radius:999px;padding:6px 8px 6px 14px;margin:0 0 8px 8px;font-size:15px}
 .ex i{width:16px;height:16px;display:block;color:var(--muted)}
-.addrow{display:flex;gap:10px;margin-top:8px}.addrow .in{flex:1}
+.addrow{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.addrow .in{flex:1;min-width:140px}.addrow #exp{flex:0 1 150px}
+.ex small{font-size:13px}
 .dress{display:flex;gap:12px;flex-wrap:wrap}.dress div{text-align:center;font-size:12px}
 .dress i{display:block;width:38px;height:38px;border-radius:50%;border:1px solid #ddd;margin:0 auto 5px;outline-offset:3px}
 .dress .on i{outline:2px solid var(--gold)}

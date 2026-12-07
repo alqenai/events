@@ -31,6 +31,9 @@
       if (b.depositPaid) return { t: t('بانتظار الدفع الكامل', 'Awaiting full payment'), c: 't', i: 1 };
       return { t: t('حجز مبدئي', 'Tentative'), c: 't', i: 0 };
     },
+    // exclusion entry is stored as "name · 9XXXXXXX" (plain string, so the dashboard needs no change)
+    exParse: (x) => { const m = String(x || '').split(' · '); return { n: m[0].trim(), p: (m[1] || '').replace(/\D/g, '') }; },
+    exPhone: (p) => (p ? (p.length === 8 ? '+965 ' + p.slice(0, 4) + ' ' + p.slice(4) : '+' + p) : ''),
     payLabel: (b) => (!b.depositPaid ? t('ادفع التأمين ', 'Pay deposit ') + A.kd(b.deposit) : t('ادفع الباقي ', 'Pay balance ') + A.kd(b.balance)),
     canPay: (b) => !!b.payUrl && (b.balance > 0 || !b.depositPaid) && !A.past(b) && A.state(b).i >= 0,
     // the dashboard answers in Arabic; English pages show their own text

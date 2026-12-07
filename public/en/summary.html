@@ -29,12 +29,12 @@ body{background:#ECE6DA}
 .kv b{font-weight:500;text-align:right}
 .tot{background:var(--ivory);padding:14px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}
 .tot b{font-size:22px}
-ol.ex{columns:2;margin:0;padding-inline-start:20px}
-ol.ex li{padding:3px 0}
+.xt{width:100%;border-collapse:collapse}.xt th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;border-bottom:1px solid var(--sand);padding:6px 8px}.xt td{padding:7px 8px;border-bottom:1px solid var(--sand)}.xt td:first-child,.xt th:first-child{width:34px;color:var(--muted)}
+[dir=ltr] .xt th{text-align:right}
 .terms{font-size:13px;color:var(--muted);line-height:1.9;margin:0;padding-inline-start:18px}
 .df{margin-top:30px;padding-top:16px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
 .load{text-align:center;padding:80px 0;color:var(--muted)}
-@media (max-width:640px){.doc{padding:26px 18px}.grid{grid-template-columns:1fr}ol.ex{columns:1}.dh img{height:26px}}
+@media (max-width:640px){.doc{padding:26px 18px}.grid{grid-template-columns:1fr}.dh img{height:26px}}
 @media print{body{background:#fff}.bar{display:none}.doc{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}}
 </style>
 </head>
@@ -57,7 +57,7 @@ ACC.api('me').then((me)=>{
   let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>Issued ${ACC.longDate(today)}</small></div></div>`;
   h+=`<h1>Booking summary</h1><span class="chip">${st.t}</span>`;
   const inv=(Array.isArray(b.invoices)?b.invoices:[]).map((v)=>v.name).filter(Boolean);
-  h+=`<div class="sec"><h2>References</h2><div class="grid"><div class="kv"><span>Odoo order no.</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>Booking no.</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>Invoices</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
+  h+=`<div class="sec"><h2>References</h2><div class="grid"><div class="kv"><span>Reference</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>Booking no.</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>Invoices</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
   h+=`<div class="sec"><h2>Customer</h2><div class="grid"><div class="kv"><span>Name</span><b>${esc(me.name||'—')}</b></div><div class="kv"><span>Mobile</span><b dir="ltr">${me.phone?'+'+esc(me.phone):'—'}</b></div></div></div>`;
   h+=`<div class="sec"><h2>Event details</h2><div class="grid">
   <div class="kv"><span>Date</span><b>${ACC.longDate(b.date)}</b></div>
@@ -67,7 +67,7 @@ ACC.api('me').then((me)=>{
   <div class="kv"><span>Service team</span><b>${ACC.staff(b)}</b></div>
   <div class="kv"><span>Staff dress colour</span><b>${dr?`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:6px"></i>${dr[2]}`:esc(b.dress||'—')}</b></div>
   ${b.address?`<div class="kv" style="grid-column:1/-1"><span>Address</span><b>${esc(b.address)}</b></div>`:''}</div></div>`;
-  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<ol class="ex">${ex.map((n)=>`<li>${esc(n)}</li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
+  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<table class="xt"><thead><tr><th>#</th><th>Name</th><th>Mobile number</th></tr></thead><tbody>${ex.map((x,i)=>{const e=ACC.exParse(x);return `<tr><td>${i+1}</td><td>${esc(e.n)}</td><td dir="ltr">${ACC.exPhone(e.p)||'—'}</td></tr>`;}).join('')}</tbody></table>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
   h+=`<div class="sec"><h2>Payment</h2>
   <div class="kv"><span>Service total</span><b>${kd(b.total)}</b></div>
   <div class="kv"><span>Deposit (refunded after the event)</span><b>${kd(b.deposit)}${b.depositPaid?' · Paid':' · unpaid'}</b></div>
