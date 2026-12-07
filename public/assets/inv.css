@@ -115,3 +115,9 @@
 .wa-b .er{color:#A4473B;font-size:12.5px;margin-top:4px}
 @media(max-width:700px){.wa-k{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){.wa-modal{padding:0}.wa-ph{width:100vw;height:100%;border-radius:0}}
+
+/* review before adding a list */
+.rv{margin-top:16px;border:1.5px solid var(--gold);border-radius:14px;padding:16px;background:#fff}.rv h4{margin:0 0 10px;font-size:17px}.rv h4 small{font-weight:400;color:var(--muted);font-size:13.5px;margin-inline-start:8px}
+.rv-t input.in{padding:7px 10px;font-size:14px;width:100%}.rv-t td{padding:6px 8px}.rv-x td{background:#fbeeec}.rv-x input[data-k=phone]{border-color:#c0392b}.rv-bad{color:#b3372a;display:block;font-size:12px;margin-top:3px}h4 .rv-bad{display:inline}
+.rv-del{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.rv-b{display:flex;gap:10px;margin-top:14px}
+@media (max-width:600px){.rv-t th:first-child,.rv-t td:first-child{display:none}.rv{padding:12px}}
