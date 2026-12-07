@@ -1,16 +1,33 @@
-// All runtime settings. Secrets come from environment variables (Hostinger), never from the repo.
+// All runtime settings. Secrets and prices come from environment variables (Hostinger), never from the repo:
+// this repository is public.
+const os = require('os');
+const path = require('path');
+
+const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
+
 module.exports = {
   port: Number(process.env.PORT) || 3000,
+
+  // dash.cavaraty.com owns bookings: /bookings, /availability, /quote under this URL.
   dashboardApiUrl: (process.env.DASHBOARD_API_URL || '').replace(/\/$/, ''),
   dashboardApiKey: process.env.EVENTS_API_KEY || '',
 
-  // Placeholder packages by guest count. Prices/staff are TBD until Ali shares details;
-  // eventually these should come from the dashboard API.
-  packages: [
-    { guests: 100, staff: 1, price: null },
-    { guests: 200, staff: 2, price: null },
-    { guests: 300, staff: 2, price: null },
-    { guests: 400, staff: 3, price: null },
-    { guests: 500, staff: 3, price: null },
-  ],
+  // Used only when the dashboard cannot be reached. Internal: the site only ever shows totals.
+  coverPrice: num(process.env.EVENTS_COVER_PRICE, null),
+
+  deposit: num(process.env.EVENTS_DEPOSIT, 100),
+  coversPerDay: num(process.env.EVENTS_COVERS, 500),
+  minGuests: num(process.env.EVENTS_MIN_GUESTS, 50),
+  maxGuests: num(process.env.EVENTS_MAX_GUESTS, 500),
+
+  // Bookings that could not reach the dashboard wait here and are sent again later.
+  dataDir: process.env.DATA_DIR || path.join(os.homedir(), 'cavaraty-events-data'),
+
+  // Public contact details, shown on the site only when set.
+  contact: {
+    whatsapp: (process.env.CONTACT_WHATSAPP || '').replace(/[^\d]/g, ''),
+    phone: process.env.CONTACT_PHONE || '',
+    email: process.env.CONTACT_EMAIL || '',
+    instagram: (process.env.CONTACT_INSTAGRAM || '').replace(/^@/, ''),
+  },
 };

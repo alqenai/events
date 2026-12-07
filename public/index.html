@@ -1,36 +1,252 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cavaraty Events | Coming Soon</title>
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=El+Messiri:wght@600&display=swap">
-  <style>
-    html, body { height: 100%; margin: 0; }
-    body {
-      display: grid; place-items: center; text-align: center;
-      background: #ffffff; color: #0E0E0E;
-      font-family: "Cinzel", Georgia, serif;
-    }
-    main { padding: 24px; }
-    img { width: min(520px, 84vw); height: auto; display: block; margin: 0 auto; }
-    p {
-      margin: 48px 0 0; font-size: clamp(1rem, 2.4vw, 1.3rem);
-      letter-spacing: .45em; text-transform: uppercase; color: #B8924E;
-    }
-    p span { display: block; margin-top: 10px; letter-spacing: 0; color: #0E0E0E; font-family: "El Messiri", Tahoma, sans-serif; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كفراتي إيفنتس · تغطية كاميرات الهواتف في الحفلات</title>
+<meta name="description" content="نغطي كاميرات هواتف ضيوفك الأمامية والخلفية عند الدخول، وفريقنا يرافق حفلتك حتى النهاية. احجز موعدك أونلاين.">
+<meta name="theme-color" content="#0E0E0E">
+<meta property="og:title" content="Cavaraty Events · كفراتي إيفنتس">
+<meta property="og:description" content="خصوصية حفلتك بين أيدٍ أمينة. تغطية كاميرات الهواتف في الحفلات والأعراس.">
+<meta property="og:image" content="/assets/img/logo-horizontal-dark.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* hero */
+.h{position:relative;overflow:hidden;background:var(--ivory)}
+.h .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:center;min-height:720px}
+.t h1{font-size:60px;line-height:1.22;margin:12px 0 14px}
+.t p{font-size:19px;color:var(--muted);margin:0 0 30px;max-width:520px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.note2{display:flex;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:14px 18px;margin-top:30px;max-width:520px;border-right:3px solid var(--gold)}
+.stage-box{position:relative;width:100%}
+.stage{position:absolute;top:0;left:0;width:820px;height:720px;direction:ltr;transform-origin:0 0}
+.stage .c{position:absolute;left:120px;top:0;width:700px;height:720px}
+.halo{position:absolute;border-radius:50%}
+.phone{position:absolute;width:236px;height:490px;border-radius:44px;padding:5px;background:linear-gradient(135deg,#4a4a4a 0%,#1a1a1a 18%,#5a5a5a 32%,#151515 55%,#3d3d3d 75%,#0e0e0e 100%);box-shadow:0 40px 70px rgba(30,20,5,.28),0 10px 20px rgba(30,20,5,.12)}
+.phone .btn-s{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#77736d,#bdb9b2)}
+.phone .body{width:100%;height:100%;border-radius:40px;position:relative;overflow:hidden;background:#050505;padding:7px}
+.screen{width:100%;height:100%;border-radius:34px;position:relative;overflow:hidden;color:#fff;text-align:center;direction:rtl;
+ background:radial-gradient(120% 70% at 85% 10%,#f6e9d3 0%,rgba(246,233,211,0) 55%),radial-gradient(90% 60% at 10% 40%,#e7c9a8 0%,rgba(231,201,168,0) 60%),radial-gradient(120% 80% at 70% 95%,#b8924e 0%,rgba(184,146,78,0) 60%),linear-gradient(170deg,#f3e6d6 0%,#dcb98f 55%,#a77d47 100%)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%)}
+.silk{position:absolute;border-radius:50%;filter:blur(1px)}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:72px;height:24px;border-radius:15px;background:#000;z-index:3}
+.fcam{position:absolute;top:5px;right:8px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#1b2533 0 35%,#000 40%)}
+.cover-f{position:absolute;top:1px;right:4px;width:23px;height:23px;border-radius:50%;background:rgba(14,14,14,.6);box-shadow:0 0 0 2.5px var(--gold)}
+.time{font-weight:300;font-size:62px;margin-top:70px;line-height:1;letter-spacing:-1px;color:#fff;text-shadow:0 2px 10px rgba(80,50,10,.25)}
+.date{font-size:14px;opacity:.9;margin-top:6px;color:#fff}
+.notif{position:absolute;left:12px;right:12px;backdrop-filter:blur(6px);border-radius:16px;padding:10px 12px;text-align:right;font-size:11px;line-height:1.55;display:flex;gap:8px;align-items:center;z-index:3}
+.notif .ap{width:30px;height:30px;border-radius:8px;background:#0E0E0E;display:grid;place-items:center;flex:none}
+.notif .ap img{width:22px}
+.notif .ap.sm{width:22px;height:22px;border-radius:6px;background:#5F8F72}
+.notif .ap.sm span{width:12px;height:12px;color:#fff}
+.realback{position:absolute;top:135px;left:300px;height:500px;transform:rotate(5deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.28));z-index:1}
+.call{position:absolute;z-index:5;direction:rtl}
+.call .lab{background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 12px 28px rgba(0,0,0,.08);font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.call .lab b{display:block;font-size:15px}
+svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
+.feat{display:none}
+/* sections */
+.steps{grid-template-columns:repeat(4,1fr)}
+.steps .card{text-align:center;padding:34px 24px}
+.steps .n{font-family:'Cinzel';color:var(--gold);font-size:15px;letter-spacing:.3em;margin:14px 0 4px}
+.steps h3{font-size:22px}
+.steps p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.calc{background:var(--black);color:#fff}
+.calc .sh h2{color:#fff}
+.cbox{display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:center}
+.stepper{display:flex;align-items:center;justify-content:space-between;border:1px solid #333;border-radius:999px;padding:8px}
+.stepper button{width:52px;height:52px;border:1.5px solid #444;border-radius:50%;color:#fff;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.stepper button:hover{border-color:var(--gold);color:var(--gold)}
+.stepper button span{width:26px;height:26px}
+.stepper strong{font-family:'El Messiri';font-size:34px}
+.quick{display:flex;gap:10px;margin-top:16px}
+.quick button{flex:1;text-align:center;border:1px solid #333;border-radius:999px;padding:8px 0;color:#aaa;font-size:15px;background:none;cursor:pointer}
+.quick .on{border-color:var(--gold);color:var(--gold)}
+.incl{margin-top:26px;display:grid;gap:10px;color:#cfc8bd;font-size:16px}
+.incl div{display:flex;gap:10px;align-items:center}
+.incl i{width:22px;height:22px;color:var(--gold);display:block;flex:none}
+.total{border:1px solid #333;border-radius:20px;padding:40px;text-align:center}
+.total .num{font-family:'El Messiri';font-size:76px;color:var(--gold);line-height:1.1}
+.why{grid-template-columns:repeat(3,1fr)}
+.why .card{display:flex;gap:18px;align-items:flex-start}
+.why h3{font-size:21px}.why p{margin:4px 0 0;color:var(--muted)}
+.adds{grid-template-columns:repeat(5,1fr)}
+.adds .card{text-align:center;padding:26px 14px}
+.adds .ic{margin:0 auto 12px}
+.soon{display:inline-block;font-size:12px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 10px;margin-top:6px}
+.faq{max-width:880px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--sand)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 4px;font-size:19px;font-weight:400;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ic{width:34px;height:34px}.faq summary .ic>span{width:20px;height:20px}
+.faq details[open] summary .ic{background:var(--black);border-color:var(--black)}
+.faq details p{color:var(--muted);margin:0 4px 20px;max-width:760px}
+.cta2{background:var(--ivory);text-align:center}
+@media (max-width:1060px){
+  .h .wrap{grid-template-columns:1fr;min-height:0;padding-top:46px;gap:10px}
+  .t{text-align:center}.t p,.note2{margin-left:auto;margin-right:auto}.ctas{justify-content:center}
+  .note2{text-align:right}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .adds{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:760px){
+  .t h1{font-size:40px}.t p{font-size:17px}
+  .ctas .btn{flex:1}
+  .call,svg.arr{display:none}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 40px}
+  .feat div{background:#fff;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4}
+  .feat .ic{width:38px;height:38px}.feat .ic>span{width:20px;height:20px}
+  .why{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr;gap:12px}.steps .card{padding:20px 12px}.steps h3{font-size:18px}.steps p{font-size:14px}.steps .ic{width:50px;height:50px}.steps .ic>span{width:26px;height:26px}
+  .cbox{grid-template-columns:1fr;gap:28px}
+  .total{padding:28px}.total .num{font-size:58px}
+  .stepper strong{font-size:28px}
+  .adds{grid-template-columns:repeat(2,1fr)}
+  .faq summary{font-size:17px}
+}
+</style>
 </head>
-<body>
-  <main>
-    <img src="/logo-horizontal.png" alt="Cavaraty Events">
-    <p>Coming Soon<span>قريباً</span></p>
-  </main>
+<body data-page="home">
+<script src="/assets/js/icons.js"></script>
+
+<div class="h"><div class="wrap">
+ <div class="t"><div class="en gold" style="font-size:14px">Privacy · Elegance</div><h1>خصوصية حفلتك<br>بين أيدٍ أمينة</h1><p>نغطي كاميرات هواتف ضيوفك عند الدخول، وفريقنا يرافق حفلتك حتى النهاية.</p>
+  <div class="ctas"><a class="btn g" href="/book">احجز موعدك <span data-i="arrow"></span></a><a class="btn o" href="#calc">احسب التكلفة</a></div>
+  <div class="note2"><div class="ic sm"><span data-i="camoff"></span></div><div><b>نغطي الكاميرا الأمامية والخلفية</b><br><span class="muted" style="font-size:15px">ما يقدر أي ضيف يصوّر صور أو فيديو أو سيلفي طول الحفل، ونشيل الغطاء عند الخروج.</span></div></div>
+ </div>
+ <div class="stage-box" id="stageBox"><div class="stage" id="stage"><div class="c">
+  <div class="halo" style="width:540px;height:540px;background:#fff;top:90px;left:60px"></div>
+  <div class="halo" style="width:640px;height:640px;border:1px solid rgba(184,146,78,.35);top:40px;left:10px"></div>
+  <img class="realback" src="/assets/img/iphone-back.webp" alt="ظهر هاتف أسود والكاميرات الخلفية مغطاة" width="214" height="500">
+  <div class="phone" style="top:150px;left:95px;transform:rotate(-6deg);z-index:2">
+   <span class="btn-s" style="right:-3px;top:130px;height:70px;background:linear-gradient(90deg,#bdb9b2,#77736d)"></span>
+   <span class="btn-s" style="left:-3px;top:110px;height:40px"></span><span class="btn-s" style="left:-3px;top:160px;height:40px"></span>
+   <div class="body"><div class="screen"><div class="island"><span class="fcam"></span><span class="cover-f"></span></div>
+    <div class="silk" style="width:260px;height:140px;top:250px;left:-60px;background:rgba(255,255,255,.25);transform:rotate(-25deg)"></div>
+    <div class="silk" style="width:220px;height:110px;top:150px;right:-70px;background:rgba(255,245,225,.35);transform:rotate(30deg)"></div>
+    <div style="position:relative;z-index:2"><div class="time">٩:٤١</div><div class="date">الجمعة ١٥ يناير</div></div>
+    <div class="notif" style="bottom:150px;background:rgba(255,255,255,.78);color:#1b1410"><span class="ap sm"><span data-i="whats"></span></span><span><b>واتساب</b><br>وصلتي؟</span></div>
+    <div class="notif" style="bottom:88px;background:rgba(255,255,255,.78);color:#1b1410"><span class="ap sm"><span data-i="call"></span></span><span><b>مكالمة واردة</b><br>أم محمد</span></div>
+    <div class="notif" style="bottom:26px;background:rgba(14,14,14,.82);color:#fff"><span class="ap"><img src="/assets/img/icon-light.png" alt=""></span><span><b>Cavaraty Events</b><br>الكاميرا مغطاة</span></div>
+   </div></div>
+  </div>
+  <div class="call" style="top:58px;left:-40px"><div class="lab"><div class="ic sm k"><span data-i="mobile"></span></div><div><b>الكاميرا الأمامية</b><span class="muted">مغطاة · بدون سيلفي</span></div></div></div>
+  <svg class="arr" width="10" height="10"><path d="M120 118 C 150 150, 185 160, 205 165" fill="none" stroke="#B8924E" stroke-width="2" stroke-dasharray="5 5"/><circle cx="208" cy="166" r="5" fill="#B8924E"/></svg>
+  <div class="call" style="top:405px;left:-112px"><div class="lab"><div class="ic sm k"><span data-i="whats"></span></div><div><b>واتساب يشتغل</b><span class="muted">رسائل ومكالمات عادي</span></div></div></div>
+  <svg class="arr" width="10" height="10"><path d="M100 440 C 112 438, 122 436, 136 434" fill="none" stroke="#B8924E" stroke-width="2" stroke-dasharray="5 5"/><circle cx="139" cy="434" r="5" fill="#B8924E"/></svg>
+  <div class="call" style="top:525px;left:-112px"><div class="lab"><div class="ic sm k"><span data-i="call"></span></div><div><b>الاتصالات تشتغل</b><span class="muted">تستقبل وتتصل عادي</span></div></div></div>
+  <svg class="arr" width="10" height="10"><path d="M100 555 C 115 540, 128 520, 142 500" fill="none" stroke="#B8924E" stroke-width="2" stroke-dasharray="5 5"/><circle cx="144" cy="497" r="5" fill="#B8924E"/></svg>
+  <div class="call" style="top:40px;left:440px"><div class="lab"><div class="ic sm k"><span data-i="camoff"></span></div><div><b>الكاميرا الخلفية</b><span class="muted">مغطاة · بدون صور وفيديو</span></div></div></div>
+  <svg class="arr" width="10" height="10"><path d="M500 98 C 470 120, 430 140, 395 160" fill="none" stroke="#B8924E" stroke-width="2" stroke-dasharray="5 5"/><circle cx="392" cy="162" r="5" fill="#B8924E"/></svg>
+ </div></div></div>
+ <div class="feat">
+  <div><span class="ic sm k"><span data-i="mobile"></span></span>الكاميرا الأمامية مغطاة</div>
+  <div><span class="ic sm k"><span data-i="camoff"></span></span>الكاميرا الخلفية مغطاة</div>
+  <div><span class="ic sm k"><span data-i="whats"></span></span>واتساب يشتغل عادي</div>
+  <div><span class="ic sm k"><span data-i="call"></span></span>الاتصالات تشتغل عادي</div>
+ </div>
+</div></div>
+
+<section><div class="wrap">
+  <div class="sh"><h2>كيف نعمل</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
+  <div class="grid steps">
+    <div class="card"><div class="ic" style="margin:0 auto"><span data-i="calendar"></span></div><div class="n">01</div><h3>احجز أونلاين</h3><p>اختر التاريخ وعدد الضيوف ومكان الحفلة</p></div>
+    <div class="card"><div class="ic" style="margin:0 auto"><span data-i="call"></span></div><div class="n">02</div><h3>نتواصل معك</h3><p>نأكد التفاصيل وتختار لون فستان الفريق</p></div>
+    <div class="card"><div class="ic" style="margin:0 auto"><span data-i="cover"></span></div><div class="n">03</div><h3>يوم الحفلة</h3><p>نغطي الكاميرات عند الدخول ونزيلها عند الخروج</p></div>
+    <div class="card"><div class="ic" style="margin:0 auto"><span data-i="refund"></span></div><div class="n">04</div><h3>نرجّع التأمين</h3><p>في يوم العمل التالي، كاملاً أو بعد خصم التوالف</p></div>
+  </div>
+</div></section>
+
+<section class="calc" id="calc"><div class="wrap">
+  <div class="sh"><h2>احسب تكلفة حفلتك</h2><div class="div"><i></i><img src="/assets/img/rings-w.png" alt=""><i></i></div></div>
+  <div class="cbox">
+    <div>
+      <div style="font-size:18px;margin-bottom:12px">عدد الضيوف</div>
+      <div class="stepper"><button type="button" data-step="50" aria-label="زيادة"><span data-i="plus"></span></button><strong id="gN">٣٠٠ ضيف</strong><button type="button" data-step="-50" aria-label="نقص"><span data-i="minus"></span></button></div>
+      <div class="quick" id="quick"><button type="button">100</button><button type="button">200</button><button type="button">300</button><button type="button">400</button><button type="button">500</button></div>
+      <div class="incl">
+        <div><i data-i="check"></i>أغطية لكل الضيوف</div><div><i data-i="check"></i>فريق موظفات بلون ثيم حفلتك</div><div><i data-i="check"></i>ملصقات خاصة لقائمة الاستثناء</div><div><i data-i="check"></i>كروت الضيوف مع خصم متجر كفراتي</div>
+      </div>
+    </div>
+    <div class="total">
+      <div style="color:#aaa">الإجمالي</div>
+      <div class="num" id="tot">—</div>
+      <div style="color:#aaa;font-size:15px;margin:6px 0 26px" id="dep">+ ١٠٠ د.ك تأمين مسترد عند الحجز</div>
+      <a class="btn g" id="bookN" href="/book?guests=300">احجز هذا العدد <span data-i="arrow"></span></a>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><h2>ليش كفراتي إيفنتس</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
+  <div class="grid why">
+    <div class="card iv"><div class="ic"><span data-i="shield"></span></div><div><h3>خصوصية تامة</h3><p>لا صور ولا فيديو من هواتف الضيوف طوال الحفل.</p></div></div>
+    <div class="card iv"><div class="ic"><span data-i="list"></span></div><div><h3>قائمة استثناء</h3><p>أرسل أسماء الضيوف اللي ما تنغطى هواتفهم وياخذون ملصق خاص.</p></div></div>
+    <div class="card iv"><div class="ic"><span data-i="hanger"></span></div><div><h3>فريق بلون ثيمك</h3><p>اختر لون فستان الموظفات ليتماشى مع الحفلة.</p></div></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>خدمات إضافية</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
+  <div class="grid adds">
+    <a class="card" href="/addons"><div class="ic"><span data-i="gift"></span></div><h3 style="font-size:18px">سليبرز للضيوف</h3><span class="soon">قريباً</span></a>
+    <a class="card" href="/addons"><div class="ic"><span data-i="power"></span></div><h3 style="font-size:18px">باور بانك</h3><span class="soon">قريباً</span></a>
+    <a class="card" href="/addons"><div class="ic"><span data-i="mirror"></span></div><h3 style="font-size:18px">مرايات صغيرة</h3><span class="soon">قريباً</span></a>
+    <a class="card" href="/addons"><div class="ic"><span data-i="car"></span></div><h3 style="font-size:18px">فاليه سيارات</h3><span class="soon">قريباً</span></a>
+    <a class="card" href="/addons"><div class="ic"><span data-i="team"></span></div><h3 style="font-size:18px">بنات استقبال</h3><span class="soon">قريباً</span></a>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>الأسئلة الشائعة</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
+  <div class="faq">
+    <details><summary>متى يرجع التأمين؟<span class="ic"><span data-i="plus"></span></span></summary><p>يوم العمل التالي للحفلة، عن طريق رابط أو تحويل بنكي. يرجع كامل، أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.</p></details>
+    <details><summary>شنو يصير إذا تلف أو انفقد غطاء؟<span class="ic"><span data-i="plus"></span></span></summary><p>ينخصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود من التأمين، ويرجع لك الباقي مع تقرير الأغطية.</p></details>
+    <details><summary>هل أقدر أستثني بعض الضيوف؟<span class="ic"><span data-i="plus"></span></span></summary><p>إي، أرسل لنا أسماء الضيوف اللي ما تنغطى هواتفهم في أي وقت قبل الحفلة، وياخذون ملصق خاص.</p></details>
+  </div>
+  <p style="text-align:center;margin-top:26px"><a class="btn o sm" href="/faq">كل الأسئلة <span data-i="arrow"></span></a></p>
+</div></section>
+
+<section class="cta2"><div class="wrap"><h2 style="font-size:clamp(30px,5vw,40px)">جاهز لحفلة بدون تصوير؟</h2><div class="div" style="margin-bottom:28px"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div>
+ <div class="ctas" style="justify-content:center"><a class="btn g" href="/book">احجز موعدك <span data-i="arrow"></span></a><a class="btn o hide" data-c="whatsapp" target="_blank" rel="noopener">تواصل واتساب</a></div></div></section>
+
+<script src="/assets/js/site.js"></script>
+<script>
+(function(){
+  // hero: scale the phone stage to the column; on phones keep only the phones
+  const box=document.getElementById('stageBox'), st=document.getElementById('stage');
+  function fit(){
+    const small=innerWidth<=760, W=box.clientWidth;
+    const x0=small?185:0, x1=small?700:820, y0=small?95:0, y1=small?700:720;
+    const s=Math.min(1,W/(x1-x0));
+    st.style.transform=`translate(${(W-(x1-x0)*s)/2 - x0*s}px,${-y0*s}px) scale(${s})`;
+    box.style.height=((y1-y0)*s)+'px';
+  }
+  addEventListener('resize',fit); fit();
+
+  // cost calculator
+  let g=300; const min=50,max=500;
+  const gN=document.getElementById('gN'), tot=document.getElementById('tot'), dep=document.getElementById('dep'), bk=document.getElementById('bookN');
+  let t;
+  function show(){
+    gN.textContent=ar(g)+' ضيف'; bk.href='/book?guests='+g;
+    document.querySelectorAll('#quick button').forEach(b=>b.classList.toggle('on',+b.dataset.v===g));
+    clearTimeout(t); t=setTimeout(async()=>{
+      try{const q=await (await fetch('/api/quote?guests='+g)).json();
+        if(q.guests!==g) return;
+        tot.innerHTML=q.total==null?'<span style="font-size:30px">تواصل معنا</span>':ar(Number(q.total).toLocaleString('en-US',{maximumFractionDigits:3}))+' <span style="font-size:30px">د.ك</span>';
+        dep.textContent='+ '+kd(q.deposit)+' تأمين مسترد عند الحجز';
+      }catch(e){}
+    },120);
+  }
+  document.querySelectorAll('#quick button').forEach(b=>{b.dataset.v=b.textContent;b.textContent=ar(b.textContent)});
+  document.querySelectorAll('#quick button').forEach(b=>{b.onclick=()=>{g=+b.dataset.v;show()}});
+  document.querySelectorAll('.stepper button').forEach(b=>b.addEventListener('click',()=>{g=Math.max(min,Math.min(max,g+ +b.dataset.step));show()}));
+  show();
+})();
+</script>
 </body>
 </html>

@@ -2,21 +2,23 @@
 
 Public booking site for Cavaraty Events (phone-camera covering service for weddings and events).
 
-## Status
-Skeleton only. Detailed specs to come.
+## Pages
+Arabic RTL, desktop and mobile, built from the approved v2 mockups:
+`/` home (hero, cost calculator), `/how`, `/pricing`, `/addons`, `/faq`, `/contact`, `/terms`, `/book` (3-step booking).
+Shared header/footer/icons: `public/assets/js/site.js`, `public/assets/js/icons.js`, styles `public/assets/site.css`.
 
-- `public/` — static Arabic (RTL) pages: home (`index.html`) and booking form (`book.html`).
-- `server/` — zero-dependency Node server (`npm start`) that serves `public/` and a small API:
-  - `GET /api/health`
-  - `GET /api/packages` — packages by guest count (placeholders in `server/config.js`)
-  - `POST /api/bookings` — validates and forwards to the dashboard API (`DASHBOARD_API_URL`). Returns 503 until that is configured.
+## API (`server/index.js`)
+- `GET /api/site` — public contact details (from env) and limits.
+- `GET /api/quote?guests=N` — total + deposit (from the dashboard, or `EVENTS_COVER_PRICE` as fallback). Never returns the per-cover price.
+- `GET /api/availability?from&to` — free covers per day (500 per day across all bookings).
+- `POST /api/bookings` — validates, checks the day still has enough covers, forwards to the dashboard
+  (`DASHBOARD_API_URL` + `EVENTS_API_KEY`). If the dashboard cannot be reached the booking is kept in
+  `DATA_DIR/queue.json` (default `~/cavaraty-events-data`) and sent again every 10 minutes.
 
-Bookings are stored by the dashboard (dash.cavaraty.com, repo `alqenai/cavaraty`), not here.
+Bookings are owned by the dashboard (dash.cavaraty.com, repo `alqenai/cavaraty`).
 
 ## Planned
-- Deposit payment online, balance payment before the event, deposit refund after the event.
-- Availability check per date.
-- Invitations with QR code / WhatsApp RSVP.
+- Online deposit payment (gateway TBD), "my booking" page with the exclusion list, add-on prices.
 
 ## Run locally
 ```
