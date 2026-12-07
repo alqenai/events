@@ -454,4 +454,5 @@ T = [
 ('تاريخ دفع باقي المبلغ', 'Balance paid on'),
 ('تاريخ استرجاع التأمين', 'Deposit returned on'),
 ('تاريخ الاسترجاع', 'Returned on'),
+('حساب تجريبي: عند العميل يفتح هالزر صفحة الدفع.', 'Demo account: payment opens the real payment page for customers.'),
 ]

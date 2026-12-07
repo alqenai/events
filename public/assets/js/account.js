@@ -54,3 +54,14 @@
     logout: () => fetch('/api/account/logout', { method: 'POST' }).finally(() => { location.href = EN ? '/en/' : '/'; }),
   };
 })();
+
+// demo account: pay buttons go nowhere
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href="#demo-pay"]');
+  if (!a) return;
+  e.preventDefault();
+  const bar = document.getElementById('demoBar'); if (!bar) return;
+  const en = document.documentElement.lang === 'en', old = bar.textContent;
+  bar.textContent = en ? 'Demo account: payment opens the real payment page for customers.' : 'حساب تجريبي: عند العميل يفتح هالزر صفحة الدفع.';
+  bar.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { bar.textContent = old; }, 3500);
+});
