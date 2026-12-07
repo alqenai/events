@@ -169,14 +169,94 @@ function safePayUrl(u) {
 
 /* simple per-IP limit for booking posts */
 const hits = new Map();
-function tooMany(ip) {
-  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 3600000);
-  list.push(now); hits.set(ip, list);
-  return list.length > 10;
+function tooMany(ip, kind = 'book', max = 10) {
+  const key = kind + ':' + ip, now = Date.now(), list = (hits.get(key) || []).filter((t) => now - t < 3600000);
+  list.push(now); hits.set(key, list);
+  return list.length > max;
+}
+const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+
+/* ---------- customer account ("حجزي") ----------
+   Login is a WhatsApp code sent by the dashboard. The dashboard token is kept in an HttpOnly cookie, never in page JS. */
+const COOKIE = 'ce_s';
+function tokenOf(req) {
+  const m = String(req.headers.cookie || '').match(/(?:^|;\s*)ce_s=([A-Za-z0-9._~-]{10,400})/);
+  return m ? m[1] : null;
+}
+function setToken(res, token, days) {
+  const age = days ? `; Max-Age=${days * 86400}` : '';
+  res.setHeader('Set-Cookie', `${COOKIE}=${token || ''}; Path=/; HttpOnly; Secure; SameSite=Lax${token ? age : '; Max-Age=0'}`);
+}
+/* Kuwait mobile -> 965XXXXXXXX */
+function kwPhone(v) {
+  let d = String(v || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 8) d = '965' + d;
+  return /^965[124569]\d{7}$/.test(d) ? d : null;
+}
+const accErr = (res, e) => {
+  const st = e.status && e.status < 500 ? e.status : 502;
+  return sendJson(res, st, { error: st === 401 ? 'login' : st === 404 ? 'not_found' : 'failed', message: st < 500 ? e.message : 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
+};
+const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)cavaraty\.com$/.test(x.hostname) ? x.href : null; } catch { return null; } };
+
+async function handleAccount(req, res, p) {
+  if (!backendOn()) return sendJson(res, 503, { error: 'off', message: 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
+  const ip = ipOf(req);
+  const body = req.method === 'POST' ? await readBody(req, 16 * 1024).then((t) => JSON.parse(t || '{}')).catch(() => null) : {};
+  if (body === null) return sendJson(res, 400, { error: 'invalid_json' });
+
+  if (req.method === 'POST' && p === '/api/account/start') {
+    if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
+    const phone = kwPhone(body.phone);
+    if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من ٨ أرقام.' });
+    try { const r = await dash('POST', '/login/start', { phone }, 15000); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
+    catch (e) { return accErr(res, e); }
+  }
+  if (req.method === 'POST' && p === '/api/account/verify') {
+    if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+    const phone = kwPhone(body.phone), code = String(body.code || '').replace(/\D/g, '').slice(0, 8);
+    if (!phone || code.length < 4) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
+    try {
+      const r = await dash('POST', '/login/verify', { phone, code });
+      if (!r.token) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
+      setToken(res, r.token, body.remember ? 30 : 0);
+      return sendJson(res, 200, { ok: true, name: r.name || '' });
+    } catch (e) { return accErr(res, e); }
+  }
+  const token = tokenOf(req);
+  if (p === '/api/account/logout') {
+    if (token) await dash('POST', '/logout', { token }).catch(() => {});
+    setToken(res, null);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (!token) return sendJson(res, 401, { error: 'login' });
+  try {
+    if (req.method === 'GET' && p === '/api/account/me') {
+      const r = await dash('GET', '/me?token=' + encodeURIComponent(token));
+      (r.bookings || []).forEach((b) => { b.payUrl = safeUrl(b.payUrl); (b.invoices || []).forEach((i) => { i.url = safeUrl(i.url); }); });
+      return sendJson(res, 200, r);
+    }
+    if (req.method === 'POST' && p === '/api/account/booking') {
+      const out = { token, id: txt(body.id, 60) };
+      if (body.dress !== undefined) out.dress = txt(body.dress, 40);
+      if (Array.isArray(body.exclusions)) out.exclusions = body.exclusions.map((x) => txt(x, 80)).filter(Boolean).slice(0, 300);
+      return sendJson(res, 200, await dash('POST', '/me/booking', out));
+    }
+    if (req.method === 'GET' && p === '/api/account/odoo') {
+      const r = await dash('GET', '/me/odoo-signup?token=' + encodeURIComponent(token));
+      return sendJson(res, 200, { url: safeUrl(r.url || r.signupUrl || r.link) });
+    }
+  } catch (e) {
+    if (e.status === 401) setToken(res, null);
+    return accErr(res, e);
+  }
+  return sendJson(res, 404, { error: 'not_found' });
 }
 
 async function handleApi(req, res, url) {
   const p = url.pathname;
+  if (p.startsWith('/api/account/')) return handleAccount(req, res, p);
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
@@ -196,7 +276,7 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === 'POST' && p === '/api/bookings') {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const ip = ipOf(req);
     if (tooMany(ip)) return sendJson(res, 429, { error: 'too_many' });
     let body;
     try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, { error: 'invalid_json' }); }

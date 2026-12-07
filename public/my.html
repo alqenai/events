@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجوزاتي · كفراتي إيفنتس</title>
+<meta name="description" content="حجوزاتك ودفعاتك في كفراتي إيفنتس.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+</head>
+<body data-page="my">
+<script src="/assets/js/icons.js"></script>
+<main class="acc"><div class="wrap" id="app"><div class="load">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/account.js"></script>
+<script>
+
+const {esc,kd,ar}=ACC;
+function card(b){
+  const p=ACC.dParts(b.date),st=ACC.state(b),pct=b.total?Math.min(100,Math.round((b.paid||0)/b.total*100)):0;
+  let acts=ACC.canPay(b)?`<a class="btn g sm" href="${esc(b.payUrl)}">${esc(ACC.payLabel(b))} <span data-i="arrow"></span></a>`:'';
+  acts+=`<a class="btn o sm" href="/my-booking?id=${encodeURIComponent(b.id)}">التفاصيل</a>`;
+  if(b.refund!=null)acts+=`<span class="muted" style="font-size:13px;text-align:center">رجع التأمين ${kd(b.refund)}${b.deduction?' · خصم '+kd(b.deduction):''}</span>`;
+  return `<div class="box bk"><div class="date"><b>${p.dd}</b><span>${p.mon}</span></div>
+<div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:21px">${ACC.longDate(b.date)}</h3><span class="chip ${st.c}">${st.t}</span></div>
+<div class="meta"><span><i data-i="users"></i>${ar(b.guests)} ضيف</span><span><i data-i="team"></i>${ACC.staff(b)}</span><span><i data-i="pin"></i>${esc(ACC.venue(b))}</span><span><i data-i="clock"></i>${ACC.time(b.time)}</span></div>
+<div class="bar"><i style="width:${pct}%"></i></div><div class="money"><span>مدفوع <b>${kd(b.paid||0)}</b></span><span>الإجمالي <b>${kd(b.total)}</b></span></div></div>
+<div class="acts">${acts}</div></div>`;
+}
+ACC.api('me').then((me)=>{
+  const list=(me.bookings||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const up=list.filter((b)=>!ACC.past(b)),old=list.filter(ACC.past).reverse();
+  const first=(me.name||'').trim().split(/\s+/)[0];
+  const n=up.length?ACC.daysTo(up[0].date):null;
+  const sub=n==null?'ما عندك حجز قادم.':n===0?'حفلتك اليوم!':n===1?'حفلتك بكرة.':`عندك حجز قادم بعد ${ar(n)} يوم.`;
+  let h=`<div class="top"><div><div class="crumb">حجزي</div><h1>أهلاً${first?' '+esc(first):''}</h1><p class="muted" style="margin:4px 0 0">${sub}</p></div><div style="display:flex;gap:18px;align-items:center"><button class="out" id="out">خروج</button><a class="btn g sm" href="/book">حجز جديد <span data-i="arrow"></span></a></div></div>`;
+  h+=up.length?up.map(card).join(''):`<div class="box empty"><p class="muted" style="margin:0 0 16px">ما عندك حجوزات قادمة على هالرقم.</p><a class="btn g sm" href="/book">احجز الحين <span data-i="arrow"></span></a></div>`;
+  if(old.length)h+=`<h3 style="font-size:20px;margin:34px 0 14px;color:var(--muted)">حجوزات سابقة</h3>`+old.map(card).join('');
+  h+=`<div class="odoo" style="margin-top:12px"><div class="ic" style="border-color:var(--gold)"><span data-i="doc"></span></div><div><h3>فواتيرك على حساب كفراتي</h3><p>نفس حسابك في متجر كفراتي. فعّله بكلمة سر وشوف فواتيرك ومدفوعاتك كلها.</p></div><button class="btn ow sm" id="odoo">فعّل حسابي <span data-i="arrow"></span></button></div><div class="err" id="oerr"></div>`;
+  document.getElementById('app').innerHTML=h;fillIcons(document.getElementById('app'));
+  document.getElementById('out').onclick=ACC.logout;
+  document.getElementById('odoo').onclick=async(e)=>{e.currentTarget.disabled=true;try{const r=await ACC.api('odoo');if(r.url)location.href=r.url;else throw new Error('ما قدرنا نفتح حسابك الحين، جرب بعد شوي.');}catch(err){document.getElementById('oerr').textContent=err.message;e.target.disabled=false;}};
+}).catch((e)=>{if(e.message!=='login')document.getElementById('app').innerHTML=`<div class="box empty"><p class="err">${esc(e.message)}</p></div>`;});
+
+</script>
+</body>
+</html>

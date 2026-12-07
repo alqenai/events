@@ -101,7 +101,7 @@ footer.site .fdiv img{height:13px;opacity:.8}
 
 /* responsive */
 @media (max-width:1060px){
-  header.site nav,.hdr-l .mine,.hdr-l .btn{display:none}
+  header.site nav,.hdr-l .btn{display:none}
   .burger{display:grid}
   .mnav{display:block;position:fixed;inset:84px 0 0 0;background:#fff;z-index:49;padding:20px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.25s}
   .mnav.open{opacity:1;transform:none;pointer-events:auto}
@@ -125,3 +125,4 @@ footer.site .fdiv img{height:13px;opacity:.8}
   .ic{width:56px;height:56px}.ic>span{width:30px;height:30px}
   .card{padding:22px}
 }
+.mine{display:flex;gap:6px;align-items:center;font-size:15px}.mine>span{width:18px;height:18px;display:block;color:var(--gold)}.mine:hover,.mine.on{color:var(--gold)}
