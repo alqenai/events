@@ -30,11 +30,13 @@
     const f = document.createElement('footer');
     f.className = 'site';
     f.innerHTML = `<div class="wrap"><div class="cols">
-    <div><img src="/assets/img/logo-horizontal-light.png" alt="Cavaraty Events" style="height:34px"><p style="margin-top:16px">خدمة تغطية كاميرات الهواتف في الحفلات والأعراس.</p></div>
-    <div><h4>الخدمة</h4><p><a href="/how">كيف نعمل</a></p><p><a href="/pricing">الأسعار</a></p><p><a href="/addons">الخدمات الإضافية</a></p></div>
-    <div><h4>الحجز</h4><p><a href="/book">احجز الآن</a></p><p><a href="/terms">الشروط والأحكام</a></p><p><a href="/faq#cancel">سياسة الإلغاء</a></p></div>
-    <div class="fcontact"><h4>تواصل</h4><p data-c="whatsapp"><a target="_blank" rel="noopener">واتساب</a></p><p data-c="instagram"><a target="_blank" rel="noopener">انستغرام</a></p><p data-c="email"><a>البريد الإلكتروني</a></p><p><a href="/contact">صفحة التواصل</a></p></div></div>
-    <div class="bottom"><span>© ${new Date().getFullYear()} Cavaraty Events</span><span style="display:flex;gap:26px;flex-wrap:wrap"><a href="/faq">الأسئلة الشائعة</a><a href="/contact">تواصل معنا</a><a href="https://www.cavaraty.com" target="_blank" rel="noopener">متجر كفراتي ↗</a></span></div></div>`;
+    <div><img src="/assets/img/logo-horizontal-light.png" alt="Cavaraty Events" style="height:34px"><p style="margin-top:16px">خدمة تغطية كاميرات الهواتف في الحفلات والأعراس.</p>
+    <div class="soc"><a data-c="whatsapp" target="_blank" rel="noopener" aria-label="واتساب"><span data-i="whats"></span></a><a data-c="instagram" target="_blank" rel="noopener" aria-label="انستغرام"><span data-i="insta"></span></a><a data-c="phone" aria-label="اتصال"><span data-i="call"></span></a><a data-c="email" aria-label="البريد الإلكتروني"><span data-i="mail"></span></a></div>
+    <div class="fdiv"><i></i><img src="/assets/img/rings-w.png" alt=""><i></i></div></div>
+    <div><h4>الخدمة</h4><p><a href="/how"><span class="fi" data-i="cover"></span>كيف نعمل</a></p><p><a href="/pricing"><span class="fi" data-i="tag"></span>الأسعار</a></p><p><a href="/addons"><span class="fi" data-i="gift"></span>الخدمات الإضافية</a></p></div>
+    <div><h4>الحجز</h4><p><a href="/book"><span class="fi" data-i="calendar"></span>احجز الآن</a></p><p><a href="/terms"><span class="fi" data-i="doc"></span>الشروط والأحكام</a></p><p><a href="/faq#cancel"><span class="fi" data-i="refund"></span>سياسة الإلغاء</a></p></div>
+    <div><h4>تواصل</h4><p data-c="whatsapp"><a target="_blank" rel="noopener"><span class="fi" data-i="whats"></span>واتساب</a></p><p data-c="instagram"><a target="_blank" rel="noopener"><span class="fi" data-i="insta"></span>انستغرام</a></p><p data-c="email"><a><span class="fi" data-i="mail"></span>البريد الإلكتروني</a></p><p><a href="/contact"><span class="fi" data-i="chat"></span>صفحة التواصل</a></p></div></div>
+    <div class="bottom"><span>© ${new Date().getFullYear()} Cavaraty Events</span><span style="display:flex;gap:26px;flex-wrap:wrap"><a href="/faq"><span class="fi" data-i="help"></span>الأسئلة الشائعة</a><a href="/contact"><span class="fi" data-i="chat"></span>تواصل معنا</a><a href="https://www.cavaraty.com" target="_blank" rel="noopener">متجر كفراتي ↗</a></span></div></div>`;
     document.body.append(f);
   }
 
