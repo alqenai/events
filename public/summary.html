@@ -65,7 +65,7 @@ ACC.api('me').then((me)=>{
   const app=document.getElementById('app');
   if(!b){app.innerHTML='<div class="load">ما لقينا هالحجز.</div>';return;}
   const st=ACC.state(b),ref=b.order||b.id;
-  const dr=ACC.DRESS.find((d)=>d[1]===b.dress);
+  const dr=ACC.DRESS_ALL.find((d)=>d[1]===b.dress);
   const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   document.title=ref+' · كفراتي إيفنتس';
 const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></div>`;
