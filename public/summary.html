@@ -36,6 +36,11 @@ body{background:#ECE6DA}
 .load{text-align:center;padding:80px 0;color:var(--muted)}
 @media (max-width:640px){.doc{padding:26px 18px}.grid{grid-template-columns:1fr}.dh img{height:26px}}
 @media print{body{background:#fff}.bar{display:none}.doc{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}}
+.xg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+.xg>div{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--sand);font-size:14px}
+.xg .i{color:var(--muted);min-width:16px}.xg b{font-weight:500;display:block}.xg small{color:var(--muted);font-size:12px;display:block;text-align:right}
+[dir=ltr] .xg small{text-align:left}
+@media (max-width:640px){.xg{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -67,7 +72,7 @@ ACC.api('me').then((me)=>{
   <div class="kv"><span>فريق الخدمة</span><b>${ACC.staff(b)}</b></div>
   <div class="kv"><span>لون فستان الموظفات</span><b>${dr?`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:6px"></i>${dr[2]}`:esc(b.dress||'—')}</b></div>
   ${b.address?`<div class="kv" style="grid-column:1/-1"><span>العنوان</span><b>${esc(b.address)}</b></div>`:''}</div></div>`;
-  h+=`<div class="sec"><h2>قائمة الاستثناء (${ar(ex.length)})</h2>${ex.length?`<table class="xt"><thead><tr><th>#</th><th>الاسم</th><th>رقم الموبايل</th></tr></thead><tbody>${ex.map((x,i)=>{const e=ACC.exParse(x);return `<tr><td>${i+1}</td><td>${esc(e.n)}</td><td dir="ltr">${ACC.exPhone(e.p)||'—'}</td></tr>`;}).join('')}</tbody></table>`:'<p class="muted" style="margin:0">ما في أسماء.</p>'}</div>`;
+  h+=`<div class="sec"><h2>قائمة الاستثناء (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><div><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">ما في أسماء.</p>'}</div>`;
   h+=`<div class="sec"><h2>الدفع</h2>
   <div class="kv"><span>قيمة الخدمة</span><b>${kd(b.total)}</b></div>
   <div class="kv"><span>التأمين (يرجع بعد الحفلة)</span><b>${kd(b.deposit)}${b.depositPaid?' · مدفوع':' · غير مدفوع'}</b></div>

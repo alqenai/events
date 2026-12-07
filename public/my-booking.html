@@ -37,7 +37,7 @@ function render(){
   // left column (in RTL: first = right)
   h+=`<div class="cols"><div>`;
   h+=`<div class="box"><h3>قائمة الاستثناء <small>${ar(ex.length)} ${ex.length>2&&ex.length<11?'أسماء':'اسم'}${ed?' · تقدر تعدل إلى يوم الحفلة':''}</small></h3>
-  <div id="exl">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<span class="ex">${esc(e.n)}${e.p?` <small class="muted" dir="ltr">${ACC.exPhone(e.p)}</small>`:''}${ed?`<button data-del="${i}" aria-label="حذف ${esc(e.n)}"><i data-i="x"></i></button>`:''}</span>`;}).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">ما في أسماء للحين.</p>'}</div>
+  <div id="exl">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<span class="ex"><span class="exn"><b>${esc(e.n)}</b>${e.p?`<small class="muted" dir="ltr">${ACC.exPhone(e.p)}</small>`:''}</span>${ed?`<button data-del="${i}" aria-label="حذف ${esc(e.n)}"><i data-i="x"></i></button>`:''}</span>`;}).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">ما في أسماء للحين.</p>'}</div>
   ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="60" placeholder="اسم الضيف" required><input class="in" id="exp" type="tel" inputmode="numeric" maxlength="8" placeholder="رقم الموبايل" dir="ltr" required><button class="btn k sm" type="submit">إضافة <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
   <p class="muted" style="font-size:14px;margin:12px 0 0">هالضيوف ياخذون ملصق خاص وما تنغطى كاميرات هواتفهم. <span class="saved" id="exs"></span></p></div>`;
   h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم الحفلة':''} <span class="saved" id="drs"></span></small></h3>
