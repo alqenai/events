@@ -33,7 +33,7 @@
     async api(path, body) {
       const r = await fetch('/api/account/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
       const d = await r.json().catch(() => ({}));
-      if (r.status === 401 && path !== 'verify') { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); throw new Error('login'); }
+      if (r.status === 401 && ['me', 'booking', 'odoo'].includes(path)) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); throw new Error('login'); }
       if (!r.ok) { const e = new Error(d.message || 'صار خطأ، جرب مرة ثانية.'); e.status = r.status; e.code = d.error; throw e; }
       return d;
     },

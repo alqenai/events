@@ -80,3 +80,4 @@
 .pwrow .lnk{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--gold);background:none;border:0;cursor:pointer;font-family:inherit}
 #s3 .btn{width:100%;margin-top:18px}
 #s4 .btn{width:100%;margin-top:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}

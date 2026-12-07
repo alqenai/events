@@ -62,7 +62,7 @@ async function dash(method, p, body, timeoutMs = 8000, extraHeaders = {}) {
     signal: AbortSignal.timeout(timeoutMs),
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error((data.error && (data.error.message || data.error)) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error((data.error && (data.error.message || data.error)) || 'HTTP ' + r.status); e.status = r.status; if (data.error && typeof data.error.code === 'string') e.code = data.error.code.slice(0, 30); throw e; }
   return data;
 }
 
@@ -199,7 +199,7 @@ function kwPhone(v) {
 const accErr = (res, e) => {
   console.error('account call failed', e.status || '', e.message);
   const st = e.status && e.status < 500 ? e.status : 502;
-  return sendJson(res, st, { error: st === 401 ? 'login' : st === 404 ? 'not_found' : 'failed', message: st < 500 ? e.message : 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
+  return sendJson(res, st, { error: e.code || (st === 401 ? 'login' : st === 404 ? 'not_found' : st === 409 ? 'exists' : 'failed'), message: st < 500 ? e.message : 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
 };
 const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)cavaraty\.com$/.test(x.hostname) ? x.href : null; } catch { return null; } };
 
@@ -228,15 +228,23 @@ async function handleAccount(req, res, p) {
     } catch (e) { return accErr(res, e); }
   }
   if (req.method === 'POST' && p === '/api/account/signup') {
-    if (tooMany(ip, 'signup', 5)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
-    const out = { name: txt(body.name, 80), phone: kwPhone(body.phone), email: txt(body.email, 120).toLowerCase(), birthdate: txt(body.birthdate, 10), password: String(body.password || '').slice(0, 200) };
-    if (out.name.length < 3 || !out.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.email) || !isDay(out.birthdate) || out.password.length < 8)
+    if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
+    const out = { name: txt(body.name, 80), phone: kwPhone(body.phone), email: txt(body.email, 120).toLowerCase(), password: String(body.password || '').slice(0, 200) };
+    if (isDay(body.birthdate)) out.birthdate = body.birthdate;
+    if (out.name.length < 3 || !out.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.email) || out.password.length < 8)
       return sendJson(res, 422, { error: 'input', message: 'تأكد من البيانات وحاول مرة ثانية.' });
+    try { const r = await dash('POST', '/signup/start', out, 20000, { 'X-Client-IP': ip }); console.log('signup/start ok', out.phone.slice(0, 5) + '***'); return sendJson(res, 200, { ok: true, phone: out.phone, wait: r.wait || 60 }); }
+    catch (e) { return accErr(res, e); }
+  }
+  if (req.method === 'POST' && p === '/api/account/signup-verify') {
+    if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+    const phone = kwPhone(body.phone), code = String(body.code || '').replace(/\D/g, '').slice(0, 8);
+    if (!phone || code.length < 4) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
     try {
-      const r = await dash('POST', '/signup', out, 20000, { 'X-Client-IP': ip });
-      if (!r.token) return sendJson(res, 200, { ok: true, pending: true, message: r.message || '' });
-      setToken(res, r.token, 30);
-      return sendJson(res, 200, { ok: true, name: r.name || out.name });
+      const r = await dash('POST', '/signup/verify', { phone, code }, 20000, { 'X-Client-IP': ip });
+      if (!r.token) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
+      setToken(res, r.token, body.remember ? 30 : 0);
+      return sendJson(res, 200, { ok: true, name: r.name || '', odooAccount: r.odooAccount !== false, note: r.note || '' });
     } catch (e) { return accErr(res, e); }
   }
   if (req.method === 'POST' && p === '/api/account/password') {
