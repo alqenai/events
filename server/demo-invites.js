@@ -89,8 +89,29 @@ function build(b, now) {
     delegates: delegates.map((x) => Object.assign({}, x, { used: usedBy(x.id), pending: gs.filter((g) => g.by === x.id && g.state === 'pending').length })),
     scanUrl: 'https://events.cavaraty.com/scan?k=DEMO',
     scans: [],
+    log: logFor(gs, delegates.map((x) => Object.assign({ sentAt: started ? plan.invite - DAY : now - 20 * 3600000 }, x)), now, started ? 3 : 5),
     editable: false,
   };
+}
+
+/* the WhatsApp log: one row per message, delivered a minute or two later, read by most, two that did not arrive */
+function logFor(gs, delegates, now, seed) {
+  const r = rng(seed), out = [];
+  const row = (at, step, kind, x, readP) => {
+    if (!at || at > now) return;
+    if (r() < 0.025) return out.push({ at, step, kind, name: x.name, phone: x.phone, status: 'failed', error: 'الرقم ما عنده واتساب', delAt: 0, readAt: 0 });
+    const delAt = at + 20000 + Math.floor(r() * 180000), read = r() < readP, readAt = read ? delAt + Math.floor(r() * 6 * 3600000) : 0;
+    out.push({ at, step, kind, name: x.name, phone: x.phone, status: read && readAt <= now ? 'read' : delAt <= now ? 'delivered' : 'sent', error: '', delAt: delAt <= now ? delAt : 0, readAt: read && readAt <= now ? readAt : 0 });
+  };
+  delegates.forEach((d) => row(d.sentAt, 'delegate', 'delegate', d, 1));
+  gs.forEach((g, i) => {
+    const s = g.sent, base = (k) => s[k] && s[k] + i * 4000;
+    row(base('invite'), 'invite', 'guest', g, g.state === 'invited' ? 0.5 : 0.97);
+    if (g.state === 'yes' || g.state === 'no') row(base('invite') + 3 * 3600000 + Math.floor(r() * DAY), g.state === 'yes' ? 'thanksYes' : 'thanksNo', 'guest', g, 0.9);
+    row(base('r1'), 'r1', 'guest', g, 0.4);
+    row(base('pass'), 'pass', 'guest', g, 0.8);
+  });
+  return out.sort((a, b) => b.at - a.at);
 }
 
 function summary(v) { const s = v.stats; return { yes: s.yes, yesPeople: s.yesPeople, no: s.no, waiting: s.waiting, guests: s.guests, started: !!v.schedule.started }; }

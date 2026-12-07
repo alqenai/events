@@ -84,3 +84,8 @@
  .ivt thead{display:none}.ivt tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--sand);padding:8px 0}.ivt td{border:0;padding:3px 6px}
  .mode{grid-template-columns:1fr}
 }
+/* WhatsApp log (host page bottom) */
+.wa-r{background:#E3EFF8;color:#2f7fb5}
+.wa-k{grid-template-columns:repeat(4,1fr)}
+.wa-k .box{background:var(--ivory)}
+@media(max-width:700px){.wa-k{grid-template-columns:repeat(2,1fr)}.wa-t tr{grid-template-columns:1fr auto}}

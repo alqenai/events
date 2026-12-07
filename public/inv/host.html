@@ -61,6 +61,7 @@ function render(){
   const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0]];
   h+=`<div class="iv-tabs">${tabs.map(([k,t,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</div>`;
   h+=`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
+  h+=`<div class="box" id="walog">${waLog()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
   app.innerHTML=h;fillIcons(app);
   if(tab==='card'&&draft.mode!=='upload') drawCard();
@@ -221,12 +222,39 @@ function door(){
   ${V.scans.length?`<table class="ivt"><tbody>${V.scans.map(x=>`<tr><td>${esc(x.name||'بطاقة غير معروفة')}</td><td>${x.ok?`<span class="pill p-ok">دخل ${ar(x.n||1)}</span>`:`<span class="pill p-no">${({used:'مستخدمة',declined:'معتذر',not_confirmed:'ما أكد',unknown:'غير معروفة'})[x.why]||'مرفوض'}</span>`}</td><td class="muted">${IV.when(x.at)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ما في مسح للحين.</p>'}`;
 }
 
+/* ---------- WhatsApp log: every message we sent, when it reached the phone and when it was read ---------- */
+const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد الحفلة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار'};
+let lf='all',lq='',lmax=20;
+const tick=(x)=>x.status==='failed'?`<span class="pill p-no" title="${esc(x.error||'')}">✕ ما وصلت</span>`:x.readAt||x.status==='read'?'<span class="pill wa-r">✓✓ شافها</span>':x.delAt||x.status==='delivered'?'<span class="pill p-wait">✓✓ وصلت</span>':'<span class="pill p-wait">✓ انرسلت</span>';
+const lstate=(x)=>x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
+function waLog(){
+  const L=V.log||[];
+  const n={sent:L.filter(x=>x.status!=='failed').length,delivered:L.filter(x=>['delivered','read'].includes(lstate(x))).length,read:L.filter(x=>lstate(x)==='read').length,failed:L.filter(x=>x.status==='failed').length};
+  const F={all:'الكل',read:'شافوها',delivered:'وصلت وما شافوها',sent:'ما وصلت للحين',failed:'ما وصلت (خطأ)'};
+  let list=L.filter(x=>lf==='all'||lstate(x)===lf);
+  if(lq) list=list.filter(x=>(x.name||'').includes(lq)||(x.phone||'').includes(lq.replace(/\D/g,'')||'¤'));
+  let h=`<h3>سجل رسائل الواتساب <small>كل رسالة انرسلت: لمين، شنو، متى، ووصلت ولا لا، وشافوها ولا لا</small></h3>`;
+  if(!L.length) return h+`<p class="muted">ما انرسلت أي رسالة للحين. أول ما يبدأ الإرسال بتطلع هني كل رسالة وحالتها.</p>`;
+  h+=`<div class="iv-stats wa-k"><div class="box"><b>${ar(n.sent)}</b><span>انرسلت</span></div><div class="box"><b>${ar(n.delivered)}</b><span>وصلت للتلفون</span></div><div class="box"><b style="color:#2f7fb5">${ar(n.read)}</b><span>شافوها</span></div><div class="box"><b style="color:#A4473B">${ar(n.failed)}</b><span>ما وصلت</span></div></div>`;
+  h+=`<div class="tb"><div class="flt">${Object.entries(F).map(([k,t])=>{const c=k==='all'?L.length:L.filter(x=>lstate(x)===k).length;return (c||k==='all')?`<button data-lf="${k}" class="${lf===k?'on':''}">${t} ${ar(c)}</button>`:'';}).join('')}</div>
+   <input class="in" id="lq" placeholder="ابحث بالاسم أو الرقم" value="${esc(lq)}" style="max-width:220px;padding:8px 12px;font-size:14px"></div>`;
+  h+=list.length?`<table class="ivt wa-t"><thead><tr><th>المستلم</th><th>الرسالة</th><th>انرسلت</th><th>الحالة</th><th>وصلت · شافها</th></tr></thead><tbody>${list.slice(0,lmax).map(x=>`<tr>
+   <td><b>${esc(x.name||'')}</b><br><span class="ph">${IV.phone(x.phone)}</span></td><td>${MSG[x.step]||esc(x.step)}</td><td class="muted">${IV.when(x.at)}</td><td>${tick(x)}</td>
+   <td class="muted" style="font-size:13px">${x.status==='failed'?esc(x.error||''):`${x.delAt?'وصلت '+IV.when(x.delAt):'—'}${x.readAt?'<br>شافها '+IV.when(x.readAt):''}`}</td></tr>`).join('')}</tbody></table>`
+   :`<p class="muted" style="text-align:center;padding:20px 0">ما في رسائل بهالفلتر.</p>`;
+  if(list.length>lmax) h+=`<p style="text-align:center;margin:14px 0 0"><button class="btn o sm" data-lmore>عرض المزيد (${ar(list.length-lmax)})</button></p>`;
+  h+=`<p class="muted" style="font-size:13px;margin:12px 0 0">"شافها" تطلع بس للي مفعلين علامة القراءة (الصحين الزرق) بالواتساب، فالعدد الحقيقي ممكن يكون أكثر.</p>`;
+  return h;
+}
+
 /* ---------- events ---------- */
 app.addEventListener('click',async(e)=>{
   const t=e.target.closest('button,a[data-tab]');if(!t)return;
   const d=t.dataset;
   if(d.tab){e.preventDefault();tab=d.tab;history.replaceState(null,'','#'+tab);render();return;}
   if(d.flt){flt=d.flt;tab='guests';render();return;}
+  if(d.lf){lf=d.lf;lmax=20;reLog();return;}
+  if(d.lmore!==undefined){lmax+=50;reLog();return;}
   if(d.start!==undefined){if(confirmBox('نبدأ الإرسال؟ الدعوات بتنرسل حسب المواعيد.'))act('start',{},'بدأ الإرسال ✓');return;}
   if(d.pause!==undefined){act('pause',{},'وقف الإرسال');return;}
   if(d.appr){act('approveGuests',{yes:true},'تمت الموافقة ✓');return;}
@@ -249,10 +277,12 @@ app.addEventListener('click',async(e)=>{
   if(t.id==='pick'){try{const txt=await IV.contacts();const b=document.getElementById('bulk');b.value=[b.value.trim(),txt].filter(Boolean).join('\n');preview();}catch(err){IV.toast('ما قدرنا نفتح الأسماء.',true);}return;}
 });
 const confirmBox=(m)=>window.confirm(m);
+function reLog(){const b=document.getElementById('walog');if(b){b.innerHTML=waLog();fillIcons(b);}}
 app.addEventListener('input',(e)=>{
   const t=e.target;
   if(t.id==='q'){q=t.value.trim();const pos=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);return;}
   if(t.id==='bulk'){preview();return;}
+  if(t.id==='lq'){lq=t.value.trim();const pos=t.selectionStart;reLog();const n=document.getElementById('lq');n.focus();n.setSelectionRange(pos,pos);return;}
   if(t.dataset.in){draft.fields[t.dataset.in]=t.value;drawCard();const b=document.getElementById('approve');if(b){b.disabled=false;b.innerHTML='اعتمد البطاقة <span data-i="check"></span>';}}
 });
 app.addEventListener('change',async(e)=>{
