@@ -54,10 +54,10 @@ function readBody(req, limit = 32 * 1024) {
 /* ---------- dashboard API ---------- */
 const backendOn = () => !!(config.dashboardApiUrl && config.dashboardApiKey);
 
-async function dash(method, p, body, timeoutMs = 8000) {
+async function dash(method, p, body, timeoutMs = 8000, extraHeaders = {}) {
   const r = await fetch(config.dashboardApiUrl + p, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-Api-Key': config.dashboardApiKey },
+    headers: Object.assign({ 'Content-Type': 'application/json', 'X-Api-Key': config.dashboardApiKey }, extraHeaders),
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(timeoutMs),
   });
@@ -210,7 +210,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone);
     if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من ٨ أرقام.' });
-    try { const r = await dash('POST', '/login/start', { phone }, 15000); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
+    try { const r = await dash('POST', '/login/start', { phone }, 15000, { 'X-Client-IP': ip }); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
     catch (e) { return accErr(res, e); }
   }
   if (req.method === 'POST' && p === '/api/account/verify') {
@@ -218,7 +218,7 @@ async function handleAccount(req, res, p) {
     const phone = kwPhone(body.phone), code = String(body.code || '').replace(/\D/g, '').slice(0, 8);
     if (!phone || code.length < 4) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
     try {
-      const r = await dash('POST', '/login/verify', { phone, code });
+      const r = await dash('POST', '/login/verify', { phone, code }, 8000, { 'X-Client-IP': ip });
       if (!r.token) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
       setToken(res, r.token, body.remember ? 30 : 0);
       return sendJson(res, 200, { ok: true, name: r.name || '' });
