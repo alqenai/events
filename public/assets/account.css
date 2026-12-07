@@ -71,3 +71,12 @@
 .saved{font-size:13px;color:#2f6b43;transition:opacity .4s}
 .out{font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
 @media (max-width:760px){.box h3{flex-direction:column;align-items:flex-start;gap:4px}.code input{width:52px;height:60px}}
+.tabs{display:flex;background:var(--ivory);border-radius:999px;padding:4px;margin:0 0 22px;gap:4px}
+.tabs button{all:unset;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--muted);transition:background .2s,color .2s}
+.tabs button span{width:16px;height:16px;display:block}
+.tabs button.on{background:#fff;color:var(--black);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tabs button.on span{color:var(--gold)}
+.pwrow{position:relative}.pwrow .in{padding-left:70px}
+.pwrow .lnk{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--gold);background:none;border:0;cursor:pointer;font-family:inherit}
+#s3 .btn{width:100%;margin-top:18px}
+#s4 .btn{width:100%;margin-top:18px}

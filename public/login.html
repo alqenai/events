@@ -17,14 +17,38 @@
 <body data-page="my" data-nofooter>
 <script src="/assets/js/icons.js"></script>
 <main class="acc"><div class="wrap">
-<form class="auth" id="s1" novalidate>
+<div class="auth" id="s0">
 <div class="badge"><span data-i="users"></span></div>
-<h1>تسجيل الدخول</h1><p class="sub">ادخل رقم موبايلك وتابع حجوزاتك.</p>
+<h1>تسجيل الدخول</h1><p class="sub" id="sub0">ادخل رقم موبايلك وتابع حجوزاتك.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" class="on" data-t="s1" aria-selected="true"><span data-i="whats"></span>رمز واتساب</button><button type="button" role="tab" data-t="s3" aria-selected="false"><span data-i="mail"></span>الإيميل وكلمة السر</button></div>
+<form id="s1" novalidate>
 <div class="f" style="text-align:right"><label for="phone">رقم الموبايل</label><div class="ph"><span>+965</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
 <button class="btn g" type="submit">أرسل الرمز على الواتساب <span data-i="arrow"></span></button>
 <div class="err" id="e1" role="alert"></div>
 <p class="small">بنرسل لك رمز من ٤ أرقام على الواتساب. ما تحتاج كلمة سر.</p>
+</form>
+<form id="s3" class="hide" novalidate>
+<div class="f" style="text-align:right"><label for="email">الإيميل</label><input class="in" id="email" type="email" autocomplete="username" dir="ltr" placeholder="name@example.com" required></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="pw">كلمة السر</label><div class="pwrow"><input class="in" id="pw" type="password" autocomplete="current-password" dir="ltr" required><button type="button" id="pwShow" class="lnk">إظهار</button></div></div>
+<div style="text-align:left;margin-top:8px"><a class="gold" style="font-size:14px" id="forgot" href="https://www.cavaraty.com/web/reset_password" target="_blank" rel="noopener">نسيت كلمة السر؟</a></div>
+<button class="btn k" type="submit">دخول <span data-i="arrow"></span></button>
+<div class="err" id="e3" role="alert"></div>
+<p class="small">نفس الإيميل وكلمة السر حق حسابك في متجر كفراتي.</p>
+</form>
+<p class="small" style="margin-top:20px">ما عندك حساب؟ <a class="gold" href="#" id="toSignup">سجّل حساب جديد</a></p>
 <div class="lock"><i data-i="shield"></i>حسابك مربوط برقمك، ونفس حسابك في كفراتي</div>
+</div>
+<form class="auth hide" id="s4" novalidate>
+<div class="badge"><span data-i="users"></span></div>
+<h1>حساب جديد</h1><p class="sub">حساب واحد لكفراتي إيفنتس ومتجر كفراتي.</p>
+<div class="f" style="text-align:right"><label for="nName">الاسم الكامل</label><input class="in" id="nName" autocomplete="name" maxlength="80" required></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="nPhone">رقم الموبايل</label><div class="ph"><span>+965</span><input id="nPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="nEmail">الإيميل</label><input class="in" id="nEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="nBirth">تاريخ الميلاد</label><input class="in" id="nBirth" type="date" required></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="nPw">كلمة السر <span class="muted" style="font-weight:300">(٨ أحرف أو أكثر)</span></label><input class="in" id="nPw" type="password" autocomplete="new-password" dir="ltr" minlength="8" required></div>
+<button class="btn g" type="submit">سجّل وادخل <span data-i="arrow"></span></button>
+<div class="err" id="e4" role="alert"></div>
+<p class="small">عندك حساب؟ <a class="gold" href="#" id="toLogin">تسجيل الدخول</a></p>
 </form>
 <form class="auth hide" id="s2" novalidate>
 <div class="badge" style="background:#fff;border:1.5px solid var(--gold)"><span data-i="whats"></span></div>
@@ -51,7 +75,7 @@ async function send(){
   try{
     const d=await ACC.api('start',{phone:digits($('phone').value)});
     phone=d.phone;$('shown').textContent='+'+phone.slice(0,3)+' '+phone.slice(3,7)+' '+phone.slice(7);
-    $('s1').classList.add('hide');$('s2').classList.remove('hide');
+    $('s0').classList.add('hide');$('s2').classList.remove('hide');
     document.querySelectorAll('#code input').forEach((i)=>i.value='');document.querySelector('#code input').focus();
     count(d.wait||60);
   }catch(e){
@@ -66,7 +90,7 @@ function count(s){
   tick();timer=setInterval(tick,1000);
 }
 $('s1').addEventListener('submit',(e)=>{e.preventDefault();send();});
-$('chg').onclick=(e)=>{e.preventDefault();clearInterval(timer);$('s2').classList.add('hide');$('s1').classList.remove('hide');$('phone').focus();};
+$('chg').onclick=(e)=>{e.preventDefault();clearInterval(timer);$('s2').classList.add('hide');$('s0').classList.remove('hide');$('phone').focus();};
 const boxes=[...document.querySelectorAll('#code input')];
 boxes.forEach((b,i)=>{
   b.addEventListener('input',()=>{
@@ -85,6 +109,37 @@ $('s2').addEventListener('submit',async(e)=>{
   catch(err){$('e2').textContent=err.message;boxes.forEach((x)=>x.value='');boxes[0].focus();busy($('s2'),false);}
 });
 $('phone').focus();
+document.querySelectorAll('.tabs button').forEach((b)=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach((x)=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).classList.toggle('hide',!on);});
+  $('sub0').textContent=b.dataset.t==='s1'?'ادخل رقم موبايلك وتابع حجوزاتك.':'ادخل إيميلك وكلمة السر وتابع حجوزاتك.';
+  $(b.dataset.t==='s1'?'phone':'email').focus();
+});
+$('toSignup').onclick=(e)=>{e.preventDefault();$('s0').classList.add('hide');$('s4').classList.remove('hide');$('nName').focus();};
+$('toLogin').onclick=(e)=>{e.preventDefault();$('s4').classList.add('hide');$('s0').classList.remove('hide');};
+$('nBirth').max=new Date().toISOString().slice(0,10);
+$('s4').addEventListener('submit',async(e)=>{
+  e.preventDefault();const E=$('e4');E.textContent='';
+  const d={name:$('nName').value.trim(),phone:digits($('nPhone').value),email:$('nEmail').value.trim(),birthdate:$('nBirth').value,password:$('nPw').value};
+  if(d.name.length<3)return E.textContent='اكتب اسمك الكامل.';
+  if(!/^[124569]\d{7}$/.test(d.phone.slice(-8))||d.phone.length<8)return E.textContent='اكتب رقم موبايل كويتي من ٨ أرقام.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return E.textContent='اكتب إيميل صحيح.';
+  if(!d.birthdate)return E.textContent='اختر تاريخ الميلاد.';
+  if(d.password.length<8)return E.textContent='كلمة السر لازم تكون ٨ أحرف أو أكثر.';
+  busy($('s4'),true);
+  try{await ACC.api('signup',d);location.replace(next);}
+  catch(err){E.textContent=err.message;busy($('s4'),false);}
+});
+$('pwShow').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';$('pwShow').textContent=p.type==='password'?'إظهار':'إخفاء';};
+$('email').addEventListener('input',()=>{const v=$('email').value.trim();$('forgot').href='https://www.cavaraty.com/web/reset_password'+(v?'?login='+encodeURIComponent(v):'');});
+$('s3').addEventListener('submit',async(e)=>{
+  e.preventDefault();$('e3').textContent='';
+  const email=$('email').value.trim(),password=$('pw').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('e3').textContent='اكتب إيميل صحيح.';return;}
+  if(!password){$('e3').textContent='اكتب كلمة السر.';return;}
+  busy($('s3'),true);
+  try{await ACC.api('password',{email,password,remember:true});location.replace(next);}
+  catch(err){$('e3').textContent=err.message;busy($('s3'),false);}
+});
 
 </script>
 </body>

@@ -227,6 +227,29 @@ async function handleAccount(req, res, p) {
       return sendJson(res, 200, { ok: true, name: r.name || '' });
     } catch (e) { return accErr(res, e); }
   }
+  if (req.method === 'POST' && p === '/api/account/signup') {
+    if (tooMany(ip, 'signup', 5)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+    const out = { name: txt(body.name, 80), phone: kwPhone(body.phone), email: txt(body.email, 120).toLowerCase(), birthdate: txt(body.birthdate, 10), password: String(body.password || '').slice(0, 200) };
+    if (out.name.length < 3 || !out.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.email) || !isDay(out.birthdate) || out.password.length < 8)
+      return sendJson(res, 422, { error: 'input', message: 'تأكد من البيانات وحاول مرة ثانية.' });
+    try {
+      const r = await dash('POST', '/signup', out, 20000, { 'X-Client-IP': ip });
+      if (!r.token) return sendJson(res, 200, { ok: true, pending: true, message: r.message || '' });
+      setToken(res, r.token, 30);
+      return sendJson(res, 200, { ok: true, name: r.name || out.name });
+    } catch (e) { return accErr(res, e); }
+  }
+  if (req.method === 'POST' && p === '/api/account/password') {
+    if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+    const email = txt(body.email, 120).toLowerCase(), password = String(body.password || '').slice(0, 200);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password) return sendJson(res, 422, { error: 'input', message: 'اكتب الإيميل وكلمة السر.' });
+    try {
+      const r = await dash('POST', '/login/password', { email, password }, 15000, { 'X-Client-IP': ip });
+      if (!r.token) throw Object.assign(new Error('الإيميل أو كلمة السر غلط.'), { status: 401 });
+      setToken(res, r.token, body.remember ? 30 : 0);
+      return sendJson(res, 200, { ok: true, name: r.name || '' });
+    } catch (e) { return accErr(res, e); }
+  }
   const token = tokenOf(req);
   if (p === '/api/account/logout') {
     if (token) await dash('POST', '/logout', { token }).catch(() => {});
