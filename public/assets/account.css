@@ -81,3 +81,4 @@
 #s3 .btn{width:100%;margin-top:18px}
 #s4 .btn{width:100%;margin-top:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.exb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}

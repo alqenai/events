@@ -131,7 +131,8 @@ $('s4').addEventListener('submit',async(e)=>{
   if(d.password.length<8)return E.textContent='كلمة السر لازم تكون ٨ أحرف أو أكثر.';
   busy($('s4'),true);
   try{const r=await ACC.api('signup',d);lastSignup=d;mode='signup';toCode(r,'s4');}
-  catch(err){E.innerHTML=ACC.esc(err.message)+(err.code==='exists'?' <a class="gold" href="#" id="goPw">تسجيل الدخول</a>':'');const g=$('goPw');if(g)g.onclick=(ev)=>{ev.preventDefault();$('s4').classList.add('hide');$('s0').classList.remove('hide');document.querySelector('[data-t=s3]').click();$('email').value=d.email;};}
+  catch(err){E.innerHTML=ACC.esc(err.message)+(err.code==='exists'?'<div class="exb"><a class="btn o sm" href="#" id="goWa">ادخل بالواتساب</a><a class="btn o sm" href="https://www.cavaraty.com/web/reset_password?login='+encodeURIComponent(d.email)+'" target="_blank" rel="noopener">نسيت كلمة السر</a></div>':'');
+    const g=$('goWa');if(g)g.onclick=(ev)=>{ev.preventDefault();$('s4').classList.add('hide');$('s0').classList.remove('hide');document.querySelector('[data-t=s1]').click();$('phone').value=$('nPhone').value;};}
   finally{busy($('s4'),false);}
 });
 $('pwShow').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';$('pwShow').textContent=p.type==='password'?'إظهار':'إخفاء';};
