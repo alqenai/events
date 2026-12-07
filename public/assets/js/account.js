@@ -3,7 +3,7 @@
   const EN = document.documentElement.lang === 'en';
   const t = (a, e) => (EN ? e : a);
   const AR = '٠١٢٣٤٥٦٧٨٩';
-  const ar = (v) => (EN ? String(v) : String(v).replace(/\d/g, (d) => AR[d]));
+  const ar = (v) => String(v); // English digits everywhere (Ali, 7 Dec 2026)
   const DAYS = EN ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const MONTHS = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

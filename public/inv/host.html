@@ -71,7 +71,7 @@ function setup(){
   const ready=st.every(x=>x[0]);
   return `<div class="box" style="background:#fbf6ec"><h3>خطوات قبل الإرسال</h3><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">${st.map(([ok,t,k],i)=>`<a ${k==='pay'?`href="/my-booking?id=${encodeURIComponent(V.bookingId||id)}"`:`href="#${k}" data-tab="${k}"`} class="chk" style="color:inherit;text-decoration:none"><span class="pill ${ok?'p-ok':'p-wait'}">${ok?'✓':ar(i+1)}</span>${t}</a>`).join('')}
   <button class="btn ${ready?'g':'o'} sm" data-start ${ready?'':'disabled'} style="margin-inline-start:auto">ابدأ الإرسال <span data-i="arrow"></span></button></div>
-  <p class="muted" style="font-size:13.5px;margin:10px 0 0">لما تبدأ، تنرسل الدعوات حسب المواعيد (أول رسالة ${IV.when(V.schedule.steps[0].at)}). ما نرسل بين ١٠ الليل و٩ الصبح.${V.paid===false?' <b>الإرسال يبدأ بعد دفع قيمة الدعوات كاملة.</b>':''}</p></div>`;
+  <p class="muted" style="font-size:13.5px;margin:10px 0 0">لما تبدأ، تنرسل الدعوات حسب المواعيد (أول رسالة ${IV.when(V.schedule.steps[0].at)}). ما نرسل بين 10 الليل و9 الصبح.${V.paid===false?' <b>الإرسال يبدأ بعد دفع قيمة الدعوات كاملة.</b>':''}</p></div>`;
 }
 
 /* ---------- guests ---------- */
@@ -118,7 +118,7 @@ function family(){
    <td style="min-width:130px">${ar(d.used)} من ${ed?`<input class="n" type="number" min="${Math.max(1,d.used)}" value="${d.quota}" data-quota="${d.id}">`:ar(d.quota)}<div class="ivbar"><i style="width:${Math.min(100,d.used/d.quota*100)}%;background:var(--gold)"></i></div></td>
    <td>${ed?`<label class="chk"><input type="checkbox" data-rev="${d.id}" ${d.review?'checked':''}>أراجع قبل الإرسال</label>`:d.review?'نعم':'لا'}${d.pending?` <span class="pill p-res">${ar(d.pending)} بانتظارك</span>`:''}</td>
    <td class="act">${ed?`<button data-resend="${d.id}">أرسل الرابط مرة ثانية</button><button data-drm="${d.id}">إلغاء</button>`:''}</td></tr>`).join('')}</tbody></table>`
-   :`<p class="muted">ما أضفت أحد للحين. مثال: أم العروس ١٠٠ شخص، أم المعرس ١٠٠ شخص.</p>`;
+   :`<p class="muted">ما أضفت أحد للحين. مثال: أم العروس 100 شخص، أم المعرس 100 شخص.</p>`;
   if(!ed) return h;
   h+=`<form class="addg" id="delf" style="grid-template-columns:1.2fr 1.1fr 1fr 90px auto auto"><div><label>الاسم</label><input class="in" name="name" required maxlength="60" placeholder="أم العروس"></div>
    <div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
@@ -139,7 +139,7 @@ function card(){
   h+=`<div class="mode"><button type="button" data-mode="design" class="${draft.mode!=='upload'?'on':''}"><span class="ic"><span data-i="star"></span></span><span><b>صمم على الموقع</b>اختر قالب وعدل النصوص والألوان، أو خل قالبنا الأساسي</span></button>
    <button type="button" data-mode="upload" class="${draft.mode==='upload'?'on':''}"><span class="ic"><span data-i="doc"></span></span><span><b>عندي تصميم جاهز</b>ارفع البطاقة صورة (JPG أو PNG) وتنرسل مثل ما هي</span></button></div>`;
   if(draft.mode==='upload'){
-    h+=`<div class="design" style="grid-template-columns:1fr 360px"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (٤:٥). الملف PDF؟ صوره كصورة أول.</span></label>
+    h+=`<div class="design" style="grid-template-columns:1fr 360px"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (4:5). الملف PDF؟ صوره كصورة أول.</span></label>
      <p class="muted" style="font-size:13.5px">بيانات المناسبة (التاريخ، المكان، الوقت) تطلع بصفحة الدعوة والتذكيرات من الحجز.</p>
      ${ed&&V.card.image&&V.card.mode==='upload'?`<button class="btn g" id="approve" type="button" ${V.card.approved?'disabled':''}>${V.card.approved?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
      <div class="prev">${V.card.image&&V.card.mode==='upload'?`<img src="${esc(photoSrc(V.card.image))}" alt="البطاقة">`:'<div class="drop" style="aspect-ratio:4/5;display:grid;place-items:center">المعاينة</div>'}</div></div>`;
@@ -203,10 +203,10 @@ function schedule(){
   });
   h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
    <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل الحفلة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
-   <div class="fld"><label>الضيوف اللي ينضافون بعد بدء الإرسال</label><div class="chips">${[['now','تنرسل لهم فوراً'],['batch','دفعة يومية الساعة ٧ م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div></div>
+   <div class="fld"><label>الضيوف اللي ينضافون بعد بدء الإرسال</label><div class="chips">${[['now','تنرسل لهم فوراً'],['batch','دفعة يومية الساعة 7 م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div></div>
    <div><label class="tg">الاحتياط ياخذ مكان المعتذر تلقائياً<input type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
    <label class="tg">ملخص الردود كل صبح على الواتساب<input type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
-   <p class="muted" style="font-size:13px">ما نرسل أي رسالة بين ١٠ الليل و٩ الصبح، تتأجل لـ ٩ الصبح.</p>
+   <p class="muted" style="font-size:13px">ما نرسل أي رسالة بين 10 الليل و9 الصبح، تتأجل لـ 9 الصبح.</p>
    ${ed?(sc.started?`<button class="btn o sm" data-pause>إيقاف الإرسال مؤقتاً</button>`:`<button class="btn g sm" data-start>ابدأ الإرسال <span data-i="arrow"></span></button>`):''}</div></div>`;
   return h;
 }

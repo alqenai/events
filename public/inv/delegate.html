@@ -40,7 +40,7 @@ function signIn(){
    <h2 style="font-size:24px;margin:0 0 6px">أهلاً ${esc(D.name||'')}</h2>
    <p class="muted" style="margin:0 0 18px">عشان نحمي قائمة ضيوف ${esc(D.event&&D.event.title||'المناسبة')}، بنرسل رمز تحقق على واتساب رقمك <b dir="ltr">${esc(D.phone||'')}</b>.</p>
    <div id="s1"><button class="btn g" id="send" type="button" style="width:100%">أرسل الرمز على الواتساب <span data-i="arrow"></span></button></div>
-   <form id="s2" class="hide" novalidate><label for="otp" class="muted" style="display:block;margin-bottom:8px">اكتب الرمز (٦ أرقام)</label>
+   <form id="s2" class="hide" novalidate><label for="otp" class="muted" style="display:block;margin-bottom:8px">اكتب الرمز (6 أرقام)</label>
     <input class="in" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="text-align:center;font-size:26px;letter-spacing:10px;font-family:'Cinzel',serif">
     <button class="btn g" type="submit" style="width:100%;margin-top:12px">تأكيد</button>
     <p class="muted" id="again" style="font-size:13.5px;margin:12px 0 0"></p></form>
@@ -57,7 +57,7 @@ function signIn(){
   document.getElementById('send').onclick=send;
   s2.onsubmit=async(ev)=>{ev.preventDefault();er.textContent='';
     const c=document.getElementById('otp').value.replace(/[٠-٩]/g,(x)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');
-    if(c.length!==6){er.textContent='اكتب الرمز كامل (٦ أرقام).';return;}
+    if(c.length!==6){er.textContent='اكتب الرمز كامل (6 أرقام).';return;}
     try{await IV.api('delegate',{t,action:'codeVerify',code:c});clearInterval(timer);load();}
     catch(e){er.textContent=e.message;}};
   document.getElementById('otp').addEventListener('input',(e)=>{if(e.target.value.replace(/\D/g,'').length===6)s2.requestSubmit();});
