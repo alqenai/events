@@ -71,9 +71,12 @@ ACC.api('me').then((me)=>{
   h+=`<div class="sec"><h2>Payment</h2>
   <div class="kv"><span>Service total</span><b>${kd(b.total)}</b></div>
   <div class="kv"><span>Deposit (refunded after the event)</span><b>${kd(b.deposit)}${b.depositPaid?' · Paid':' · unpaid'}</b></div>
+  ${b.depositPaidAt?`<div class="kv"><span>Deposit paid on</span><b>${ACC.longDate(b.depositPaidAt)}</b></div>`:''}
   <div class="kv"><span>Paid</span><b>${kd(b.paid||0)}</b></div>
+  ${b.balancePaidAt?`<div class="kv"><span>Balance paid on</span><b>${ACC.longDate(b.balancePaidAt)}</b></div>`:''}
   ${b.payBy&&b.balance>0?`<div class="kv"><span>Full payment due</span><b>${ACC.longDate(b.payBy)}</b></div>`:''}
   ${b.refund!=null?`<div class="kv"><span>Deposit returned</span><b>${kd(b.refund)}${b.deduction?' (deduction '+kd(b.deduction)+')':''}</b></div>`:''}
+  ${b.refundedAt?`<div class="kv"><span>Deposit returned on</span><b>${ACC.longDate(b.refundedAt)}</b></div>`:''}
   <div class="tot"><span>${b.balance>0?'Balance':'Status'}</span><b>${b.balance>0?kd(b.balance):'Paid in full ✓'}</b></div></div>`;
   h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
   <li>The Cavaraty Events team arrives at 7:30 pm and stays until the event ends.</li>

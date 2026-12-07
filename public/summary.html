@@ -71,9 +71,12 @@ ACC.api('me').then((me)=>{
   h+=`<div class="sec"><h2>الدفع</h2>
   <div class="kv"><span>قيمة الخدمة</span><b>${kd(b.total)}</b></div>
   <div class="kv"><span>التأمين (يرجع بعد الحفلة)</span><b>${kd(b.deposit)}${b.depositPaid?' · مدفوع':' · غير مدفوع'}</b></div>
+  ${b.depositPaidAt?`<div class="kv"><span>تاريخ دفع التأمين</span><b>${ACC.longDate(b.depositPaidAt)}</b></div>`:''}
   <div class="kv"><span>المدفوع</span><b>${kd(b.paid||0)}</b></div>
+  ${b.balancePaidAt?`<div class="kv"><span>تاريخ دفع باقي المبلغ</span><b>${ACC.longDate(b.balancePaidAt)}</b></div>`:''}
   ${b.payBy&&b.balance>0?`<div class="kv"><span>آخر موعد للدفع الكامل</span><b>${ACC.longDate(b.payBy)}</b></div>`:''}
   ${b.refund!=null?`<div class="kv"><span>التأمين المسترجع</span><b>${kd(b.refund)}${b.deduction?' (خصم '+kd(b.deduction)+')':''}</b></div>`:''}
+  ${b.refundedAt?`<div class="kv"><span>تاريخ استرجاع التأمين</span><b>${ACC.longDate(b.refundedAt)}</b></div>`:''}
   <div class="tot"><span>${b.balance>0?'الباقي':'الحالة'}</span><b>${b.balance>0?kd(b.balance):'مدفوع بالكامل ✓'}</b></div></div>`;
   h+=`<div class="sec"><h2>ملاحظات</h2><ul class="terms">
   <li>يوصل فريق كفراتي إيفنتس الساعة ٧:٣٠ مساءً ويبقى إلى نهاية الحفلة.</li>

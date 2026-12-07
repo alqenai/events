@@ -450,4 +450,8 @@ T = [
 ('المراجع', 'References'),
 ('اسم الضيف', 'Guest name'),
 ('اكتب رقم موبايل من ٨ أرقام.', 'Enter an 8-digit mobile number.'),
+('تاريخ دفع التأمين', 'Deposit paid on'),
+('تاريخ دفع باقي المبلغ', 'Balance paid on'),
+('تاريخ استرجاع التأمين', 'Deposit returned on'),
+('تاريخ الاسترجاع', 'Returned on'),
 ]
