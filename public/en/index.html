@@ -14,11 +14,37 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/ivm.css">
 <style>
 /* hero */
 .h{position:relative;overflow:hidden;background:var(--ivory)}
 .h .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:center;min-height:720px}
-.t h1{font-size:60px;line-height:1.22;margin:12px 0 14px}
+.t h1,.t h2{font-size:60px;line-height:1.22;margin:12px 0 14px}
+/* the two services (Ali, 7 Dec 2026): first thing on the page */
+.sv2{background:#fff;padding:36px 0 80px}
+.sv2 .hd{text-align:center;max-width:760px;margin:0 auto 42px}
+.sv2 .hd h1{font-size:clamp(36px,5vw,54px);line-height:1.25;margin:0 0 12px}
+.sv2 .hd p{color:var(--muted);font-size:18.5px;margin:0}
+.sv2 .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.sv2 .s{position:relative;border-radius:26px;padding:36px 34px 32px;overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.sv2 .s.k{background:var(--black);color:#fff}.sv2 .s.i{background:var(--ivory);border:1.5px solid var(--gold)}
+.sv2 .no{font-family:'Cinzel';color:var(--gold);font-size:15px;letter-spacing:3px}
+.sv2 .s h2{font-size:34px;margin:8px 0 10px;max-width:70%}.sv2 .s.k h2{color:#fff}
+.sv2 .s .d{font-size:16.5px;margin:0 0 20px;max-width:70%;color:#6F675C}.sv2 .s.k .d{color:#cfc6b6}
+.sv2 ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px}
+.sv2 li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+.sv2 li i{width:28px;height:28px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}.sv2 li i svg{width:15px;height:15px}
+.sv2 .ft{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.sv2 .pr{font-size:13.5px;color:#8a8275;flex-basis:100%;margin-bottom:6px}.sv2 .pr b{display:block;font-family:'El Messiri';font-size:26px;color:var(--gold);line-height:1.2}
+.sv2 .art.ic2{position:absolute;top:34px;inset-inline-end:34px;width:120px;height:120px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold)}
+.sv2 .art.ic2:after{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:50%}
+.sv2 .art.ic2 svg{width:56px;height:56px;stroke-width:1.4}
+.sv2 .s.k .art.ic2{background:rgba(184,146,78,.08)}.sv2 .s.i .art.ic2{background:#fff}
+.sv2 .both{text-align:center;margin:26px 0 0;color:#6F675C;font-size:16px}
+.sv2 .both a{color:var(--gold);font-weight:500}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:#6F675C}.eyebrow b{font-family:'Cinzel';color:var(--gold);letter-spacing:2px;font-weight:400}
+@media (max-width:900px){.sv2 .two{grid-template-columns:1fr}.sv2 .s{min-height:0}}
+@media (max-width:560px){.sv2{padding:26px 0 56px}.sv2 .s{padding:28px 22px 24px}.sv2 .s h2{font-size:27px;max-width:none}.sv2 .s .d{max-width:none}.sv2 ul{max-width:none}.sv2 .art.ic2{width:72px;height:72px;top:24px;inset-inline-end:22px}.sv2 .art.ic2:after{inset:6px}.sv2 .art.ic2 svg{width:34px;height:34px}.sv2 .s h2{max-width:72%}.sv2 .ft .btn{flex:1;justify-content:center}}
 .t p{font-size:19px;color:var(--muted);margin:0 0 30px;max-width:520px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .note2{display:flex;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:14px 18px;margin-top:30px;max-width:520px;border-left:3px solid var(--gold)}
@@ -112,60 +138,29 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
   .faq summary{font-size:17px}
 }
 
-.ivm{background:#0E0E0E;color:#fff;padding:90px 0;overflow:hidden}
-.ivm .g{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
-.ivm .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 14px;font-size:13px}
-.ivm h2{color:#fff;font-size:clamp(32px,4.4vw,46px);line-height:1.25;margin:16px 0 12px}
-.ivm h2 b{color:var(--gold);font-weight:inherit}
-.ivm .lead{color:#cfc6b6;font-size:17px;margin:0 0 28px;max-width:520px}
-.ivm .fs{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-bottom:32px}
-.ivm .f{display:flex;gap:12px;align-items:flex-start}
-.ivm .f .ic{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}
-.ivm .f .ic span{width:21px;height:21px;display:block}
-.ivm .f b{display:block;font-size:15.5px;font-weight:500}.ivm .f small{color:#a99f8f;font-size:13.5px;line-height:1.5;display:block}
-.ivm .up{position:relative;display:flex;gap:14px;align-items:center;border:1px solid #3a3226;background:linear-gradient(90deg,rgba(184,146,78,.14),rgba(184,146,78,.03));border-radius:14px;padding:14px 16px;margin:-8px 0 30px}
-.ivm .up .ic{width:44px;height:44px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}.ivm .up .ic span{width:22px;height:22px;display:block}
-.ivm .up b{display:block;font-size:16px;font-weight:500}.ivm .up small{color:#cfc6b6;font-size:13.5px}
-.ivm .up .nw{margin-inline-start:auto;background:var(--gold);color:#0E0E0E;border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
-.ivm .pr{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.ivm .pr .p{font-size:14px;color:#a99f8f}.ivm .pr .p b{font-family:'El Messiri';font-size:30px;color:#fff;font-weight:600;margin:0 4px}
-.ivm .ph{position:relative;width:330px;margin:0 auto;border-radius:46px;background:#1b1b1b;padding:12px;box-shadow:0 0 0 1.5px #333,0 40px 80px rgba(0,0,0,.6)}
-.ivm .scr{border-radius:36px;background:#E9E2D6 ;overflow:hidden;height:640px;position:relative}
-.ivm .top{background:#F4F0E8;color:#0E0E0E;display:flex;gap:10px;align-items:center;padding:40px 16px 12px;font-size:14px;border-bottom:1px solid #ddd5c6}
-.ivm .av{width:34px;height:34px;border-radius:50%;background:#0E0E0E;display:grid;place-items:center}.ivm .av img{width:22px}
-.ivm .msg{background:#fff;color:#0E0E0E;margin:16px 14px 0 40px;border-radius:14px;border-top-right-radius:4px;padding:6px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 1px rgba(0,0,0,.08)}
-.ivm .msg img{width:100%;height:auto;border-radius:10px;display:block}
-.ivm .msg p{margin:8px 6px 4px}.ivm .msg .ft{color:#8a8275;font-size:11px;margin:0 6px 6px}
-.ivm .btns div{background:#fff;margin:4px 14px 0 40px;border-radius:12px;text-align:center;padding:9px;color:#8a6a33;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
-.ivm .fl{position:absolute;background:#fff;color:#0E0E0E;border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:0 20px 40px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center}
-.ivm .fl .ic2{width:34px;height:34px;border-radius:50%;background:#0E0E0E;color:var(--gold);display:grid;place-items:center}.ivm .fl .ic2 span{width:18px;height:18px;display:block}
-.ivm .fl b{display:block;font-size:20px;font-family:'El Messiri';line-height:1.1}
-.ivm .wr{position:relative;padding:20px 0 20px 0;min-height:700px}
-.ivm .wr .ph.a{position:absolute;right:0;top:0;z-index:2;width:295px}
-.ivm .wr .ph.b{position:absolute;left:0;top:70px;z-index:1;width:275px;transform:rotate(-4deg)}
-.ivm .ph.b .scr{height:560px;background:#F8F5EF}
-.ivm .ph.a .scr{height:610px}
-.ivm .pass{padding:34px 18px 18px;text-align:center;color:#0E0E0E}
-.ivm .pass .hi{font-size:12px;color:#8a8275}.ivm .pass h4{font-family:'El Messiri';font-size:22px;margin:2px 0 14px}
-.ivm .pass .bk{background:#0E0E0E;border-radius:18px;padding:16px;color:#fff}
-.ivm .pass .bk h5{color:var(--gold);font-family:'El Messiri';font-size:17px;margin:0 0 10px}
-.ivm .pass .qr{background:#fff;border-radius:12px;padding:12px;width:170px;margin:0 auto}.ivm .pass .qr svg{display:block;width:100%;height:auto}
-.ivm .pass .bk p{margin:10px 0 0;font-size:14px}.ivm .pass .bk small{color:#a99f8f;font-size:11.5px}
-.ivm .pass .ev{margin-top:14px;font-size:12.5px;color:#6F675C;line-height:1.7}
-.ivm .stp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:70px;border-top:1px solid #2a2a2a;padding-top:40px}
-.ivm .stp div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:#cfc6b6}
-.ivm .stp i{font-style:normal;font-family:'Cinzel';color:var(--gold);font-size:26px;line-height:1}
-.ivm .stp b{display:block;color:#fff;font-weight:500;font-size:15.5px}
-@media (max-width:900px){.ivm{padding:70px 0}.ivm .g{grid-template-columns:1fr;gap:40px}.ivm .wr{min-height:600px;max-width:520px;margin:0 auto;width:100%}.ivm .stp{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.ivm .up .nw{position:absolute;top:-11px;inset-inline-end:14px}.ivm .up{padding-top:20px}.ivm .pr .btn{display:flex;width:100%;justify-content:center;flex:none}.ivm .fs{grid-template-columns:1fr}.ivm .fl{display:none!important}.ivm .wr{min-height:560px}.ivm .wr .ph.a{width:205px}.ivm .wr .ph.b{width:188px;top:50px}.ivm .ph.a .scr{height:470px}.ivm .ph.b .scr{height:420px}.ivm .pass .qr{width:112px}.ivm .pass{padding:28px 12px 12px}.ivm .msg p{font-size:12px}.ivm .ph{padding:9px;border-radius:38px}.ivm .scr{border-radius:30px}.ivm .msg{margin-left:24px}.ivm .btns div{margin-left:24px}}
 </style>
 </head>
 <body data-page="home">
 <script src="/assets/js/icons.js"></script>
 
-<div class="h"><div class="wrap">
- <div class="t"><div class="en gold" style="font-size:14px">Privacy · Elegance</div><h1>Your event’s privacy,<br>in safe hands</h1><p>We cover your guests’ phone cameras at the door, and our team stays with your event until the end.</p>
-  <div class="ctas"><a class="btn g" href="/en/book">Book your date <span data-i="arrow"></span></a><a class="btn o" href="#calc">Calculate the cost</a></div>
+<section class="sv2"><div class="wrap">
+ <div class="hd"><h1>Two services for your occasion</h1><p>Covering your guests' phone cameras, and e-invitations on WhatsApp. Book one of them or both together.</p></div>
+ <div class="two">
+  <div class="s k"><div class="no">01</div><h2>Phone camera covering for occasions</h2><p class="d">We cover your guests' phone cameras at the door, and our team stays with your event to the end.</p>
+   <ul><li><i data-i="camoff"></i>Front and back cameras covered</li><li><i data-i="whats"></i>WhatsApp and calls work as usual</li><li><i data-i="hanger"></i>A team dressed in your theme colour</li><li><i data-i="list"></i>An exclusion list for guests you choose</li></ul>
+   <div class="art ic2"><span data-i="camoff"></span></div>
+   <div class="ft"><span class="pr">By number of guests<b>From 100 to 500 guests</b></span><a class="btn ow" href="/en/covering">Details</a><a class="btn g" href="/en/book?service=covers">Book covering <span data-i="arrow"></span></a></div></div>
+  <div class="s i"><div class="no">02</div><h2>E-invitations</h2><p class="d">We send your invitation to your guests on WhatsApp. They reply with one tap and get in with a QR code.</p>
+   <ul><li><i data-i="mail"></i>Your own card design or our templates</li><li><i data-i="check"></i>RSVP and automatic reminders</li><li><i data-i="qr"></i>QR entry pass we scan at the door</li><li><i data-i="doc"></i>Upload numbers from Excel or your phone contacts</li></ul>
+   <div class="art ic2"><span data-i="qr"></span></div>
+   <div class="ft"><span class="pr">From<b>45 KD</b></span><a class="btn o" href="/en/e-invitations">Details</a><a class="btn g" href="/en/book?service=invites">Book invitations <span data-i="arrow"></span></a></div></div>
+ </div>
+ <p class="both">Want both services? <a href="/en/book?service=both">Book them together in one booking →</a></p>
+</div></section>
+
+<div class="h" id="covering"><div class="wrap">
+ <div class="t"><div class="eyebrow"><b>01</b>Service one · Camera covering</div><h2>Your event’s privacy,<br>in safe hands</h2><p>We cover your guests’ phone cameras at the door, and our team stays with your event until the end.</p>
+  <div class="ctas"><a class="btn g" href="/en/book?service=covers">Book covering <span data-i="arrow"></span></a><a class="btn o" href="#calc">Calculate the cost</a></div>
   <div class="note2"><div class="ic sm"><span data-i="camoff"></span></div><div><b>We cover front and back cameras</b><br><span class="muted" style="font-size:15px">No guest can take photos, videos or selfies during the event. We remove the covers on the way out.</span></div></div>
  </div>
  <div class="stage-box" id="stageBox"><div class="stage" id="stage"><div class="c">
@@ -238,14 +233,14 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
     <div class="card iv"><div class="ic"><span data-i="shield"></span></div><div><h3>Complete privacy</h3><p>No photos or videos from guests’ phones all event long.</p></div></div>
     <div class="card iv"><div class="ic"><span data-i="list"></span></div><div><h3>Exclusion list</h3><p>Send the names of guests whose phones stay uncovered; they get a special sticker.</p></div></div>
     <div class="card iv"><div class="ic"><span data-i="hanger"></span></div><div><h3>A team in your theme</h3><p>Choose the staff dress colour to match your event.</p></div></div>
-    <div class="card dashc"><div class="ic"><span data-i="dash"></span></div><div><h3>Your own dashboard</h3><p>Follow your event from your account: our team and its readiness, your exclusion list and add-ons, all in one place.</p></div><a class="btn ow sm" href="/en/my">My account <span data-i="arrow"></span></a></div>
+    <div class="card dashc"><div class="ic"><span data-i="dash"></span></div><div><h3>Your own dashboard</h3><p>Follow your event from your account: our team and its readiness, the exclusion list, and your invitations and guests' replies, all in one place.</p></div><a class="btn ow sm" href="/en/my">My account <span data-i="arrow"></span></a></div>
   </div>
 </div></section>
 
 <section class="ivm" id="invitations"><div class="wrap">
 <div class="g">
 <div>
-<span class="tag">New · E-invitations</span>
+<span class="tag">02 · Service two · E-invitations</span>
 <h2>E-invitations on <b>WhatsApp</b>,<br>and guests enter with a <b>QR</b> code</h2>
 <p class="lead">Design your card or upload your own, and we send it to your guests from our official number. They confirm with one tap and you follow everything from your account. Book it alone or with camera covering.</p>
 <div class="fs">
@@ -257,7 +252,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <div class="f"><span class="ic"><span data-i="refund"></span></span><span><b>Automatic reserve list</b><small>If someone declines, the invitation goes to a reserve guest</small></span></div>
 </div>
 <div class="up"><span class="ic"><span data-i="doc"></span></span><span><b>Upload guest numbers from anywhere</b><small>An Excel file, your phone contacts, or copy and paste, and we sort them for you. No typing numbers one by one.</small></span><span class="nw">Exclusive</span></div>
-<div class="pr"><span class="p">From<b>45 KD</b>up to 100 guests</span><a class="btn g" href="/en/book?service=invites">Book invitations <span data-i="arrow"></span></a><a class="btn ow" href="/en/addons">Details &amp; prices</a></div>
+<div class="pr"><span class="p">From<b>45 KD</b>up to 100 guests</span><a class="btn g" href="/en/book?service=invites">Book invitations <span data-i="arrow"></span></a><a class="btn ow" href="/en/e-invitations">Details &amp; prices</a></div>
 </div>
 <div class="wr">
 <div class="ph a"><div class="scr">
@@ -281,17 +276,6 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
-  <div class="sh"><h2>Add-ons</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
-  <div class="grid adds">
-    <a class="card" href="/en/book?service=invites"><div class="ic"><span data-i="mail"></span></div><h3 style="font-size:18px">E-invitations</h3><span class="soon">Available now</span></a>
-    <a class="card" href="/en/addons"><div class="ic"><span data-i="power"></span></div><h3 style="font-size:18px">Power banks</h3><span class="soon">Soon</span></a>
-    <a class="card" href="/en/addons"><div class="ic"><span data-i="mirror"></span></div><h3 style="font-size:18px">Small mirrors</h3><span class="soon">Soon</span></a>
-    <a class="card" href="/en/addons"><div class="ic"><span data-i="car"></span></div><h3 style="font-size:18px">Valet parking</h3><span class="soon">Soon</span></a>
-    <a class="card" href="/en/addons"><div class="ic"><span data-i="team"></span></div><h3 style="font-size:18px">Reception hostesses</h3><span class="soon">Soon</span></a>
-  </div>
-</div></section>
-
-<section style="padding-top:0"><div class="wrap">
   <div class="sh"><h2>FAQ</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
   <div class="faq">
     <details><summary>When do I get the deposit back?<span class="ic"><span data-i="plus"></span></span></summary><p>The next working day after the event, by payment link or bank transfer. In full, or minus 1.500 KD for each damaged or lost cover.</p></details>
@@ -301,8 +285,8 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
   <p style="text-align:center;margin-top:26px"><a class="btn o sm" href="/en/faq">All questions <span data-i="arrow"></span></a></p>
 </div></section>
 
-<section class="cta2"><div class="wrap"><h2 style="font-size:clamp(30px,5vw,40px)">Ready for a photo-free event?</h2><div class="div" style="margin-bottom:28px"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div>
- <div class="ctas" style="justify-content:center"><a class="btn g" href="/en/book">Book your date <span data-i="arrow"></span></a><a class="btn o hide" data-c="whatsapp" target="_blank" rel="noopener">WhatsApp us</a></div></div></section>
+<section class="cta2"><div class="wrap"><h2 style="font-size:clamp(30px,5vw,40px)">Ready for your occasion?</h2><div class="div" style="margin-bottom:28px"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div>
+ <div class="ctas" style="justify-content:center"><a class="btn g" href="/en/book?service=covers">Book covering <span data-i="arrow"></span></a><a class="btn g" href="/en/book?service=invites">Book invitations <span data-i="arrow"></span></a><a class="btn o hide" data-c="whatsapp" target="_blank" rel="noopener">WhatsApp us</a></div></div></section>
 
 <script src="/assets/js/site.js"></script>
 <script>

@@ -481,6 +481,9 @@ function serveStatic(req, res, url) {
   const ip = INV_PAGES.find(([re]) => re.test(rel));
   if (ip) rel = ip[1];
   if (rel === '/en') { res.writeHead(301, { Location: '/en/' + url.search }); return res.end(); }
+  /* two services only (Ali, 7 Dec 2026): old page names move to the service pages */
+  const moved = { '/how': '/covering', '/addons': '/e-invitations' }[rel.replace(/^\/en(?=\/)/, '').replace(/(\.html|\/)$/, '')];
+  if (moved) { res.writeHead(301, { Location: (rel.startsWith('/en/') ? '/en' : '') + moved + url.search }); return res.end(); }
   if (rel.endsWith('/')) rel += 'index.html';
   if (!path.extname(rel)) rel += '.html'; // /book -> /book.html
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
