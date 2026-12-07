@@ -60,7 +60,7 @@ ACC.api('me').then((me)=>{
   const b=(me.bookings||[]).find((x)=>String(x.id)===String(id));
   const app=document.getElementById('app');
   if(!b){app.innerHTML='<div class="load">ما لقينا هالحجز.</div>';return;}
-  const st=ACC.state(b),ref=b.order||b.id,ex=Array.isArray(b.exclusions)?b.exclusions:[];
+  const st=ACC.state(b),ref=b.order||b.id;
   const dr=ACC.DRESS.find((d)=>d[1]===b.dress);
   const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   document.title=ref+' · كفراتي إيفنتس';
@@ -75,7 +75,6 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   h+=`<div class="svc"><span>نوع الخدمة</span><b>${svc}</b>${b.invitesTier?`<small>الدعوات الإلكترونية إلى ${ar(b.invitesTier)} شخص</small>`:''}</div>`;
   if(io) h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="cells">${c('التاريخ',ACC.longDate(b.date),'w2')}${c('الوقت',ACC.time(b.time||'19:30'))}${c('المكان',esc(ACC.venue(b)),'w2')}${c('الباقة','إلى '+ar(b.invitesTier)+' شخص')}${b.address?c('العنوان',esc(b.address),'full'):''}</div></div>`;
   else h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="cells">${c('التاريخ',ACC.longDate(b.date),'w2')}${c('وصول الفريق',ACC.time(b.time||'19:30'))}${c('عدد الضيوف',ar(b.guests)+' ضيف')}${c('المكان',esc(ACC.venue(b)),'w2')}${c('فريق الخدمة',ACC.staff(b))}${c('لون فستان الموظفات',dress)}${b.address?c('العنوان',esc(b.address),'full'):''}</div></div>`;
-  if(!io) h+=`<div class="sec"><h2>قائمة الاستثناء (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">ما في أسماء.</p>'}</div>`;
   const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   h+=`<div class="sec"><h2>الدفع</h2><div class="pay"><div>${kv('قيمة الخدمة',kd(b.total))}${io?'':kv('التأمين (يرجع بعد الحفلة)',kd(b.deposit)+(b.depositPaid?' · مدفوع':' · غير مدفوع'))}${kv('المدفوع',kd(b.paid||0))}${b.refund!=null?kv('التأمين المسترجع',kd(b.refund)+(b.deduction?' (خصم '+kd(b.deduction)+')':'')):''}</div>
   <div>${b.depositPaidAt?kv('تاريخ دفع التأمين',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv(io?'تاريخ الدفع':'تاريخ دفع باقي المبلغ',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('آخر موعد للدفع الكامل',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('تاريخ استرجاع التأمين',ACC.longDate(b.refundedAt)):''}</div></div>
