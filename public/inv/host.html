@@ -31,6 +31,7 @@ const kwOut=(v)=>v?new Date(Date.parse(v+':00+03:00')).toISOString():'';
 const photoSrc=(u)=>u?u.replace(/^https?:\/\/[^/]+/,''):'';
 
 async function act(action,data,msg){
+  if(V&&V.demo){IV.toast('حساب تجريبي: بالحساب الحقيقي ينحفظ هذا مباشرة.');return null;}
   if(busy)return null;busy=true;
   try{const r=await IV.api('host',{id,action,data:data||{}});V=r;if(msg)IV.toast(msg);render();return r;}
   catch(e){IV.toast(e.message,true);return null;}
@@ -93,8 +94,8 @@ function guests(){
    <td class="act">${ed?(g.state==='pending'?`<button data-ok="${g.id}">موافقة</button><button data-rej="${g.id}">رفض</button>`:
      ['invited','no','ready'].includes(g.state)?`<button data-yes="${g.id}">سجل حضور</button>`:'')+(g.state==='yes'?`<button data-nope="${g.id}">سجل اعتذار</button>`:'')+`<button data-rm="${g.id}" title="حذف">حذف</button>`:''}</td></tr>`).join('')}</tbody></table>`
    :`<p class="muted" style="text-align:center;padding:20px 0">${V.guests.length?'ما في ضيوف بهالفلتر.':'ما أضفت ضيوف للحين.'}</p>`;
-  if(!ed) return h;
-  h+=`<form class="addg" id="addf"><div><label>اسم الضيف</label><input class="in" name="name" maxlength="80" required placeholder="مثال: أم خالد"></div>
+  if(!ed&&!V.demo) return h;
+  h=`<h3 style="margin:0 0 10px">إضافة الضيوف <small>واحد واحد، أو قائمة كاملة من إكسل أو أسماء هاتفك</small></h3><form class="addg" id="addf"><div><label>اسم الضيف</label><input class="in" name="name" maxlength="80" required placeholder="مثال: أم خالد"></div>
    <div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
    <div><label>العدد</label><input class="in" name="allowed" type="number" min="1" max="20" value="1"></div>
    <label class="chk"><input type="checkbox" name="reserve">احتياط</label>
@@ -104,7 +105,7 @@ function guests(){
    <p class="muted" style="font-size:13.5px">ارفع ملف إكسل أو CSV أو ملف أسماء (vCard)، أو الصق من أي مكان. كل ضيف بسطر: الاسم، الرقم، والعدد (اختياري). راجع القائمة تحت وبعدين اضغط أضف.</p>
    <textarea class="in" id="bulk" rows="6" style="width:100%;font-family:inherit" placeholder="أم خالد، 99001122، 3&#10;نورة العلي، 66112233، 2"></textarea>
    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ارفع ملف (إكسل، CSV، vCard)<input type="file" id="csv" accept=".xlsx,.csv,.txt,.vcf,text/csv,text/plain,text/vcard,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>${IV.canContacts()?'<button class="btn o sm" id="pick" type="button">من أسماء الهاتف</button>':''}
-   <label class="chk"><input type="checkbox" id="bres">كلهم احتياط</label><button class="btn k sm" id="bulkgo" type="button">أضف القائمة</button><span class="muted" id="bmsg" style="font-size:13.5px"></span></div></details>`;
+   <label class="chk"><input type="checkbox" id="bres">كلهم احتياط</label><button class="btn k sm" id="bulkgo" type="button">أضف القائمة</button><span class="muted" id="bmsg" style="font-size:13.5px"></span></div></details><hr style="border:0;border-top:1px solid var(--line,#e8e2d6);margin:20px 0"><h3 style="margin:0 0 10px">قائمة الضيوف</h3>`+h;
   return h;
 }
 
