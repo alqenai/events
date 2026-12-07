@@ -68,12 +68,28 @@ function render(){
   if(tab==='card'&&draft.mode!=='upload') drawCard();
 }
 /* progress bar while invitations go out (Ali, 7 Dec): one message about every 10 seconds, paused at quiet hours */
+/* how long n messages take, rounded up with room to spare (Ali: tell them before they confirm) */
+function dur(n){const m=Math.max(5,Math.ceil(n*10*1.4/60/5)*5),h=Math.floor(m/60),r=m%60;const mm=(x)=>x===1?'دقيقة':x===2?'دقيقتين':x<=10?x+' دقايق':x+' دقيقة';const hh=(x)=>x===1?'ساعة':x===2?'ساعتين':x<=10?x+' ساعات':x+' ساعة';return h?hh(h)+(r?' و'+mm(r):''):mm(m);}
+/* confirmation before sending, in the site's look, with how long it takes (Ali, 7 Dec) */
+function askSend(o){return new Promise((done)=>{
+  const w=document.createElement('div');w.className='ask-m';
+  w.innerHTML=`<div class="ask" role="dialog" aria-modal="true"><button class="x" aria-label="إغلاق">✕</button>
+   <span class="ic"><i data-i="${o.late?'info':'clock'}"></i></span><h3>${o.title}</h3>
+   ${o.warn?`<p class="warn">${o.warn}</p>`:''}
+   <div class="eta"><small>الوقت المتوقع لإرسال الكل</small><b>${dur(o.n)}</b><small>تقريباً، وممكن أقل</small></div>
+   <div class="rows"><div><span>عدد الرسائل</span><b>${o.n}</b></div><div><span>السرعة</span><b>رسالة كل 10 ثواني تقريباً</b></div><div><span>${o.late?'يوقف':'وقت الهدوء'}</span><b>${o.late?'الساعة 12 بالليل، ويكمل 9 الصبح':'ما نرسل من 10 بالليل إلى 9 الصبح'}</b></div></div>
+   ${o.note?`<p class="muted nt">${o.note}</p>`:''}
+   <div class="bt"><button class="btn g" data-y>${o.ok}</button><button class="btn o" data-n>رجوع</button></div></div>`;
+  const end=(v)=>{w.remove();done(v);};
+  w.addEventListener('click',(e)=>{if(e.target===w||e.target.closest('.x,[data-n]'))end(false);else if(e.target.closest('[data-y]'))end(true);});
+  document.body.appendChild(w);fillIcons(w);
+});}
 function ago(ts){const s=Math.max(1,Math.round((Date.now()-ts)/1000));const m=Math.round(s/60),u=(n,a,b)=>n>=3&&n<=10?a:b;return s<60?`قبل ${s} ${u(s,'ثواني','ثانية')}`:s<3600?`قبل ${m} ${u(m,'دقايق','دقيقة')}`:IV.when(ts);}
 function sendBox(){
   const p=V.sending;if(!p||!p.total)return '<div id="sendp"></div>';
   const pc=Math.round((p.sent+p.failed)/p.total*100),w=(n)=>(n/p.total*100).toFixed(2)+'%';
-  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
-  const foot=p.quiet?'ما نرسل من 10 بالليل إلى 9 الصبح عشان ما نزعج الضيوف':p.lastAt?`آخر رسالة: ${esc(p.lastName)}، ${ago(p.lastAt)}${p.done?'':` · رسالة كل ${p.gapSec} ثواني تقريباً`}`:`رسالة كل ${p.gapSec} ثواني تقريباً`;
+  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',p.canLate&&V.editable?`<button class="btn o sm" data-late>أرسل الحين</button>`:`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
+  const foot=p.quiet?(p.hard?'من 12 بالليل إلى 6 الصبح ما نرسل أبداً، ويكمل الإرسال الساعة 9 الصبح':'ما نرسل من 10 بالليل إلى 9 الصبح عشان ما نزعج الضيوف، إلا إذا ضغطت "أرسل الحين"'):p.late&&!p.done?'اخترت الإرسال وقت الهدوء: يوقف الساعة 12 بالليل ويكمل الصبح':p.lastAt?`آخر رسالة: ${esc(p.lastName)}، ${ago(p.lastAt)}${p.done?'':` · رسالة كل ${p.gapSec} ثواني تقريباً`}`:`رسالة كل ${p.gapSec} ثواني تقريباً`;
   return `<div id="sendp" class="box sendp ${head[0]}">
    <div class="sp-h"><div><span class="dot"></span><b>${head[1]}</b></div><span class="muted">${head[2]}</span></div>
    <div class="sp-n"><b>${p.sent+p.failed}</b><span class="muted">من ${p.total} رسالة</span><em>${pc}%</em></div>
@@ -297,7 +313,10 @@ app.addEventListener('click',async(e)=>{
   if(d.lf){lf=d.lf;lmax=20;reLog();return;}
   if(d.lk){lk=d.lk;lf='all';lmax=20;reLog();return;}
   if(d.lmore!==undefined){lmax+=50;reLog();return;}
-  if(d.start!==undefined){if(confirmBox('نبدأ الإرسال؟ الدعوات بتنرسل حسب المواعيد.'))act('start',{},'بدأ الإرسال ✓');return;}
+  if(d.late!==undefined){const h=(new Date(Date.now()+3*3600000)).getUTCHours(),n=(V.sending&&V.sending.left)||0;
+    if(await askSend({late:true,n,title:'متأكد تبي ترسل الحين؟',warn:`الساعة ${h>=12?'بعد 10 بالليل':'قبل 9 الصبح'}، والرسائل ممكن تزعج الضيوف.`,ok:'إيه، أرسل الحين'}))act('lateOk',{},'يبدأ الإرسال خلال دقايق ✓');return;}
+  if(d.start!==undefined){const n=V.guests.filter(g=>g.state==='ready').length;
+    if(await askSend({n,title:'نبدأ إرسال الدعوات؟',ok:'أكد وابدأ الإرسال',note:`أول رسالة ${IV.when(V.schedule.steps[0].at)}، وبعدها التذكيرات حسب المواعيد.`}))act('start',{},'بدأ الإرسال ✓');return;}
   if(d.pause!==undefined){act('pause',{},'وقف الإرسال');return;}
   if(d.appr){act('approveGuests',{yes:true},'تمت الموافقة ✓');return;}
   if(d.ok){act('approveGuests',{ids:[d.ok],yes:true},'تمت الموافقة ✓');return;}
