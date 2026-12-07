@@ -592,3 +592,25 @@ T += [
          ((_TAG[0], '<span class="tag">كل شي من حسابك</span>'), (_TAG[1], '<span class="tag">All from your account</span>')),
          (('href="/addons">التفاصيل والأسعار', 'href="#packages">الباقات'), ('href="/addons">Details &amp; prices', 'href="#packages">Packages'))),
 ]
+
+# discount code on the booking page (Ali, 7 Dec 2026)
+T += [
+    ('كود الخصم', 'Discount code'),
+    ('اكتب الكود هنا', 'Type the code here'),
+    ('>تطبيق<', '>Apply<'),
+    ('>إزالة<', '>Remove<'),
+    ('المبلغ قبل الخصم', 'Before discount'),
+    ('>الخصم<', '>Discount<'),
+    ("'الكود غير صحيح'", "'This code is not valid'"),
+    ("'الكود منتهي الصلاحية'", "'This code has expired'"),
+    ("'الكود انتهى عدد مرات استخدامه'", "'This code has been used up'"),
+    ("'هذا الكود ما يشمل الخدمة اللي اخترتها'", "'This code does not cover the service you picked'"),
+    ("'ما قدرنا نتحقق من الكود الحين، حاول بعد شوي'", "'We could not check the code right now, try again shortly'"),
+    ("'محاولات كثيرة، حاول بعد شوي'", "'Too many tries, try again shortly'"),
+    ("'على تغطية الكاميرات'", "'on camera covering'"),
+    ("'على الدعوات الإلكترونية'", "'on e-invitations'"),
+    ("'على التغطية والدعوات'", "'on covering and invitations'"),
+    ("'خصم '+(", "(") ,
+    ("'خصم ';", "'Code ';"),
+    ("'كود الخصم ما عاد يشتغل، راجع المبلغ وأرسل الطلب مرة ثانية.'", "'The discount code no longer works. Check the amount and send the request again.'"),
+]
