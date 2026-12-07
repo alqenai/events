@@ -23,6 +23,7 @@ body{background:#ECE6DA}
 .dh .ref b{font-family:Cinzel,serif;font-size:17px;display:block}
 .dh .ref small{color:var(--muted);font-size:10.5px}
 .sec{margin-top:14px}
+.svc{margin-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:#F8F5EF;border-inline-start:3px solid var(--gold);padding:10px 14px;border-radius:8px}.svc span{color:var(--muted);font-size:12px}.svc b{font-size:15px}.svc small{color:var(--muted)}
 .sec h2{font-family:'El Messiri',serif;font-size:14px;margin:0 0 6px;color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
@@ -69,16 +70,25 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   h+=`<div class="two"><div class="sec"><h2>المراجع</h2><div class="cells c2">${c('المرجع',`<bdi>${esc(b.order||'—')}</bdi>`)}${c('رقم الحجز',`<bdi>${esc(b.id)}</bdi>`)}${inv.length?c('الفواتير',`<bdi>${inv.map(esc).join(' · ')}</bdi>`,'full'):''}</div></div>`;
   h+=`<div class="sec"><h2>العميل</h2><div class="cells c2">${c('الاسم',esc(me.name||'—'))}${c('الموبايل',`<bdi>${me.phone?'+'+esc(me.phone):'—'}</bdi>`)}</div></div></div>`;
   const dress=dr?`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:5px"></i>${dr[2]}`:esc(b.dress||'—');
-  h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="cells">${c('التاريخ',ACC.longDate(b.date),'w2')}${c('وصول الفريق',ACC.time(b.time||'19:30'))}${c('عدد الضيوف',ar(b.guests)+' ضيف')}${c('المكان',esc(ACC.venue(b)),'w2')}${c('فريق الخدمة',ACC.staff(b))}${c('لون فستان الموظفات',dress)}${b.address?c('العنوان',esc(b.address),'full'):''}</div></div>`;
-  h+=`<div class="sec"><h2>قائمة الاستثناء (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">ما في أسماء.</p>'}</div>`;
+  const io=b.service==='invites';
+  const svc=io?'الدعوات الإلكترونية':b.invitesTier?'تغطية كاميرات الهواتف + الدعوات الإلكترونية':'تغطية كاميرات الهواتف';
+  h+=`<div class="svc"><span>نوع الخدمة</span><b>${svc}</b>${b.invitesTier?`<small>الدعوات الإلكترونية إلى ${ar(b.invitesTier)} شخص</small>`:''}</div>`;
+  if(io) h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="cells">${c('التاريخ',ACC.longDate(b.date),'w2')}${c('الوقت',ACC.time(b.time||'19:30'))}${c('المكان',esc(ACC.venue(b)),'w2')}${c('الباقة','إلى '+ar(b.invitesTier)+' شخص')}${b.address?c('العنوان',esc(b.address),'full'):''}</div></div>`;
+  else h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="cells">${c('التاريخ',ACC.longDate(b.date),'w2')}${c('وصول الفريق',ACC.time(b.time||'19:30'))}${c('عدد الضيوف',ar(b.guests)+' ضيف')}${c('المكان',esc(ACC.venue(b)),'w2')}${c('فريق الخدمة',ACC.staff(b))}${c('لون فستان الموظفات',dress)}${b.address?c('العنوان',esc(b.address),'full'):''}</div></div>`;
+  if(!io) h+=`<div class="sec"><h2>قائمة الاستثناء (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">ما في أسماء.</p>'}</div>`;
   const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
-  h+=`<div class="sec"><h2>الدفع</h2><div class="pay"><div>${kv('قيمة الخدمة',kd(b.total))}${kv('التأمين (يرجع بعد الحفلة)',kd(b.deposit)+(b.depositPaid?' · مدفوع':' · غير مدفوع'))}${kv('المدفوع',kd(b.paid||0))}${b.refund!=null?kv('التأمين المسترجع',kd(b.refund)+(b.deduction?' (خصم '+kd(b.deduction)+')':'')):''}</div>
-  <div>${b.depositPaidAt?kv('تاريخ دفع التأمين',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv('تاريخ دفع باقي المبلغ',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('آخر موعد للدفع الكامل',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('تاريخ استرجاع التأمين',ACC.longDate(b.refundedAt)):''}</div></div>
+  h+=`<div class="sec"><h2>الدفع</h2><div class="pay"><div>${kv('قيمة الخدمة',kd(b.total))}${io?'':kv('التأمين (يرجع بعد الحفلة)',kd(b.deposit)+(b.depositPaid?' · مدفوع':' · غير مدفوع'))}${kv('المدفوع',kd(b.paid||0))}${b.refund!=null?kv('التأمين المسترجع',kd(b.refund)+(b.deduction?' (خصم '+kd(b.deduction)+')':'')):''}</div>
+  <div>${b.depositPaidAt?kv('تاريخ دفع التأمين',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv(io?'تاريخ الدفع':'تاريخ دفع باقي المبلغ',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('آخر موعد للدفع الكامل',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('تاريخ استرجاع التأمين',ACC.longDate(b.refundedAt)):''}</div></div>
   <div class="tot"><span>${b.balance>0?'الباقي':'الحالة'}</span><b>${b.balance>0?kd(b.balance):'مدفوع بالكامل ✓'}</b></div></div>`;
-  h+=`<div class="sec"><h2>ملاحظات</h2><ul class="terms">
+  if(io) h+=`<div class="sec"><h2>ملاحظات</h2><ul class="terms">
+  <li>الدعوات الإلكترونية ما فيها تأمين، والمبلغ يندفع كامل عند الطلب.</li>
+  <li>الدعوات تنرسل بالواتساب حسب المواعيد اللي تحددها في صفحة الدعوات.</li>
+  <li>كل ضيف يأكد حضوره يوصله كود QR يدخل فيه الحفلة.</li>
+  <li>تقدر تضيف ضيوف وتعدل البطاقة والمواعيد من حسابك.</li></ul></div>`;
+  else h+=`<div class="sec"><h2>ملاحظات</h2><ul class="terms">
   <li>يوصل فريق كفراتي إيفنتس الساعة ٧:٣٠ مساءً ويبقى إلى نهاية الحفلة.</li>
   <li>الدفع الكامل قبل الحفلة بـ ٧ أيام، وبعدها يتأكد الحجز.</li>
-  <li>يرجع التأمين يوم العمل التالي، كامل أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.</li>
+  <li>يرجع التأمين يوم العمل التالي، كامل أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.</li>${b.invitesTier?'<li>التأمين لخدمة التغطية بس، والدعوات الإلكترونية ما فيها تأمين.</li>':''}
   <li>تقدر تعدل قائمة الاستثناء ولون الفستان إلى يوم الحفلة من حسابك.</li></ul></div>`;
   h+=`<div class="df"><span>events.cavaraty.com</span><span>كفراتي إيفنتس</span></div>`;
   app.innerHTML=h;

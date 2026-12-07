@@ -28,14 +28,15 @@
       if (['returned', 'refunded', 'deposit_returned', 'closed'].includes(s)) return { t: t('تم الاسترجاع', 'Deposit returned'), c: 'd', i: 4 };
       if (s === 'done') return { t: t('تم التنفيذ', 'Done'), c: 'd', i: 3 };
       if (s === 'confirmed') return { t: t('مؤكد', 'Confirmed'), c: 'c', i: 2 };
+      if (b.service === 'invites') return { t: t('بانتظار الدفع', 'Awaiting payment'), c: 't', i: 0 };
       if (b.depositPaid) return { t: t('بانتظار الدفع الكامل', 'Awaiting full payment'), c: 't', i: 1 };
       return { t: t('حجز مبدئي', 'Tentative'), c: 't', i: 0 };
     },
     // exclusion entry is stored as "name · 9XXXXXXX" (plain string, so the dashboard needs no change)
     exParse: (x) => { const m = String(x || '').split(' · '); return { n: m[0].trim(), p: (m[1] || '').replace(/\D/g, '') }; },
     exPhone: (p) => (p ? (p.length === 8 ? '+965 ' + p.slice(0, 4) + ' ' + p.slice(4) : '+' + p) : ''),
-    payLabel: (b) => (!b.depositPaid ? t('ادفع التأمين ', 'Pay deposit ') + A.kd(b.deposit) : t('ادفع الباقي ', 'Pay balance ') + A.kd(b.balance)),
-    canPay: (b) => !!b.payUrl && (b.balance > 0 || !b.depositPaid) && !A.past(b) && A.state(b).i >= 0,
+    payLabel: (b) => (b.service === 'invites' ? t('ادفع ', 'Pay ') + A.kd(b.balance) : !b.depositPaid ? t('ادفع التأمين ', 'Pay deposit ') + A.kd(b.deposit) : t('ادفع الباقي ', 'Pay balance ') + A.kd(b.balance)),
+    canPay: (b) => !!b.payUrl && (b.balance > 0 || (!b.depositPaid && b.service !== 'invites')) && !A.past(b) && A.state(b).i >= 0,
     // the dashboard answers in Arabic; English pages show their own text
     enError: (code, status) => ({ not_found: 'We couldn’t find a booking for this number.', too_many: 'Too many attempts. Please try again in an hour.', phone: 'Enter an 8-digit Kuwaiti mobile number.', code: 'Enter the full code.', input: 'Please check your details and try again.', off: 'The service is not available right now. Please try again shortly.', login: status === 401 ? 'Wrong code or details. Please try again.' : '', login_failed: 'Wrong email or password.', exists: 'You already have an account. Sign in with WhatsApp or your email and password, or reset your password.', demo: 'This is a demo account for viewing only. Changes are not saved.', upstream_error: 'We couldn’t check your details right now. Please try again shortly.' }[code] || (status === 409 ? 'This email already has an account. Sign in or reset your password.' : '')),
     async api(path, body) {

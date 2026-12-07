@@ -222,29 +222,51 @@ function door(){
   ${V.scans.length?`<table class="ivt"><tbody>${V.scans.map(x=>`<tr><td>${esc(x.name||'بطاقة غير معروفة')}</td><td>${x.ok?`<span class="pill p-ok">دخل ${ar(x.n||1)}</span>`:`<span class="pill p-no">${({used:'مستخدمة',declined:'معتذر',not_confirmed:'ما أكد',unknown:'غير معروفة'})[x.why]||'مرفوض'}</span>`}</td><td class="muted">${IV.when(x.at)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ما في مسح للحين.</p>'}`;
 }
 
-/* ---------- WhatsApp log: every message we sent, when it reached the phone and when it was read ---------- */
-const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد الحفلة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار'};
-let lf='all',lq='',lmax=20;
-const tick=(x)=>x.status==='failed'?`<span class="pill p-no" title="${esc(x.error||'')}">✕ ما وصلت</span>`:x.readAt||x.status==='read'?'<span class="pill wa-r">✓✓ شافها</span>':x.delAt||x.status==='delivered'?'<span class="pill p-wait">✓✓ وصلت</span>':'<span class="pill p-wait">✓ انرسلت</span>';
-const lstate=(x)=>x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
+/* ---------- WhatsApp log: every message we sent and every reply, by type and state; a click opens the chat ---------- */
+const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد الحفلة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
+const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply']]];
+let lk='all',lf='all',lq='',lmax=20;
+const lstate=(x)=>x.dir==='in'?'in':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
+const tick=(x)=>({in:'<span class="pill p-k">↩ رد</span>',failed:`<span class="pill p-no">✕ ما وصلت</span>`,read:'<span class="pill wa-r">✓✓ شافها</span>',delivered:'<span class="pill p-wait">✓✓ وصلت</span>',sent:'<span class="pill p-wait">✓ انرسلت</span>'})[lstate(x)];
+const ofKind=(x,k)=>{if(k==='all')return true;const d=KINDS.find(y=>y[0]===k);return d&&d[2].includes(x.step);};
 function waLog(){
-  const L=V.log||[];
-  const n={sent:L.filter(x=>x.status!=='failed').length,delivered:L.filter(x=>['delivered','read'].includes(lstate(x))).length,read:L.filter(x=>lstate(x)==='read').length,failed:L.filter(x=>x.status==='failed').length};
-  const F={all:'الكل',read:'شافوها',delivered:'وصلت وما شافوها',sent:'ما وصلت للحين',failed:'ما وصلت (خطأ)'};
-  let list=L.filter(x=>lf==='all'||lstate(x)===lf);
-  if(lq) list=list.filter(x=>(x.name||'').includes(lq)||(x.phone||'').includes(lq.replace(/\D/g,'')||'¤'));
-  let h=`<h3>سجل رسائل الواتساب <small>كل رسالة انرسلت: لمين، شنو، متى، ووصلت ولا لا، وشافوها ولا لا</small></h3>`;
+  const L=V.log||[],O=L.filter(x=>x.dir!=='in');
+  const n={sent:O.filter(x=>x.status!=='failed').length,delivered:O.filter(x=>['delivered','read'].includes(lstate(x))).length,read:O.filter(x=>lstate(x)==='read').length,failed:O.filter(x=>x.status==='failed').length,in:L.length-O.length};
+  let h=`<h3>سجل رسائل الواتساب <small>كل رسالة انرسلت وكل رد، اضغط على أي رسالة وتشوفها مثل ما وصلت</small></h3>`;
   if(!L.length) return h+`<p class="muted">ما انرسلت أي رسالة للحين. أول ما يبدأ الإرسال بتطلع هني كل رسالة وحالتها.</p>`;
-  h+=`<div class="iv-stats wa-k"><div class="box"><b>${ar(n.sent)}</b><span>انرسلت</span></div><div class="box"><b>${ar(n.delivered)}</b><span>وصلت للتلفون</span></div><div class="box"><b style="color:#2f7fb5">${ar(n.read)}</b><span>شافوها</span></div><div class="box"><b style="color:#A4473B">${ar(n.failed)}</b><span>ما وصلت</span></div></div>`;
-  h+=`<div class="tb"><div class="flt">${Object.entries(F).map(([k,t])=>{const c=k==='all'?L.length:L.filter(x=>lstate(x)===k).length;return (c||k==='all')?`<button data-lf="${k}" class="${lf===k?'on':''}">${t} ${ar(c)}</button>`:'';}).join('')}</div>
+  h+=`<div class="iv-stats wa-k"><div class="box"><b>${ar(n.sent)}</b><span>انرسلت</span></div><div class="box"><b>${ar(n.delivered)}</b><span>وصلت للتلفون</span></div><div class="box"><b style="color:#2f7fb5">${ar(n.read)}</b><span>شافوها</span></div><div class="box"><b style="color:#A4473B">${ar(n.failed)}</b><span>ما وصلت</span></div><div class="box"><b>${ar(n.in)}</b><span>ردود</span></div></div>`;
+  const byK=L.filter(x=>ofKind(x,lk));
+  h+=`<div class="wa-types">${KINDS.map(([k,t])=>{const c=L.filter(x=>ofKind(x,k)).length;return (c||k==='all')?`<button data-lk="${k}" class="${lk===k?'on':''}">${t} <small>${ar(c)}</small></button>`:'';}).join('')}</div>`;
+  const F={all:'كل الحالات',read:'شافوها',delivered:'وصلت وما شافوها',sent:'ما وصلت للحين',failed:'ما وصلت (خطأ)'};
+  let list=byK.filter(x=>lf==='all'||lstate(x)===lf);
+  if(lq) list=list.filter(x=>(x.name||'').includes(lq)||(x.phone||'').includes(lq.replace(/\D/g,'')||'¤'));
+  h+=`<div class="tb"><div class="flt">${lk==='reply'?'':Object.entries(F).map(([k,t])=>{const c=k==='all'?byK.length:byK.filter(x=>lstate(x)===k).length;return (c||k==='all')?`<button data-lf="${k}" class="${lf===k?'on':''}">${t} ${ar(c)}</button>`:'';}).join('')}</div>
    <input class="in" id="lq" placeholder="ابحث بالاسم أو الرقم" value="${esc(lq)}" style="max-width:220px;padding:8px 12px;font-size:14px"></div>`;
-  h+=list.length?`<table class="ivt wa-t"><thead><tr><th>المستلم</th><th>الرسالة</th><th>انرسلت</th><th>الحالة</th><th>وصلت · شافها</th></tr></thead><tbody>${list.slice(0,lmax).map(x=>`<tr>
-   <td><b>${esc(x.name||'')}</b><br><span class="ph">${IV.phone(x.phone)}</span></td><td>${MSG[x.step]||esc(x.step)}</td><td class="muted">${IV.when(x.at)}</td><td>${tick(x)}</td>
-   <td class="muted" style="font-size:13px">${x.status==='failed'?esc(x.error||''):`${x.delAt?'وصلت '+IV.when(x.delAt):'—'}${x.readAt?'<br>شافها '+IV.when(x.readAt):''}`}</td></tr>`).join('')}</tbody></table>`
+  h+=list.length?`<table class="ivt wa-t"><thead><tr><th>الاسم</th><th>الرسالة</th><th>الوقت</th><th>الحالة</th><th>وصلت · شافها</th></tr></thead><tbody>${list.slice(0,lmax).map(x=>`<tr data-msg="${L.indexOf(x)}" class="wa-row">
+   <td><b>${esc(x.name||'')}</b><br><span class="ph">${IV.phone(x.phone)}</span></td><td>${MSG[x.step]||esc(x.step)}<br><small class="muted wa-pv">${esc(((x.msg&&x.msg.text)||'').replace(/\s+/g,' ').slice(0,60))}</small></td><td class="muted">${IV.when(x.at)}</td><td>${tick(x)}</td>
+   <td class="muted" style="font-size:13px">${x.dir==='in'?'—':x.status==='failed'?esc(x.error||''):`${x.delAt?'وصلت '+IV.when(x.delAt):'—'}${x.readAt?'<br>شافها '+IV.when(x.readAt):''}`}</td></tr>`).join('')}</tbody></table>`
    :`<p class="muted" style="text-align:center;padding:20px 0">ما في رسائل بهالفلتر.</p>`;
   if(list.length>lmax) h+=`<p style="text-align:center;margin:14px 0 0"><button class="btn o sm" data-lmore>عرض المزيد (${ar(list.length-lmax)})</button></p>`;
   h+=`<p class="muted" style="font-size:13px;margin:12px 0 0">"شافها" تطلع بس للي مفعلين علامة القراءة (الصحين الزرق) بالواتساب، فالعدد الحقيقي ممكن يكون أكثر.</p>`;
   return h;
+}
+/* the chat with one person, like WhatsApp: our messages and their replies, the clicked one highlighted */
+const hm=(t)=>{const d=new Date(Number(t)+3*3600000);let h=d.getUTCHours();const pm=h>=12;h=h%12||12;return ar(h+':'+String(d.getUTCMinutes()).padStart(2,'0'))+(pm?' م':' ص');};
+function openChat(i){
+  const L=V.log||[],x=L[i];if(!x)return;
+  const conv=L.filter(y=>y.phone===x.phone).slice().sort((a,b)=>a.at-b.at);
+  let day='';
+  const body=conv.map(y=>{
+    const m=y.msg||{text:MSG[y.step]||''},dd=IV.when(y.at).split(' · ')[0],sep=dd!==day?`<div class="wa-day">${dd}</div>`:'';day=dd;
+    const t=y.dir==='in'?'':({failed:'<i class="f">!</i>',read:'<i class="r">✓✓</i>',delivered:'<i>✓✓</i>',sent:'<i>✓</i>'})[lstate(y)];
+    return sep+`<div class="wa-b ${y.dir==='in'?'in':'out'}${y===x?' hl':''}">${m.image?`<img src="${esc(photoSrc(m.image))}" alt="">`:''}<div class="tx">${esc(m.text||'')}</div>${m.footer?`<div class="ft">${esc(m.footer)}</div>`:''}<div class="tm">${y.dir==='in'?'':`<span class="lb">${MSG[y.step]||''}</span>`}${hm(y.at)} ${t}</div>
+     ${(m.buttons||[]).length?`<div class="bt">${m.buttons.map(b=>`<div>${esc(b)}</div>`).join('')}</div>`:''}${y.status==='failed'?`<div class="er">ما وصلت: ${esc(y.error||'')}</div>`:''}</div>`;
+  }).join('');
+  const w=document.createElement('div');w.className='wa-modal';
+  w.innerHTML=`<div class="wa-ph"><div class="wa-hd"><button class="x" aria-label="إغلاق">✕</button><span class="av"><img src="/assets/img/rings-w.png" alt=""></span><span><b>${esc(x.name||'')}</b><small dir="ltr">${IV.phone(x.phone)}</small></span></div><div class="wa-bd">${body}</div></div>`;
+  w.addEventListener('click',(e)=>{if(e.target===w||e.target.closest('.x'))w.remove();});
+  document.body.appendChild(w);
+  const hl=w.querySelector('.hl');if(hl)hl.scrollIntoView({block:'center'});
 }
 
 /* ---------- events ---------- */
@@ -254,6 +276,7 @@ app.addEventListener('click',async(e)=>{
   if(d.tab){e.preventDefault();tab=d.tab;history.replaceState(null,'','#'+tab);render();return;}
   if(d.flt){flt=d.flt;tab='guests';render();return;}
   if(d.lf){lf=d.lf;lmax=20;reLog();return;}
+  if(d.lk){lk=d.lk;lf='all';lmax=20;reLog();return;}
   if(d.lmore!==undefined){lmax+=50;reLog();return;}
   if(d.start!==undefined){if(confirmBox('نبدأ الإرسال؟ الدعوات بتنرسل حسب المواعيد.'))act('start',{},'بدأ الإرسال ✓');return;}
   if(d.pause!==undefined){act('pause',{},'وقف الإرسال');return;}
@@ -277,6 +300,7 @@ app.addEventListener('click',async(e)=>{
   if(t.id==='pick'){try{const txt=await IV.contacts();const b=document.getElementById('bulk');b.value=[b.value.trim(),txt].filter(Boolean).join('\n');preview();}catch(err){IV.toast('ما قدرنا نفتح الأسماء.',true);}return;}
 });
 const confirmBox=(m)=>window.confirm(m);
+app.addEventListener('click',(e)=>{const r=e.target.closest('tr[data-msg]');if(r)openChat(+r.dataset.msg);});
 function reLog(){const b=document.getElementById('walog');if(b){b.innerHTML=waLog();fillIcons(b);}}
 app.addEventListener('input',(e)=>{
   const t=e.target;
