@@ -159,3 +159,4 @@
 .steps .chks{display:flex;flex-direction:column;gap:6px}.steps .chk.ntf{color:var(--gold);font-size:13px}
 .ntf-hint{font-size:13px;margin:-4px 0 6px}.ntf-hint .chk-d{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:var(--gold);color:#fff;font-size:11px;margin-inline-end:4px}
 @media(max-width:640px){.steps .chks{flex-direction:row;gap:16px}}
+.steps .sn-w{font-size:12.5px}

@@ -230,12 +230,14 @@ function schedule(){
   const sc=V.schedule,ed=V.editable;
   let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ الحفلة، وتقدر تعدلها</small></h3><div class="steps">`;
   h+=`<p class="muted ntf-hint"><span class="chk-d">✓</span> نبّهني: توصلك رسالة واتساب لما يبدأ إرسال هالرسالة ولما يخلص، مع تقرير. شغالة على الدعوات من البداية.</p>`;
+  /* in order (Ali): nothing goes before the messages above it have gone out; the first reminder follows by itself */
+  const blk=(i)=>{for(const x of sc.steps.slice(0,i)){if(x.key!=='r1'&&x.on&&!x.done)return x.key;}return '';};
   sc.steps.forEach((s,i)=>{
     const [t,d]=STEP[s.key];
     h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5>${t}</h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
      <div>${s.key==='r1'?`<span class="muted" style="font-size:13px">بعد ${ar(s.after)} أيام من الدعوة</span>`:`<input type="datetime-local" data-at="${s.key}" value="${kwIn(s.at)}" ${ed?'':'disabled'}>`}</div>
      <div class="chks"><label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label><label class="chk ntf" title="توصلك رسالة واتساب لما يبدأ إرسالها ولما يخلص"><input type="checkbox" data-ntf="${s.key}" ${s.notify?'checked':''} ${ed&&s.on?'':'disabled'}>نبّهني</label></div>
-     <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?`<button class="sn" data-now="${s.key}">أرسل الحين</button>`:''}</div></div>`;
+     <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?(blk(i)?`<span class="muted sn-w">بعد ${STEP[blk(i)][0]}</span>`:`<button class="sn" data-now="${s.key}">أرسل الحين</button>`):''}</div></div>`;
   });
   h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
    <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل الحفلة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
