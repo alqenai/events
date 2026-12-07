@@ -89,10 +89,52 @@ function build(b, now) {
     delegates: delegates.map((x) => Object.assign({}, x, { used: usedBy(x.id), pending: gs.filter((g) => g.by === x.id && g.state === 'pending').length })),
     scanUrl: 'https://events.cavaraty.com/scan?k=DEMO',
     scans: [],
+    log: logFor(gs, delegates.map((x) => Object.assign({ sentAt: started ? plan.invite - DAY : now - 20 * 3600000 }, x)), now, started ? 3 : 5,
+      { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', dateAr: arDate(date), venue: b.venue, rsvpAr: arDate(rsvpBy) }),
     editable: false,
   };
 }
 
-function summary(v) { const s = v.stats; return { yes: s.yes, yesPeople: s.yesPeople, no: s.no, waiting: s.waiting, guests: s.guests, started: !!v.schedule.started }; }
+/* the WhatsApp log: one row per message (with the message as WhatsApp shows it), delivered a minute or two later,
+   read by most, two that did not arrive, and the guests' replies */
+const FOOT = 'كفراتي إيفنتس CAVARATY EVENTS';
+function msgOf(step, g, ev) {
+  const n = g.name, ppl = (k) => (k === 1 ? 'شخص واحد' : k === 2 ? 'شخصين' : arNum(k) + ' أشخاص');
+  if (step === 'invite') return { image: '/assets/img/invite-sample.jpg', text: `مرحبا ${n}،\nيسعدنا دعوتكم لحضور ${ev.title} يوم ${ev.dateAr} في ${ev.venue}.\nالدعوة لـ ${ppl(g.allowed)}.\nنرجو تأكيد الحضور أو الاعتذار من الأزرار تحت 🤍`, footer: FOOT, buttons: ['تأكيد الحضور', 'اعتذار', 'عرض الدعوة والموقع'] };
+  if (step === 'r1') return { text: `مرحبا ${n}،\nنذكركم بدعوة ${ev.title} يوم ${ev.dateAr}.\nنرجو تأكيد الحضور أو الاعتذار قبل ${ev.rsvpAr} حتى نرتب لاستقبالكم 🤍`, footer: FOOT, buttons: ['تأكيد الحضور', 'اعتذار', 'عرض الدعوة'] };
+  if (step === 'pass') return { text: `مرحبا ${n}،\nهذي بطاقة دخولكم إلى ${ev.title} يوم ${ev.dateAr}، وهي لـ ${ppl(g.count || g.allowed)}.\nاضغطوا الزر لعرض الباركود وإبرازه عند الدخول. البطاقة شخصية وتنمسح مرة وحدة.`, footer: FOOT, buttons: ['بطاقة الدخول'] };
+  if (step === 'delegate') return { text: `مرحبا ${n}،\nصاحب حجز ${ev.title} يوم ${ev.dateAr} أضافكم لإدارة دعوات ${g.side}.\nتقدرون تعزمون إلى ${arNum(g.quota)} شخص. اضغطوا الزر وأضيفوا أرقام ضيوفكم، واحنا نرسل لهم الدعوات.`, footer: FOOT, buttons: ['إضافة ضيوفي'] };
+  if (step === 'thanksYes') return { text: `شكراً لتأكيدكم 🤍 تم تسجيل حضور ${ppl(g.count || g.allowed)}. بطاقة الدخول بتوصلكم قبل المناسبة، وتقدرون تعدلون ردكم من رابط الدعوة.` };
+  if (step === 'thanksNo') return { text: 'شكراً لإبلاغنا 🤍 تم تسجيل اعتذاركم. إذا تغيرت الظروف تقدرون تأكدون الحضور من رابط الدعوة.' };
+  return { text: '' };
+}
+const CHAT = ['إن شاء الله جايين 🤍', 'ألف مبروك، الله يتمم على خير', 'ممكن أجيب بنتي معاي؟', 'مبروك مقدماً 🌸', 'الموقع وين بالضبط؟'];
+function logFor(gs, delegates, now, seed, ev) {
+  const r = rng(seed), out = [];
+  const row = (at, step, kind, x, readP) => {
+    if (!at || at > now) return;
+    const msg = msgOf(step, x, ev);
+    if (r() < 0.025) return out.push({ at, dir: 'out', step, kind, name: x.name, phone: x.phone, status: 'failed', error: 'الرقم ما عنده واتساب', delAt: 0, readAt: 0, msg });
+    const delAt = at + 20000 + Math.floor(r() * 180000), read = r() < readP, readAt = read ? delAt + Math.floor(r() * 6 * 3600000) : 0;
+    out.push({ at, dir: 'out', step, kind, name: x.name, phone: x.phone, status: read && readAt <= now ? 'read' : delAt <= now ? 'delivered' : 'sent', error: '', delAt: delAt <= now ? delAt : 0, readAt: read && readAt <= now ? readAt : 0, msg });
+  };
+  const reply = (at, x, text) => { if (at && at <= now) out.push({ at, dir: 'in', step: 'reply', kind: 'guest', name: x.name, phone: x.phone, status: 'in', error: '', delAt: 0, readAt: 0, msg: { text } }); };
+  delegates.forEach((d) => row(d.sentAt, 'delegate', 'delegate', d, 1));
+  gs.forEach((g, i) => {
+    const s = g.sent, base = (k) => s[k] && s[k] + i * 4000;
+    row(base('invite'), 'invite', 'guest', g, g.state === 'invited' ? 0.5 : 0.97);
+    if (g.state === 'yes' || g.state === 'no') {
+      const t = base('invite') + 3 * 3600000 + Math.floor(r() * DAY);
+      reply(t, g, g.state === 'yes' ? 'تأكيد الحضور' : 'اعتذار');
+      row(t + 2000, g.state === 'yes' ? 'thanksYes' : 'thanksNo', 'guest', g, 0.9);
+      if (r() < 0.18) reply(t + 60000 + Math.floor(r() * 3600000), g, CHAT[Math.floor(r() * CHAT.length)]);
+    }
+    row(base('r1'), 'r1', 'guest', g, 0.4);
+    row(base('pass'), 'pass', 'guest', g, 0.8);
+  });
+  return out.sort((a, b) => b.at - a.at);
+}
+
+function summary(v) { const s = v.stats; if (!v.schedule.started) return null; return { yes: s.yes, yesPeople: s.yesPeople, no: s.no, waiting: s.waiting, guests: s.guests, started: !!v.schedule.started }; }
 
 module.exports = { build, summary };

@@ -23,6 +23,7 @@ body{background:#ECE6DA}
 .dh .ref b{font-family:Cinzel,serif;font-size:17px;display:block}
 .dh .ref small{color:var(--muted);font-size:10.5px}
 .sec{margin-top:14px}
+.svc{margin-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:#F8F5EF;border-inline-start:3px solid var(--gold);padding:10px 14px;border-radius:8px}.svc span{color:var(--muted);font-size:12px}.svc b{font-size:15px}.svc small{color:var(--muted)}
 .sec h2{font-family:'El Messiri',serif;font-size:14px;margin:0 0 6px;color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px}
@@ -69,16 +70,25 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   h+=`<div class="two"><div class="sec"><h2>References</h2><div class="cells c2">${c('Reference',`<bdi>${esc(b.order||'—')}</bdi>`)}${c('Booking no.',`<bdi>${esc(b.id)}</bdi>`)}${inv.length?c('Invoices',`<bdi>${inv.map(esc).join(' · ')}</bdi>`,'full'):''}</div></div>`;
   h+=`<div class="sec"><h2>Customer</h2><div class="cells c2">${c('Name',esc(me.name||'—'))}${c('Mobile',`<bdi>${me.phone?'+'+esc(me.phone):'—'}</bdi>`)}</div></div></div>`;
   const dress=dr?`<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dr[0]};border:1px solid var(--sand);vertical-align:middle;margin-inline-end:5px"></i>${dr[2]}`:esc(b.dress||'—');
-  h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Team arrives',ACC.time(b.time||'19:30'))}${c('Guests',ar(b.guests)+' guests')}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Service team',ACC.staff(b))}${c('Staff dress colour',dress)}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
-  h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
+  const io=b.service==='invites';
+  const svc=io?'E-invitations':b.invitesTier?'Phone camera covering + e-invitations':'Phone camera covering';
+  h+=`<div class="svc"><span>Service</span><b>${svc}</b>${b.invitesTier?`<small>E-invitations for up to ${ar(b.invitesTier)} people</small>`:''}</div>`;
+  if(io) h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Time',ACC.time(b.time||'19:30'))}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Package','up to '+ar(b.invitesTier)+' people')}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
+  else h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Team arrives',ACC.time(b.time||'19:30'))}${c('Guests',ar(b.guests)+' guests')}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Service team',ACC.staff(b))}${c('Staff dress colour',dress)}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
+  if(!io) h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
   const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
-  h+=`<div class="sec"><h2>Payment</h2><div class="pay"><div>${kv('Service total',kd(b.total))}${kv('Deposit (refunded after the event)',kd(b.deposit)+(b.depositPaid?' · Paid':' · unpaid'))}${kv('Paid',kd(b.paid||0))}${b.refund!=null?kv('Deposit returned',kd(b.refund)+(b.deduction?' (deduction '+kd(b.deduction)+')':'')):''}</div>
-  <div>${b.depositPaidAt?kv('Deposit paid on',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv('Balance paid on',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('Full payment due',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('Deposit returned on',ACC.longDate(b.refundedAt)):''}</div></div>
+  h+=`<div class="sec"><h2>Payment</h2><div class="pay"><div>${kv('Service total',kd(b.total))}${io?'':kv('Deposit (refunded after the event)',kd(b.deposit)+(b.depositPaid?' · Paid':' · unpaid'))}${kv('Paid',kd(b.paid||0))}${b.refund!=null?kv('Deposit returned',kd(b.refund)+(b.deduction?' (deduction '+kd(b.deduction)+')':'')):''}</div>
+  <div>${b.depositPaidAt?kv('Deposit paid on',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv(io?'Payment date':'Balance paid on',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('Full payment due',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('Deposit returned on',ACC.longDate(b.refundedAt)):''}</div></div>
   <div class="tot"><span>${b.balance>0?'Balance':'Status'}</span><b>${b.balance>0?kd(b.balance):'Paid in full ✓'}</b></div></div>`;
-  h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
+  if(io) h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
+  <li>E-invitations have no deposit; the full amount is paid when ordering.</li>
+  <li>Invitations are sent on WhatsApp on the schedule you set on the invitations page.</li>
+  <li>Every guest who confirms gets a QR code to enter the event.</li>
+  <li>You can add guests and edit the card and schedule from your account.</li></ul></div>`;
+  else h+=`<div class="sec"><h2>Notes</h2><ul class="terms">
   <li>The Cavaraty Events team arrives at 7:30 pm and stays until the event ends.</li>
   <li>Full payment is due 7 days before the event; the booking is then confirmed.</li>
-  <li>The deposit is refunded the next working day, in full or minus 1.500 KD for each damaged or missing cover.</li>
+  <li>The deposit is refunded the next working day, in full or minus 1.500 KD for each damaged or missing cover.</li>${b.invitesTier?'<li>The deposit is for the covering service only; e-invitations have no deposit.</li>':''}
   <li>You can edit the exclusion list and dress colour from your account until the event day.</li></ul></div>`;
   h+=`<div class="df"><span>events.cavaraty.com</span><span>Cavaraty Events</span></div>`;
   app.innerHTML=h;
