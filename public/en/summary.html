@@ -60,7 +60,7 @@ ACC.api('me').then((me)=>{
   const b=(me.bookings||[]).find((x)=>String(x.id)===String(id));
   const app=document.getElementById('app');
   if(!b){app.innerHTML='<div class="load">We couldn’t find this booking.</div>';return;}
-  const st=ACC.state(b),ref=b.order||b.id,ex=Array.isArray(b.exclusions)?b.exclusions:[];
+  const st=ACC.state(b),ref=b.order||b.id;
   const dr=ACC.DRESS.find((d)=>d[1]===b.dress);
   const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   document.title=ref+' · Cavaraty Events';
@@ -75,7 +75,6 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   h+=`<div class="svc"><span>Service</span><b>${svc}</b>${b.invitesTier?`<small>E-invitations for up to ${ar(b.invitesTier)} people</small>`:''}</div>`;
   if(io) h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Time',ACC.time(b.time||'19:30'))}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Package','up to '+ar(b.invitesTier)+' people')}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
   else h+=`<div class="sec"><h2>Event details</h2><div class="cells">${c('Date',ACC.longDate(b.date),'w2')}${c('Team arrives',ACC.time(b.time||'19:30'))}${c('Guests',ar(b.guests)+' guests')}${c('Venue',esc(ACC.venue(b)),'w2')}${c('Service team',ACC.staff(b))}${c('Staff dress colour',dress)}${b.address?c('Address',esc(b.address),'full'):''}</div></div>`;
-  if(!io) h+=`<div class="sec"><h2>Exclusion list (${ar(ex.length)})</h2>${ex.length?`<div class="xg">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<div><span class="i">${i+1}</span><b>${esc(e.n)}</b><small dir="ltr">${ACC.exPhone(e.p)||'—'}</small></div>`;}).join('')}</div>`:'<p class="muted" style="margin:0">No names.</p>'}</div>`;
   const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   h+=`<div class="sec"><h2>Payment</h2><div class="pay"><div>${kv('Service total',kd(b.total))}${io?'':kv('Deposit (refunded after the event)',kd(b.deposit)+(b.depositPaid?' · Paid':' · unpaid'))}${kv('Paid',kd(b.paid||0))}${b.refund!=null?kv('Deposit returned',kd(b.refund)+(b.deduction?' (deduction '+kd(b.deduction)+')':'')):''}</div>
   <div>${b.depositPaidAt?kv('Deposit paid on',ACC.longDate(b.depositPaidAt)):''}${b.balancePaidAt?kv(io?'Payment date':'Balance paid on',ACC.longDate(b.balancePaidAt)):''}${b.payBy&&b.balance>0?kv('Full payment due',ACC.longDate(b.payBy)):''}${b.refundedAt?kv('Deposit returned on',ACC.longDate(b.refundedAt)):''}</div></div>
