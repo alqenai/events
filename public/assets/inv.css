@@ -160,3 +160,9 @@
 .ntf-hint{font-size:13px;margin:-4px 0 6px}.ntf-hint .chk-d{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:var(--gold);color:#fff;font-size:11px;margin-inline-end:4px}
 @media(max-width:640px){.steps .chks{flex-direction:row;gap:16px}}
 .steps .sn-w{font-size:12.5px}
+/* message preview on the schedule (Ali): click a message name to see it */
+.steps h5 .pv{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.steps h5 .pv svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:3px;border:1px solid var(--line,#e6dfd3);border-radius:50%}
+.steps h5 .pv:hover{color:var(--gold)}.steps h5 .pv:hover svg{background:var(--gold);stroke:#fff;border-color:var(--gold)}
+.wa-b.pvb{align-self:flex-start;max-width:92%}
+.pv-n{align-self:center;text-align:center;color:#6F675C;font-size:12.5px;margin:10px 0 0;max-width:280px}

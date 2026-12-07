@@ -234,7 +234,7 @@ function schedule(){
   const blk=(i)=>{for(const x of sc.steps.slice(0,i)){if(x.key!=='r1'&&x.on&&!x.done)return x.key;}return '';};
   sc.steps.forEach((s,i)=>{
     const [t,d]=STEP[s.key];
-    h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5>${t}</h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
+    h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5><button type="button" class="pv" data-pv="${s.key}" title="شوف شكل الرسالة">${t}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
      <div>${s.key==='r1'?`<span class="muted" style="font-size:13px">بعد ${ar(s.after)} أيام من الدعوة</span>`:`<input type="datetime-local" data-at="${s.key}" value="${kwIn(s.at)}" ${ed?'':'disabled'}>`}</div>
      <div class="chks"><label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label><label class="chk ntf" title="توصلك رسالة واتساب لما يبدأ إرسالها ولما يخلص"><input type="checkbox" data-ntf="${s.key}" ${s.notify?'checked':''} ${ed&&s.on?'':'disabled'}>نبّهني</label></div>
      <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?(blk(i)?`<span class="muted sn-w">بعد ${STEP[blk(i)][0]}</span>`:`<button class="sn" data-now="${s.key}">أرسل الحين</button>`):''}</div></div>`;
@@ -292,6 +292,35 @@ function waLog(){
   return h;
 }
 /* the chat with one person, like WhatsApp: our messages and their replies, the clicked one highlighted */
+/* what each message says (Ali): the same words as the WhatsApp templates approved by Meta, filled with this occasion and one guest */
+const DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MON_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dayAr=(d)=>{const x=new Date(String(d||'')+'T00:00:00Z');return isNaN(x)?'':DAYS_AR[x.getUTCDay()]+' '+x.getUTCDate()+' '+MON_AR[x.getUTCMonth()]+' '+x.getUTCFullYear();};
+function previewMsg(k){
+  const g=V.guests.find(x=>x.state!=='reserve')||{name:'أم خالد',allowed:2,count:2};
+  const n=g.name||'أم خالد',title=V.event.title||'المناسبة',when=V.event.dateAr||'',venue=V.event.venue||'',ppl=IV.people(g.count||g.allowed||2);
+  const rsvp=['تأكيد الحضور','اعتذار'];
+  return ({
+    invite:{card:true,text:`مرحبا ${n}،\nيسعدنا دعوتكم لحضور ${title} يوم ${when} في ${venue}.\nالدعوة لـ ${IV.people(g.allowed||2)}.\nنرجو تأكيد الحضور أو الاعتذار من الأزرار تحت 🤍`,buttons:[...rsvp,'عرض الدعوة والموقع']},
+    r1:{text:`مرحبا ${n}،\nتذكير بدعوتكم إلى ${title} يوم ${when}.\nفضلاً أكدوا الحضور أو الاعتذار قبل ${dayAr(V.schedule.rsvpBy)} من الأزرار تحت.`,buttons:[...rsvp,'عرض الدعوة']},
+    pass:{text:`مرحبا ${n}،\nهذي بطاقة دخولكم إلى ${title} يوم ${when}، وهي لـ ${ppl}.\nاضغطوا الزر لعرض الباركود وإبرازه عند الدخول. البطاقة شخصية وتنمسح مرة وحدة.`,buttons:['بطاقة الدخول']},
+    dayBefore:{text:`مرحبا ${n}،\nنذكركم بموعد ${title} بكرة الساعة ${V.event.timeAr||''} في ${venue}.\nتلاقون الموقع على الخريطة وبطاقة الدخول من الزر تحت. بانتظاركم 🤍`,buttons:['الموقع وبطاقة الدخول']},
+    thanks:{text:`مرحبا ${n}،\nشكراً لحضوركم ${title} 🤍\nسعدنا بوجودكم وتشريفكم، ونتمنى لكم أوقات سعيدة دايماً.`,buttons:[]},
+  })[k==='r2'?'r1':k];
+}
+async function openPreview(k){
+  const m=previewMsg(k);if(!m)return;
+  let img='';
+  if(m.card){
+    if(V.card.mode==='upload'&&V.card.image)img=photoSrc(V.card.image);
+    else if(window.INVCARD){try{const c=document.createElement('canvas');await INVCARD.draw(c,{template:V.card.template,fields:V.card.fields||{},photo:photoSrc(V.card.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue}});img=c.toDataURL('image/jpeg',.85);}catch(e){}}
+  }
+  const w=document.createElement('div');w.className='wa-modal';
+  w.innerHTML=`<div class="wa-ph"><div class="wa-hd"><button class="x" aria-label="إغلاق">✕</button><span class="av"><img src="/assets/img/rings-w.png" alt=""></span><span><b>كفراتي إيفنتس</b><small>${STEP[k][0]} · مثال بأسماء ضيوفك</small></span></div><div class="wa-bd">
+   <div class="wa-b pvb">${img?`<img src="${esc(img)}" alt="البطاقة">`:''}<div class="tx">${esc(m.text)}</div><div class="ft">كفراتي إيفنتس CAVARATY EVENTS</div>${m.buttons.length?`<div class="bt">${m.buttons.map(b=>`<div>${esc(b)}</div>`).join('')}</div>`:''}</div>
+   <p class="pv-n">كل ضيف توصله باسمه وعدده. الكلام ثابت ومعتمد من واتساب.</p></div></div>`;
+  w.addEventListener('click',(e)=>{if(e.target===w||e.target.closest('.x'))w.remove();});
+  document.body.appendChild(w);
+}
 const hm=(t)=>{const d=new Date(Number(t)+3*3600000);let h=d.getUTCHours();const pm=h>=12;h=h%12||12;return ar(h+':'+String(d.getUTCMinutes()).padStart(2,'0'))+(pm?' م':' ص');};
 function openChat(i){
   const L=V.log||[],x=L[i];if(!x)return;
@@ -332,6 +361,7 @@ app.addEventListener('click',async(e)=>{
   if(d.rm){const g=V.guests.find(x=>x.id===d.rm);if(confirmBox('نحذف '+g.name+'؟'))act('removeGuest',{id:d.rm},'انحذف');return;}
   if(d.resend){act('editDelegate',{id:d.resend,resend:true},'بينرسل الرابط مرة ثانية');return;}
   if(d.drm){const x=V.delegates.find(y=>y.id===d.drm);if(confirmBox('نلغي رابط '+x.name+'؟ الضيوف اللي أضافهم يبقون.'))act('removeDelegate',{id:d.drm},'انلغى');return;}
+  if(d.pv){openPreview(d.pv);return;}
   if(d.now){if(confirmBox('نرسل "'+STEP[d.now][0]+'" الحين؟'))act('sendNow',{step:d.now},'بتنرسل خلال دقايق');return;}
   if(d.late){act('schedule',{lateMode:d.late},'انحفظ ✓');return;}
   if(d.copy){navigator.clipboard.writeText(d.copy).then(()=>IV.toast('انسخ ✓'));return;}
