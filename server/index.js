@@ -1,11 +1,12 @@
-// events.cavaraty.com — minimal, dependency-free Node server.
+// events.cavaraty.com — small, dependency-free Node server.
 // Serves the static site in /public and a small /api layer.
-// Bookings are not stored here: they are forwarded to the dashboard API
-// (dash.cavaraty.com), which owns the data. Secrets come from env vars only.
+// Bookings belong to the dashboard API (dash.cavaraty.com). When it cannot be reached, a booking is kept in a
+// local queue and sent again later, so no customer request is lost. Secrets and prices come from env vars only.
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const config = require('./config');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -19,7 +20,17 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
+
+const r3 = (n) => Math.round(n * 1000) / 1000;
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d + 'T00:00:00Z'));
+/* today in Kuwait (UTC+3) */
+const today = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+const txt = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' });
@@ -40,58 +51,162 @@ function readBody(req, limit = 32 * 1024) {
   });
 }
 
-function validateBooking(b) {
+/* ---------- dashboard API ---------- */
+const backendOn = () => !!(config.dashboardApiUrl && config.dashboardApiKey);
+
+async function dash(method, p, body) {
+  const r = await fetch(config.dashboardApiUrl + p, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'X-Api-Key': config.dashboardApiKey },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(8000),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((data.error && (data.error.message || data.error)) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  return data;
+}
+
+/* ---------- local queue (bookings waiting for the dashboard) ---------- */
+const QUEUE = path.join(config.dataDir, 'queue.json');
+function readQueue() { try { return JSON.parse(fs.readFileSync(QUEUE, 'utf8')); } catch { return []; } }
+function writeQueue(list) {
+  fs.mkdirSync(config.dataDir, { recursive: true });
+  fs.writeFileSync(QUEUE + '.tmp', JSON.stringify(list, null, 1));
+  fs.renameSync(QUEUE + '.tmp', QUEUE);
+}
+let flushing = false;
+async function flushQueue() {
+  if (flushing || !backendOn()) return;
+  flushing = true;
+  try {
+    const list = readQueue();
+    if (!list.length) return;
+    const sent = new Set();
+    for (const q of list) {
+      try { const r = await dash('POST', '/bookings', q.booking); sent.add(q.ref); console.log('queued booking sent', q.ref, '->', r.booking && r.booking.id); }
+      catch (e) { console.error('queued booking not sent', q.ref, e.message); if (!e.status || e.status >= 500 || e.status === 401 || e.status === 403) break; }
+    }
+    if (sent.size) writeQueue(readQueue().filter((q) => !sent.has(q.ref)));
+  } catch (e) { console.error('queue flush failed', e.message); }
+  finally { flushing = false; }
+}
+setInterval(flushQueue, 10 * 60 * 1000).unref();
+setTimeout(flushQueue, 15 * 1000).unref();
+
+/* ---------- business rules ---------- */
+function totalFor(guests) { return config.coverPrice == null ? null : r3(guests * config.coverPrice); }
+
+async function quote(guests) {
+  if (backendOn()) {
+    try { const q = await dash('GET', '/quote?guests=' + guests); return { guests, total: q.total, deposit: q.deposit != null ? q.deposit : config.deposit }; }
+    catch (e) { console.error('quote via dashboard failed', e.message); }
+  }
+  return { guests, total: totalFor(guests), deposit: config.deposit };
+}
+
+/* covers taken per day; never who booked */
+async function availability(from, to) {
+  let days = {};
+  if (backendOn()) {
+    try { days = (await dash('GET', `/availability?from=${from}&to=${to}`)).days || {}; }
+    catch (e) { console.error('availability via dashboard failed', e.message); }
+  }
+  readQueue().forEach((q) => {
+    const b = q.booking;
+    if (b.date < from || b.date > to) return;
+    const d = days[b.date] || (days[b.date] = { guests: 0 });
+    d.guests = (d.guests || 0) + Number(b.guests);
+  });
+  const out = {};
+  Object.keys(days).forEach((k) => { out[k] = { free: Math.max(0, config.coversPerDay - Number(days[k].guests || 0)) }; });
+  return { from, to, perDay: config.coversPerDay, minGuests: config.minGuests, maxGuests: config.maxGuests, days: out };
+}
+
+function cleanBooking(b) {
   const errors = [];
-  const today = new Date().toISOString().slice(0, 10);
-  if (!b || typeof b !== 'object') return ['invalid_body'];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || b.date < today) errors.push('date');
-  if (!config.packages.some((p) => p.guests === Number(b.guests))) errors.push('guests');
-  if (!b.venue || String(b.venue).trim().length < 2) errors.push('venue');
-  if (!b.name || String(b.name).trim().length < 2) errors.push('name');
-  if (!/^\+?\d{8,15}$/.test(String(b.phone || '').replace(/\s/g, ''))) errors.push('phone');
-  return errors;
+  if (!b || typeof b !== 'object') return { errors: ['invalid_body'] };
+  const guests = Math.round(Number(b.guests));
+  const o = {
+    date: String(b.date || ''),
+    guests,
+    name: txt(b.name, 80),
+    phone: txt(b.phone, 30).replace(/[^\d+]/g, ''),
+    email: txt(b.email, 120),
+    venueType: ['hotel', 'hall', 'home'].includes(b.venueType) ? b.venueType : '',
+    venue: txt(b.venue, 120),
+    address: [txt(b.area, 60), txt(b.address, 300)].filter(Boolean).join(' · '),
+    dress: txt(b.dress, 30),
+    notes: txt(b.notes, 1000),
+  };
+  if (!isDay(o.date) || o.date <= today()) errors.push('date');
+  if (!(guests >= config.minGuests && guests <= config.maxGuests)) errors.push('guests');
+  if (o.name.length < 2) errors.push('name');
+  if (!/^\+?\d{8,15}$/.test(o.phone)) errors.push('phone');
+  if (o.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) errors.push('email');
+  if (!o.venueType) errors.push('venueType');
+  if (o.venue.length < 2) errors.push('venue');
+  if (!b.agree) errors.push('agree');
+  return { booking: o, errors };
+}
+
+/* simple per-IP limit for booking posts */
+const hits = new Map();
+function tooMany(ip) {
+  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 3600000);
+  list.push(now); hits.set(ip, list);
+  return list.length > 10;
 }
 
 async function handleApi(req, res, url) {
-  if (req.method === 'GET' && url.pathname === '/api/health') {
-    return sendJson(res, 200, { ok: true });
+  const p = url.pathname;
+  if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
+
+  if (req.method === 'GET' && p === '/api/site') {
+    return sendJson(res, 200, { contact: config.contact, deposit: config.deposit, minGuests: config.minGuests, maxGuests: config.maxGuests });
   }
 
-  if (req.method === 'GET' && url.pathname === '/api/packages') {
-    return sendJson(res, 200, { currency: 'KWD', packages: config.packages });
+  if (req.method === 'GET' && p === '/api/quote') {
+    const g = Math.round(Number(url.searchParams.get('guests')));
+    if (!(g >= config.minGuests && g <= config.maxGuests)) return sendJson(res, 422, { error: 'guests' });
+    return sendJson(res, 200, await quote(g));
   }
 
-  if (req.method === 'POST' && url.pathname === '/api/bookings') {
+  if (req.method === 'GET' && p === '/api/availability') {
+    const from = url.searchParams.get('from'), to = url.searchParams.get('to');
+    if (!isDay(from) || !isDay(to) || to < from || Date.parse(to) - Date.parse(from) > 100 * 86400000) return sendJson(res, 422, { error: 'range' });
+    return sendJson(res, 200, await availability(from, to));
+  }
+
+  if (req.method === 'POST' && p === '/api/bookings') {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    if (tooMany(ip)) return sendJson(res, 429, { error: 'too_many' });
     let body;
     try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, { error: 'invalid_json' }); }
-    const errors = validateBooking(body);
+    const { booking, errors } = cleanBooking(body);
     if (errors.length) return sendJson(res, 422, { error: 'validation', fields: errors });
 
-    if (!config.dashboardApiUrl) {
-      // Dashboard API not wired yet: accept nothing, tell the client clearly.
-      return sendJson(res, 503, { error: 'booking_backend_not_configured' });
-    }
+    const av = await availability(booking.date, booking.date);
+    const free = av.days[booking.date] ? av.days[booking.date].free : config.coversPerDay;
+    if (free < booking.guests) return sendJson(res, 409, { error: 'full', free });
 
-    const booking = {
-      date: body.date,
-      guests: Number(body.guests),
-      venue: String(body.venue).trim(),
-      name: String(body.name).trim(),
-      phone: String(body.phone).replace(/\s/g, ''),
-      notes: body.notes ? String(body.notes).slice(0, 1000) : '',
-    };
-    try {
-      const r = await fetch(`${config.dashboardApiUrl}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Api-Key': config.dashboardApiKey || '' },
-        body: JSON.stringify(booking),
-      });
-      const data = await r.json().catch(() => ({}));
-      return sendJson(res, r.ok ? 201 : 502, r.ok ? data : { error: 'backend_error', detail: data.error && data.error.message });
-    } catch (e) {
-      console.error('booking forward failed', e.message);
-      return sendJson(res, 502, { error: 'backend_unreachable' });
+    const q = await quote(booking.guests);
+    if (backendOn()) {
+      try {
+        const r = await dash('POST', '/bookings', booking);
+        const b = r.booking || {};
+        return sendJson(res, 201, { ref: b.id, date: booking.date, guests: booking.guests, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit });
+      } catch (e) {
+        console.error('booking forward failed', e.message);
+        if (e.status && e.status < 500 && e.status !== 401 && e.status !== 403) return sendJson(res, 422, { error: 'rejected', detail: e.message });
+      }
     }
+    // keep it and send it later
+    const ref = 'CE-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+    const list = readQueue();
+    list.push({ ref, at: new Date().toISOString(), booking: Object.assign({ notes: '' }, booking, { notes: [booking.notes, 'Site ref ' + ref].filter(Boolean).join('\n') }) });
+    writeQueue(list);
+    console.log('booking queued', ref);
+    return sendJson(res, 201, { ref, date: booking.date, guests: booking.guests, total: q.total, deposit: q.deposit, queued: true });
   }
 
   return sendJson(res, 404, { error: 'not_found' });
@@ -105,10 +220,14 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) {
-      res.writeHead(404, { 'Content-Type': TYPES['.html'] });
-      return res.end('<h1>404</h1>');
+      return fs.readFile(path.join(PUBLIC_DIR, '404.html'), (e2, d2) => {
+        res.writeHead(404, { 'Content-Type': TYPES['.html'] });
+        res.end(e2 ? '<h1>404</h1>' : d2);
+      });
     }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    const ext = path.extname(file);
+    const cache = ext === '.html' ? 'no-cache' : (rel.startsWith('/assets/fonts/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache });
     res.end(data);
   });
 }
@@ -117,6 +236,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     return serveStatic(req, res, url);
@@ -126,4 +246,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(config.port, () => console.log(`cavaraty-events listening on :${config.port}`));
+server.listen(config.port, () => console.log(`cavaraty-events listening on :${config.port} (dashboard ${backendOn() ? 'on' : 'off'})`));
