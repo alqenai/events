@@ -89,6 +89,38 @@
       const g = (r && r.guests) || [];
       return { text: g.map((y) => y.name + '، ' + y.phone + '، ' + y.count).join('\n'), n: g.length, unsure: g.filter((y) => y.unsure).map((y) => y.name) };
     },
+    // a phone that looks right: Kuwait 965 + 8 digits starting 4/5/6/9, or another country's full number
+    phoneOk(p) { p = String(p || ''); return /^965[4569]\d{7}$/.test(p) || (!p.startsWith('965') && /^[1-9]\d{9,14}$/.test(p)); },
+    // review before adding (Ali): one row per guest to fix the name, number and count or drop it; unclear numbers in red
+    review(box, list, unsure, onConfirm) {
+      const U = new Set(unsure || []);
+      let rows = list.map((g) => Object.assign({ unsure: U.has(g.name) }, g));
+      const draw = () => {
+        const bad = rows.filter((g) => !IV.phoneOk(IV.cleanPhone(g.phone)) || g.unsure).length;
+        box.innerHTML = `<div class="rv"><h4>راجع القائمة قبل الإضافة <small>${ar(rows.length)} ضيف · ${IV.people(rows.reduce((n, g) => n + (+g.allowed || 1), 0))}${bad ? ` · <b class="rv-bad">${ar(bad)} تحتاج تتأكد منها</b>` : ''}</small></h4>
+        <table class="ivt rv-t"><thead><tr><th>#</th><th>الاسم</th><th>رقم الواتساب</th><th>العدد</th><th></th></tr></thead><tbody>${rows.map((g, i) => {
+          const ok = IV.phoneOk(IV.cleanPhone(g.phone)) && !g.unsure;
+          return `<tr class="${ok ? '' : 'rv-x'}"><td class="muted">${ar(i + 1)}</td><td><input class="in" data-rv="${i}" data-k="name" value="${esc(g.name)}"></td>
+          <td><input class="in" dir="ltr" data-rv="${i}" data-k="phone" value="${esc(String(g.phone).replace(/^965(?=\d{8}$)/, ''))}">${ok ? '' : `<small class="rv-bad">${g.unsure ? 'الرقم مو واضح بالصورة، تأكد منه' : 'الرقم ناقص أو غلط'}</small>`}</td>
+          <td><input class="in" type="number" min="1" max="20" data-rv="${i}" data-k="allowed" value="${g.allowed}" style="width:70px"></td><td><button type="button" class="rv-del" data-rvdel="${i}" title="حذف">✕</button></td></tr>`;
+        }).join('')}</tbody></table>
+        <div class="rv-b"><button type="button" class="btn k sm" data-rvok>تأكيد الإضافة (${ar(rows.length)})</button><button type="button" class="btn o sm" data-rvno>رجوع</button></div></div>`;
+      };
+      box.oninput = (e) => { const t = e.target, i = t.dataset.rv; if (i === undefined) return; rows[i][t.dataset.k] = t.dataset.k === 'allowed' ? Math.max(1, Math.min(20, +t.value || 1)) : t.value; if (t.dataset.k === 'phone') rows[i].unsure = false; };
+      box.onchange = (e) => { if (e.target.dataset.k === 'phone') { const pos = e.target.dataset.rv; draw(); const n = box.querySelector(`[data-rv="${pos}"][data-k="phone"]`); if (n) n.focus(); } };
+      box.onclick = (e) => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.dataset.rvdel !== undefined) { rows.splice(+t.dataset.rvdel, 1); if (!rows.length) { box.innerHTML = ''; return; } draw(); return; }
+        if (t.dataset.rvno !== undefined) { box.innerHTML = ''; return; }
+        if (t.dataset.rvok !== undefined) {
+          const out = rows.map((g) => ({ name: String(g.name).trim(), phone: IV.cleanPhone(g.phone), allowed: +g.allowed || 1, reserve: !!g.reserve })).filter((g) => g.name);
+          const wrong = out.filter((g) => !IV.phoneOk(g.phone)).length;
+          if (wrong && !window.confirm(ar(wrong) + ' رقم شكله غلط. نضيفهم كذا؟')) return;
+          onConfirm(out);
+        }
+      };
+      draw(); box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
     // phone contacts (Android Chrome); null where the browser has no contact picker
     canContacts: () => !!(navigator.contacts && navigator.contacts.select),
     async contacts() {
