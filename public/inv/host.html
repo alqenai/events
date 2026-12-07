@@ -100,10 +100,10 @@ function guests(){
    <label class="chk"><input type="checkbox" name="reserve">احتياط</label>
    <button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
    <p class="muted" style="font-size:13px;margin:8px 0 0">الباقي لك: <b>${IV.people(Math.max(0,V.room))}</b>. العدد = الضيف ومرافقينه. الاحتياط ما ينحسب، وياخذ مكان أي أحد يعتذر تلقائياً.</p>
-   <details style="margin-top:16px"><summary class="gold" style="cursor:pointer">إضافة قائمة كاملة (لصق من إكسل أو ملف CSV)</summary>
-   <p class="muted" style="font-size:13.5px">كل ضيف بسطر: الاسم، الرقم، العدد. تقدر تنسخ الأعمدة من إكسل وتلصقها هني مباشرة.</p>
+   <details style="margin-top:16px"><summary class="gold" style="cursor:pointer">إضافة قائمة كاملة: ملف إكسل، أسماء الهاتف، أو لصق</summary>
+   <p class="muted" style="font-size:13.5px">ارفع ملف إكسل أو CSV أو ملف أسماء (vCard)، أو الصق من أي مكان. كل ضيف بسطر: الاسم، الرقم، والعدد (اختياري). راجع القائمة تحت وبعدين اضغط أضف.</p>
    <textarea class="in" id="bulk" rows="6" style="width:100%;font-family:inherit" placeholder="أم خالد، 99001122، 3&#10;نورة العلي، 66112233، 2"></textarea>
-   <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ملف CSV<input type="file" id="csv" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ارفع ملف (إكسل، CSV، vCard)<input type="file" id="csv" accept=".xlsx,.csv,.txt,.vcf,text/csv,text/plain,text/vcard,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>${IV.canContacts()?'<button class="btn o sm" id="pick" type="button">من أسماء الهاتف</button>':''}
    <label class="chk"><input type="checkbox" id="bres">كلهم احتياط</label><button class="btn k sm" id="bulkgo" type="button">أضف القائمة</button><span class="muted" id="bmsg" style="font-size:13.5px"></span></div></details>`;
   return h;
 }
@@ -246,11 +246,13 @@ app.addEventListener('click',async(e)=>{
   if(t.id==='approve'){approveCard();return;}
   if(t.id==='evsave'){act('event',{title:document.getElementById('evt').value,mapUrl:document.getElementById('evm').value},'انحفظ ✓');return;}
   if(t.id==='bulkgo'){bulkAdd();return;}
+  if(t.id==='pick'){try{const txt=await IV.contacts();const b=document.getElementById('bulk');b.value=[b.value.trim(),txt].filter(Boolean).join('\n');preview();}catch(err){IV.toast('ما قدرنا نفتح الأسماء.',true);}return;}
 });
 const confirmBox=(m)=>window.confirm(m);
 app.addEventListener('input',(e)=>{
   const t=e.target;
   if(t.id==='q'){q=t.value.trim();const pos=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);return;}
+  if(t.id==='bulk'){preview();return;}
   if(t.dataset.in){draft.fields[t.dataset.in]=t.value;drawCard();const b=document.getElementById('approve');if(b){b.disabled=false;b.innerHTML='اعتمد البطاقة <span data-i="check"></span>';}}
 });
 app.addEventListener('change',async(e)=>{
@@ -264,7 +266,7 @@ app.addEventListener('change',async(e)=>{
   if(t.id==='rd'){act('schedule',{rsvpDays:+t.value},'انحفظ ✓');return;}
   if(t.id==='ra'){act('schedule',{reserveAuto:t.checked},'انحفظ ✓');return;}
   if(t.id==='sm'){act('schedule',{summary:t.checked},'انحفظ ✓');return;}
-  if(t.id==='csv'&&t.files[0]){const txt=await t.files[0].text();document.getElementById('bulk').value=txt;return;}
+  if(t.id==='csv'&&t.files[0]){try{const txt=await IV.readFile(t.files[0]);document.getElementById('bulk').value=txt;preview();}catch(err){IV.toast(err.message,true);}t.value='';return;}
   if((t.id==='upcard'||t.id==='upphoto')&&t.files[0]){
     IV.toast('جاري الرفع…');
     try{const data=await INVCARD.shrink(t.files[0],t.id==='upcard'?1600:1200);
@@ -284,6 +286,7 @@ app.addEventListener('submit',async(e)=>{
     act('addDelegate',{name:f.get('name'),phone:IV.cleanPhone(f.get('phone')),side:f.get('side'),quota:+f.get('quota'),review:!!f.get('review')},'انضاف، وبينرسل له الرابط على الواتساب ✓');
   }
 });
+function preview(){const p=IV.parseList(document.getElementById('bulk').value),m=document.getElementById('bmsg');if(m)m.textContent=p.list.length?'لقينا '+ar(p.list.length)+' ضيف · '+IV.people(p.list.reduce((n,g)=>n+g.allowed,0))+(p.errs.length?' · سطور ما فهمناها: '+p.errs.map(ar).join('، '):''):'';}
 async function bulkAdd(){
   const p=IV.parseList(document.getElementById('bulk').value),m=document.getElementById('bmsg');
   if(!p.list.length){m.textContent='ما لقينا أسماء وأرقام بالقائمة.';return;}

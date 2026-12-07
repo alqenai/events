@@ -32,6 +32,58 @@
       t.textContent = msg; t.className = bad ? 'bad on' : 'on';
       clearTimeout(t._t); t._t = setTimeout(() => { t.className = bad ? 'bad' : ''; }, bad ? 6000 : 2600);
     },
+    // a guest list file -> lines "name, phone, people" for parseList: Excel (.xlsx), CSV/TXT, or contacts (.vcf)
+    async readFile(file) {
+      const n = (file.name || '').toLowerCase();
+      if (n.endsWith('.xls')) throw new Error('ملف إكسل قديم (xls). احفظه xlsx أو CSV وارفعه مرة ثانية.');
+      if (n.endsWith('.xlsx')) return IV.xlsx(await file.arrayBuffer());
+      const t = await file.text();
+      if (n.endsWith('.vcf') || /BEGIN:VCARD/i.test(t)) return IV.vcf(t);
+      return t;
+    },
+    vcf(t) {
+      return t.split(/END:VCARD/i).map((c) => {
+        c = c.replace(/\r?\n[ \t]/g, '');
+        const fn = (c.match(/^FN[^:]*:(.*)$/mi) || [])[1] || ((c.match(/^N[^:]*:(.*)$/mi) || [])[1] || '').split(';').filter(Boolean).reverse().join(' ');
+        const tel = (c.match(/^TEL[^:]*:(.*)$/mi) || [])[1] || '';
+        return fn && tel ? fn.trim() + '\t' + tel.trim() : '';
+      }).filter(Boolean).join('\n');
+    },
+    // first sheet of an .xlsx (a zip) without any library: rows -> tab separated lines
+    async xlsx(buf) {
+      const v = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+      let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+      if (e < 0) throw new Error('الملف مو إكسل صالح.');
+      const files = {}; let p = v.getUint32(e + 16, true);
+      for (let i = 0, cnt = v.getUint16(e + 10, true); i < cnt; i++) {
+        const m = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+        files[dec.decode(u8.subarray(p + 46, p + 46 + nl))] = { m, cs, lo };
+        p += 46 + nl + xl + cl;
+      }
+      const read = async (name) => {
+        const f = files[name]; if (!f) return '';
+        const s = f.lo + 30 + v.getUint16(f.lo + 26, true) + v.getUint16(f.lo + 28, true), raw = u8.subarray(s, s + f.cs);
+        if (f.m === 0) return dec.decode(raw);
+        return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      };
+      const sheet = Object.keys(files).filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
+      if (!sheet) throw new Error('ما لقينا ورقة بالملف.');
+      const P = new DOMParser(), ss = P.parseFromString((await read('xl/sharedStrings.xml')) || '<sst/>', 'application/xml');
+      const strs = [...ss.getElementsByTagName('si')].map((si) => [...si.getElementsByTagName('t')].map((x) => x.textContent).join(''));
+      const doc = P.parseFromString(await read(sheet), 'application/xml');
+      return [...doc.getElementsByTagName('row')].map((r) => [...r.getElementsByTagName('c')].map((c) => {
+        const t = c.getAttribute('t'), val = (c.getElementsByTagName('v')[0] || {}).textContent || '';
+        if (t === 's') return strs[+val] || '';
+        if (t === 'inlineStr') return [...c.getElementsByTagName('t')].map((x) => x.textContent).join('');
+        return /E\+/i.test(val) ? String(Math.round(Number(val))) : val;
+      }).filter((x) => String(x).trim()).join('\t')).join('\n');
+    },
+    // phone contacts (Android Chrome); null where the browser has no contact picker
+    canContacts: () => !!(navigator.contacts && navigator.contacts.select),
+    async contacts() {
+      const list = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      return list.filter((c) => c.tel && c.tel[0]).map((c) => (c.name && c.name[0] ? c.name[0] : 'ضيف') + '\t' + c.tel[0]).join('\n');
+    },
     // a pasted list: one guest per line, "name, phone, people" in any order
     parseList(text) {
       const out = [], errs = [];
