@@ -82,6 +82,7 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   <li>You can edit the exclusion list and dress colour from your account until the event day.</li></ul></div>`;
   h+=`<div class="df"><span>events.cavaraty.com</span><span>Cavaraty Events</span></div>`;
   app.innerHTML=h;
+  if(new URLSearchParams(location.search).get('print')==='1')(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>print(),300));
 }).catch((e)=>{document.getElementById('app').innerHTML='<div class="load">'+esc(e.message)+'</div>';});
 </script>
 </body>
