@@ -215,13 +215,13 @@ function demoMe() {
     bookings: [
       { id: 'DEMO-1', order: 'S00001', date: d(5), time: '19:30', guests: 300, venue: 'فندق تجريبي · قاعة الياسمين', venueType: 'فندق', staff: 3, extraStaff: 1, dress: 'أسود',
         total: 405, deposit: 100, depositPaid: true, paid: 505, balance: 0, status: 'confirmed', editable: false, payUrl: null,
-        exclusions: ['أم العروس', 'أخت العروس', 'نورة العلي', 'دانة الصالح', 'مريم الكندري', 'فاطمة الرشيد', 'سارة المطيري', 'هيا العنزي'], invoices: [{ name: 'INV/DEMO/0001', url: null }] },
-      { id: 'DEMO-2', order: 'S00002', date: d(24), time: '19:30', guests: 150, venue: 'منزل · الشويخ', venueType: 'منزل', staff: 2, extraStaff: 0, dress: 'بيج',
+        exclusions: ['أم العروس', 'أخت العروس', 'نورة العلي', 'دانة الصالح', 'مريم الكندري', 'فاطمة الرشيد', 'سارة المطيري', 'هيا العنزي'], invoices: [{ name: 'INV/DEMO/0001', url: '/summary?id=DEMO-1' }] },
+      { id: 'DEMO-2', order: 'S00002', date: d(24), time: '19:30', guests: 150, venue: 'منزل · الشويخ', venueType: 'منزل', staff: 2, extraStaff: 0, dress: 'ذهبي',
         total: 187.5, deposit: 100, depositPaid: true, paid: 100, balance: 187.5, payBy: d(17), status: 'tentative', editable: false, payUrl: null,
         exclusions: ['أم العريس', 'شيخة الفهد', 'لولوة العتيبي'], invoices: [] },
       { id: 'DEMO-3', order: 'S00003', date: d(-30), time: '19:30', guests: 200, venue: 'فندق تجريبي · القاعة الكبرى', venueType: 'فندق', staff: 2, extraStaff: 0, dress: 'أسود',
         total: 250, deposit: 100, depositPaid: true, paid: 350, balance: 0, deduction: 3, refund: 97, status: 'deposit_returned', editable: false, payUrl: null,
-        exclusions: [], invoices: [{ name: 'INV/DEMO/0003', url: null }] },
+        exclusions: [], invoices: [{ name: 'INV/DEMO/0003', url: '/summary?id=DEMO-3' }] },
     ],
   };
 }
