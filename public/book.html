@@ -174,8 +174,9 @@
 
 <div id="done" class="done hide">
 <div class="badge"><span data-i="check"></span></div>
-<h1 style="font-size:clamp(30px,5vw,42px)">تم استلام طلب حجزك</h1><p class="muted" style="font-size:18px;margin:6px 0 4px" id="dSum"></p>
+<h1 style="font-size:clamp(30px,5vw,42px)" id="dTitle">تم استلام طلب حجزك</h1><p class="muted" style="font-size:18px;margin:6px 0 4px" id="dSum"></p>
 <p class="muted">احتفظ برقم الطلب. فريقنا بيتواصل معك قريباً.</p>
+<div class="main hide" id="payBox" style="margin-top:24px;text-align:center"><h3 style="font-size:22px">ادفع تأمين ١٠٠ د.ك لتثبيت موعدك</h3><p class="muted" style="margin:6px 0 18px">بنحولك لصفحة الدفع الآمنة خلال ثواني. التأمين يرجع لك بعد الحفلة.</p><a class="btn g" id="payBtn" href="#">ادفع التأمين الحين <span data-i="arrow"></span></a></div>
 <div class="main" style="text-align:right;margin-top:30px"><h3 style="font-size:22px;margin-bottom:10px">الخطوات الجاية</h3>
 <div class="nx-st"><div class="ic sm"><span data-i="call"></span></div><span>يتصل فيك فريقنا لتأكيد التفاصيل خلال ٢٤ ساعة</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="shield"></span></div><span>تدفع تأمين ١٠٠ د.ك ويثبت موعدك كحجز مبدئي</span></div>
@@ -302,7 +303,7 @@
   $('send').onclick=async()=>{
     const err=$('err');err.classList.remove('on');
     if(!$('agree').checked){err.textContent='لازم توافق على الشروط والأحكام.';err.classList.add('on');return;}
-    const btn=$('send');btn.disabled=true;
+    const btn=$('send');btn.disabled=true;const lbl=btn.innerHTML;btn.innerHTML='جاري إرسال الطلب…';
     const body={date:st.date,guests:st.guests,name:val('name'),phone:val('phone').replace(/[\s-]/g,''),email:val('email'),
       venueType:(document.querySelector('input[name=vt]:checked')||{}).value,venue:val('venue'),area:val('area'),address:val('address'),
       dress:(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:st.extra,agree:true};
@@ -311,6 +312,7 @@
       const d=await r.json().catch(()=>({}));
       if(r.status===201){
         $('flow').classList.add('hide');$('mobsum').classList.add('hide');$('done').classList.remove('hide');
+        if(d.payUrl){$('payBox').classList.remove('hide');$('payBtn').href=d.payUrl;$('dTitle').textContent='تم استلام حجزك، باقي دفع التأمين';setTimeout(()=>{location.href=d.payUrl},5000);}
         $('dSum').innerHTML='رقم الطلب <b style="color:var(--black);font-family:\'Cinzel\'">'+(d.ref||'')+'</b> · '+nice(st.date)+' · '+ar(st.guests)+' ضيف';
         scrollTo({top:0});return;
       }
@@ -318,7 +320,7 @@
       if(r.status===422&&d.fields){const m={date:1,guests:1,name:2,phone:2,email:2,venueType:2,venue:2};const s=Math.min(...d.fields.map(f=>m[f]||3));if(s<3){go(s);check(s);return;}}
       err.textContent=r.status===429?'وصلنا طلبات كثيرة من جهازك. حاول بعد شوي أو تواصل معنا.':'صار خطأ وما انرسل الطلب. حاول مرة ثانية أو تواصل معنا.';err.classList.add('on');
     }catch(e){err.textContent='تأكد من اتصال الإنترنت وحاول مرة ثانية.';err.classList.add('on');}
-    finally{btn.disabled=false;}
+    finally{btn.disabled=false;btn.innerHTML=lbl;}
   };
 
   renderCal();summary();quote();load(vy,vm);
