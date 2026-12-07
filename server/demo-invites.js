@@ -115,7 +115,8 @@ function logFor(gs, delegates, now, seed, ev) {
   const row = (at, step, kind, x, readP) => {
     if (!at || at > now) return;
     const msg = msgOf(step, x, ev);
-    if (r() < 0.025) return out.push({ at, dir: 'out', step, kind, name: x.name, phone: x.phone, status: 'failed', error: 'الرقم ما عنده واتساب', delAt: 0, readAt: 0, msg });
+    if (r() < 0.025) return out.push({ at, dir: 'out', step, kind, name: x.name, phone: x.phone, status: 'failed', error: 'الرقم ما عنده واتساب', delAt: 0, readAt: 0, msg, ref: 'demo.' + step + '.' + at,
+      wa: [msg.text, 'https://events.cavaraty.com/i/demo' + String(at).slice(-6)].filter(Boolean).join('\n\n') });
     const delAt = at + 20000 + Math.floor(r() * 180000), read = r() < readP, readAt = read ? delAt + Math.floor(r() * 6 * 3600000) : 0;
     out.push({ at, dir: 'out', step, kind, name: x.name, phone: x.phone, status: read && readAt <= now ? 'read' : delAt <= now ? 'delivered' : 'sent', error: '', delAt: delAt <= now ? delAt : 0, readAt: read && readAt <= now ? readAt : 0, msg });
   };

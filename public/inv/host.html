@@ -60,8 +60,8 @@ function render(){
    <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
   h+=sendBox();
-  const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0],['log','سجل الواتساب',0]];
-  h+=`<div class="iv-tabs">${tabs.map(([k,t,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</div>`;
+  const tabs=[['guests','الضيوف والردود',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','مواعيد الرسائل',0,'clock'],['door','يوم الحفلة',0,'qr'],['log','سجل الواتساب',0,'whats']];
+  h+=`<nav class="iv-tabs" aria-label="أقسام الدعوات">${tabs.map(([k,t,n,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}><span class="ti"><span data-i="${i}"></span></span>${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</nav>`;
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
   app.innerHTML=h;fillIcons(app);
@@ -262,9 +262,12 @@ function door(){
 const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد الحفلة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
 const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply']]];
 let lk='all',lf='all',lq='',lmax=20;
-const lstate=(x)=>x.dir==='in'?'in':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
-const tick=(x)=>({in:'<span class="pill p-k">↩ رد</span>',failed:`<span class="pill p-no">✕ ما وصلت</span>`,read:'<span class="pill wa-r">✓✓ شافها</span>',delivered:'<span class="pill p-wait">✓✓ وصلت</span>',sent:'<span class="pill p-wait">✓ انرسلت</span>'})[lstate(x)];
+const lstate=(x)=>x.dir==='in'?'in':x.status==='manual'?'manual':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
+const tick=(x)=>({in:'<span class="pill p-k">↩ رد</span>',failed:`<span class="pill p-no">✕ ما وصلت</span>`,manual:'<span class="pill p-ok">✓ انرسلت يدوياً</span>',read:'<span class="pill wa-r">✓✓ شافها</span>',delivered:'<span class="pill p-wait">✓✓ وصلت</span>',sent:'<span class="pill p-wait">✓ انرسلت</span>'})[lstate(x)];
 const ofKind=(x,k)=>{if(k==='all')return true;const d=KINDS.find(y=>y[0]===k);return d&&d[2].includes(x.step);};
+/* WhatsApp refused it (Ali, 7 Dec 2026): send it from your own WhatsApp with the text and the guest's link ready, then mark it */
+const waHref=(x)=>'https://wa.me/'+String(x.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(x.wa||'');
+const manualBox=(x)=>`<div class="wa-err">${esc(x.error||'رفضها واتساب')}</div>${(V.editable||V.demo)&&x.wa?`<div class="wa-man"><a href="${esc(waHref(x))}" target="_blank" rel="noopener" data-stop><span data-i="whats"></span> أرسلها من واتسابك</a><button type="button" data-man="${esc(x.ref)}">✓ تم الإرسال يدوياً</button></div>`:''}`;
 function waLog(){
   const L=V.log||[],O=L.filter(x=>x.dir!=='in');
   const n={sent:O.filter(x=>x.status!=='failed').length,delivered:O.filter(x=>['delivered','read'].includes(lstate(x))).length,read:O.filter(x=>lstate(x)==='read').length,failed:O.filter(x=>x.status==='failed').length,in:L.length-O.length};
@@ -273,14 +276,14 @@ function waLog(){
   h+=`<div class="iv-stats wa-k"><div class="box"><b>${ar(n.sent)}</b><span>انرسلت</span></div><div class="box"><b>${ar(n.delivered)}</b><span>وصلت للتلفون</span></div><div class="box"><b style="color:#2f7fb5">${ar(n.read)}</b><span>شافوها</span></div><div class="box"><b style="color:#A4473B">${ar(n.failed)}</b><span>ما وصلت</span></div><div class="box"><b>${ar(n.in)}</b><span>ردود</span></div></div>`;
   const byK=L.filter(x=>ofKind(x,lk));
   h+=`<div class="wa-types">${KINDS.map(([k,t])=>{const c=L.filter(x=>ofKind(x,k)).length;return (c||k==='all')?`<button data-lk="${k}" class="${lk===k?'on':''}">${t} <small>${ar(c)}</small></button>`:'';}).join('')}</div>`;
-  const F={all:'كل الحالات',read:'شافوها',delivered:'وصلت وما شافوها',sent:'ما وصلت للحين',failed:'ما وصلت (خطأ)'};
+  const F={all:'كل الحالات',read:'شافوها',delivered:'وصلت وما شافوها',sent:'ما وصلت للحين',failed:'ما وصلت (خطأ)',manual:'انرسلت يدوياً'};
   let list=byK.filter(x=>lf==='all'||lstate(x)===lf);
   if(lq) list=list.filter(x=>(x.name||'').includes(lq)||(x.phone||'').includes(lq.replace(/\D/g,'')||'¤'));
   h+=`<div class="tb"><div class="flt">${lk==='reply'?'':Object.entries(F).map(([k,t])=>{const c=k==='all'?byK.length:byK.filter(x=>lstate(x)===k).length;return (c||k==='all')?`<button data-lf="${k}" class="${lf===k?'on':''}">${t} ${ar(c)}</button>`:'';}).join('')}</div>
    <input class="in" id="lq" placeholder="ابحث بالاسم أو الرقم" value="${esc(lq)}" style="max-width:220px;padding:8px 12px;font-size:14px"></div>`;
   h+=list.length?`<table class="ivt wa-t"><thead><tr><th>الاسم</th><th>الرسالة</th><th>الوقت</th><th>الحالة</th><th>وصلت · شافها</th></tr></thead><tbody>${list.slice(0,lmax).map(x=>`<tr data-msg="${L.indexOf(x)}" class="wa-row">
    <td><b>${esc(x.name||'')}</b><br><span class="ph">${IV.phone(x.phone)}</span></td><td>${MSG[x.step]||esc(x.step)}<br><small class="muted wa-pv">${esc(((x.msg&&x.msg.text)||'').replace(/\s+/g,' ').slice(0,60))}</small></td><td class="muted">${IV.when(x.at)}</td><td>${tick(x)}</td>
-   <td class="muted" style="font-size:13px">${x.dir==='in'?'—':x.status==='failed'?esc(x.error||''):`${x.delAt?'وصلت '+IV.when(x.delAt):'—'}${x.readAt?'<br>شافها '+IV.when(x.readAt):''}`}</td></tr>`).join('')}</tbody></table>`
+   <td class="muted" style="font-size:13px">${x.dir==='in'?'—':x.status==='failed'?manualBox(x):x.status==='manual'?`من واتسابك · ${IV.when(x.manualAt)}${(V.editable||V.demo)?`<br><a href="#" data-unman="${esc(x.ref)}" style="color:var(--muted)">تراجع</a>`:''}`:`${x.delAt?'وصلت '+IV.when(x.delAt):'—'}${x.readAt?'<br>شافها '+IV.when(x.readAt):''}`}</td></tr>`).join('')}</tbody></table>`
    :`<p class="muted" style="text-align:center;padding:20px 0">ما في رسائل بهالفلتر.</p>`;
   if(list.length>lmax) h+=`<p style="text-align:center;margin:14px 0 0"><button class="btn o sm" data-lmore>عرض المزيد (${ar(list.length-lmax)})</button></p>`;
   h+=`<p class="muted" style="font-size:13px;margin:12px 0 0">"شافها" تطلع بس للي مفعلين علامة القراءة (الصحين الزرق) بالواتساب، فالعدد الحقيقي ممكن يكون أكثر.</p>`;
@@ -339,7 +342,11 @@ app.addEventListener('click',async(e)=>{
   if(t.id==='pick'){try{const txt=await IV.contacts();const b=document.getElementById('bulk');b.value=[b.value.trim(),txt].filter(Boolean).join('\n');preview();}catch(err){IV.toast('ما قدرنا نفتح الأسماء.',true);}return;}
 });
 const confirmBox=(m)=>window.confirm(m);
-app.addEventListener('click',(e)=>{const r=e.target.closest('tr[data-msg]');if(r)openChat(+r.dataset.msg);});
+app.addEventListener('click',(e)=>{
+  const m=e.target.closest('[data-man],[data-unman]');
+  if(m){e.preventDefault();e.stopPropagation();const un=m.dataset.unman!==undefined;act('manualSent',{ref:un?m.dataset.unman:m.dataset.man,undo:un},un?'رجعت "ما وصلت"':'انحفظ: انرسلت يدوياً ✓');return;}
+  if(e.target.closest('[data-stop]'))return;
+  const r=e.target.closest('tr[data-msg]');if(r)openChat(+r.dataset.msg);});
 function reLog(){const b=document.getElementById('walog');if(b){b.innerHTML=waLog();fillIcons(b);}}
 app.addEventListener('input',(e)=>{
   const t=e.target;
