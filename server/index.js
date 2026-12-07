@@ -185,7 +185,9 @@ function tokenOf(req) {
 }
 function setToken(res, token, days) {
   const age = days ? `; Max-Age=${days * 86400}` : '';
-  res.setHeader('Set-Cookie', `${COOKIE}=${token || ''}; Path=/; HttpOnly; Secure; SameSite=Lax${token ? age : '; Max-Age=0'}`);
+  const tail = token ? age : '; Max-Age=0';
+  // ce_in is only a "signed in" hint for the header label; the token stays HttpOnly
+  res.setHeader('Set-Cookie', [`${COOKIE}=${token || ''}; Path=/; HttpOnly; Secure; SameSite=Lax${tail}`, `ce_in=${token ? 1 : ''}; Path=/; Secure; SameSite=Lax${tail}`]);
 }
 /* Kuwait mobile -> 965XXXXXXXX */
 function kwPhone(v) {

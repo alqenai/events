@@ -32,7 +32,7 @@ function flash(el,t,bad){const s=document.getElementById(el);if(!s)return;s.text
 function render(){
   const b=B,st=ACC.state(b),ed=b.editable!==false&&st.i>=0&&st.i<3,ex=Array.isArray(b.exclusions)?b.exclusions:[];
   const p=ACC.dParts(b.date),ref=b.order||b.id;
-  let h=`<div class="top"><div><div class="crumb"><a href="/my">حجزي</a> / <span class="cz">${esc(ref)}</span></div><h1>حفلة ${p.wd} ${p.dd} ${p.mon}</h1></div><div style="text-align:left"><div class="en gold" style="font-size:13px">Booking</div><b class="cz" style="font-size:22px">${esc(ref)}</b></div></div>`;
+  let h=`<div class="top"><div><div class="crumb"><a href="/my">حسابي</a> / <span class="cz">${esc(ref)}</span></div><h1>حفلة ${p.wd} ${p.dd} ${p.mon}</h1></div><div style="text-align:left"><div class="en gold" style="font-size:13px">Booking</div><b class="cz" style="font-size:22px">${esc(ref)}</b></div></div>`;
   h+=st.i<0?`<div class="box" style="text-align:center"><span class="chip x">هالحجز ملغي</span></div>`:`<div class="stat">${STEPS.map((t,i)=>`<div class="${i<st.i?'done':i===st.i?'on':''}">${t}</div>`).join('')}</div>`;
   // left column (in RTL: first = right)
   h+=`<div class="cols"><div>`;
