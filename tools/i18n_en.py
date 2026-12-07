@@ -421,4 +421,6 @@ T = [
 ("','أسود']", "','Black']"), ("','عاجي']", "','Ivory']"), ("','ذهبي']", "','Gold']"), ("','وردي']", "','Pink']"), ("','زيتي']", "','Sage']"), ("','سماوي']", "','Sky blue']"), ("','عنابي']", "','Burgundy']"),
 ('ادخل بالواتساب', 'Sign in with WhatsApp'),
 ('نسيت كلمة السر', 'Forgot password'),
+('لوحة تحكم خاصة فيك', 'Your own dashboard'),
+('تتابع حفلتك من حسابك: فريقنا وجهوزيته، قائمة الاستثناء، والخدمات الإضافية، كلها في مكان واحد.', 'Follow your event from your account: our team and its readiness, your exclusion list and add-ons, all in one place.'),
 ]
