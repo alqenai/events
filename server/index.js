@@ -253,7 +253,7 @@ function demoMe() {
     bookings: [
       { id: 'DEMO-1', order: 'S04512', date: d(5), time: '19:30', guests: 300, venue: 'فندق تجريبي · قاعة الياسمين', venueType: 'فندق', staff: 3, extraStaff: 1, dress: 'أسود', service: 'both', invitesTier: 300,
         total: 500, deposit: 100, depositPaid: true, depositPaidAt: d(-40), balancePaidAt: d(-3), paid: 600, balance: 0, status: 'confirmed', editable: false, payUrl: null,
-        exclusions: ['أم العروس · 99001122', 'أخت العروس · 99003344', 'نورة العلي · 66112233', 'دانة الصالح · 55443322', 'مريم الكندري · 97001234', 'فاطمة الرشيد · 65009876', 'سارة المطيري · 50112244', 'هيا العنزي · 69887766'], invoices: [{ name: 'INV/2026/01873', url: '/summary?id=DEMO-1' }] },
+        exclusions: ['أم محمد · 99001122', 'أخت محمد · 99003344', 'نورة العلي · 66112233', 'دانة الصالح · 55443322', 'مريم الكندري · 97001234', 'فاطمة الرشيد · 65009876', 'سارة المطيري · 50112244', 'هيا العنزي · 69887766'], invoices: [{ name: 'INV/2026/01873', url: '/summary?id=DEMO-1' }] },
       { id: 'DEMO-5', order: 'S04621', date: d(20), time: '19:30', guests: 0, venue: 'منزل · اليرموك', service: 'invites', invitesTier: 200,
         total: 70, deposit: 0, depositPaid: false, paid: 70, balance: 0, balancePaidAt: d(-1), status: 'confirmed', editable: false, payUrl: null,
         exclusions: [], invoices: [{ name: 'INV/2026/01911', url: '/summary?id=DEMO-5' }] },

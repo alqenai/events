@@ -43,7 +43,7 @@ async function load(){
     if(e.status===401){location.href='/login?next='+encodeURIComponent(location.pathname+location.search);return;}
     app.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">${esc(e.code==='no_package'?'هالحجز ما فيه باقة الدعوات الإلكترونية':e.message)}</h3><p class="muted">تقدر تضيف الباقة من <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">واتساب</a>.</p><a class="btn o sm" href="/my">رجوع إلى حسابي</a></div>`;return;
   }
-  draft=JSON.parse(JSON.stringify(V.card));draft.fields=Object.assign({kind:'wedding',opening:'love',font:'messiri',photoPlace:'none',showInviters:true,showNoPhoto:true},draft.fields);
+  draft=JSON.parse(JSON.stringify(V.card));draft.fields=Object.assign({kind:'other',opening:'love',font:'messiri',photoPlace:'none',showInviters:true,showNoPhoto:true},draft.fields);
   render();
 }
 
@@ -153,11 +153,11 @@ function family(){
    <td style="min-width:130px">${ar(d.used)} من ${ed?`<input class="n" type="number" min="${Math.max(1,d.used)}" value="${d.quota}" data-quota="${d.id}">`:ar(d.quota)}<div class="ivbar"><i style="width:${Math.min(100,d.used/d.quota*100)}%;background:var(--gold)"></i></div></td>
    <td>${ed?`<label class="chk"><input type="checkbox" data-rev="${d.id}" ${d.review?'checked':''}>أراجع قبل الإرسال</label>`:d.review?'نعم':'لا'}${d.pending?` <span class="pill p-res">${ar(d.pending)} بانتظارك</span>`:''}</td>
    <td class="act">${ed?`<button data-resend="${d.id}">أرسل الرابط مرة ثانية</button><button data-drm="${d.id}">إلغاء</button>`:''}</td></tr>`).join('')}</tbody></table>`
-   :`<p class="muted">ما أضفت أحد للحين. مثال: أم العروس 100 شخص، أم المعرس 100 شخص.</p>`;
+   :`<p class="muted">ما أضفت أحد للحين. مثال: أم محمد 100 شخص، أم فهد 100 شخص.</p>`;
   if(!ed) return h;
-  h+=`<form class="addg" id="delf" style="grid-template-columns:1.2fr 1.1fr 1fr 90px auto auto"><div><label>الاسم</label><input class="in" name="name" required maxlength="60" placeholder="أم العروس"></div>
+  h+=`<form class="addg" id="delf" style="grid-template-columns:1.2fr 1.1fr 1fr 90px auto auto"><div><label>الاسم</label><input class="in" name="name" required maxlength="60" placeholder="أم محمد"></div>
    <div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
-   <div><label>الجهة</label><select class="in" name="side"><option>أهل العروس</option><option>أهل المعرس</option><option>الأصدقاء</option><option>أخرى</option></select></div>
+   <div><label>الجهة</label><select class="in" name="side"><option>الأهل</option><option>الأقارب</option><option>الأصدقاء</option><option>الزملاء</option><option>الأصدقاء</option><option>أخرى</option></select></div>
    <div><label>العدد</label><input class="in" name="quota" type="number" min="1" max="${Math.max(1,V.room)}" required value="${Math.min(50,Math.max(1,V.room))}"></div>
    <label class="chk"><input type="checkbox" name="review">أراجع قبل الإرسال</label><button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
    <p class="muted" style="font-size:13px;margin:8px 0 0">الباقي لك بعد حصص الأهل: <b>${IV.people(Math.max(0,V.room))}</b>. الرابط خاص بالشخص، وإذا ألغيته يوقف فوراً.</p>`;
@@ -168,7 +168,7 @@ function family(){
 function card(){
   const ed=V.editable,f=draft.fields,T=INVCARD.TPL;
   const chips=(key,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button type="button" data-f="${key}" data-v="${v}" class="${String(f[key]??'')===v?'on':''}">${t}</button>`).join('')}</div>`;
-  let h=`<div class="addg" style="grid-template-columns:1.3fr 1.3fr auto;margin:0 0 20px"><div><label>اسم المناسبة (يطلع بالرسائل)</label><input class="in" id="evt" maxlength="80" value="${esc(V.event.title)}" placeholder="مثال: زفاف سارة ومحمد"></div>
+  let h=`<div class="addg" style="grid-template-columns:1.3fr 1.3fr auto;margin:0 0 20px"><div><label>اسم المناسبة (يطلع بالرسائل)</label><input class="in" id="evt" maxlength="80" value="${esc(V.event.title)}" placeholder="مثال: مناسبة عائلة الصالح"></div>
    <div><label>رابط الموقع على الخريطة (اختياري)</label><input class="in" id="evm" dir="ltr" value="${esc(V.event.mapUrl)}" placeholder="https://maps.google.com/..."></div>${ed?`<button class="btn k sm" id="evsave" type="button">حفظ</button>`:''}</div>`;
   h+=V.card.approved?`<div class="note" style="margin:0 0 18px"><span class="pill p-ok">✓ معتمدة</span> البطاقة معتمدة وجاهزة للإرسال. أي تعديل يحتاج اعتماد من جديد.</div>`:'';
   h+=`<div class="mode"><button type="button" data-mode="design" class="${draft.mode!=='upload'?'on':''}"><span class="ic"><span data-i="star"></span></span><span><b>صمم على الموقع</b>اختر قالب وعدل النصوص والألوان، أو خل قالبنا الأساسي</span></button>
@@ -183,7 +183,7 @@ function card(){
   h+=`<div class="gal">${Object.entries(T).map(([k,t])=>`<button type="button" data-tpl="${k}" class="${draft.template===k?'on':''}"><canvas data-mini="${k}"></canvas>${t.name}${t.base?' <small class="gold">(الأساسي)</small>':''}</button>`).join('')}</div>`;
   const wed=['wedding','milka','engage'].includes(f.kind);
   h+=`<div class="design"><div><h4>النصوص</h4>
-   <div class="fld"><label>نوع المناسبة</label>${chips('kind',[['wedding','زفاف'],['milka','ملكة'],['engage','خطوبة'],['grad','تخرج'],['birthday','ميلاد'],['other','أخرى']])}</div>
+   <div class="fld"><label>نوع المناسبة</label>${chips('kind',[['other','مناسبة'],['wedding','زفاف'],['milka','ملكة'],['engage','خطوبة'],['grad','تخرج'],['birthday','ميلاد']])}</div>
    ${wed?`<div class="fld"><label>اسم العروس</label><input class="in" data-in="bride" maxlength="40" value="${esc(f.bride||'')}"></div><div class="fld"><label>اسم المعرس</label><input class="in" data-in="groom" maxlength="40" value="${esc(f.groom||'')}"></div>`
      :`<div class="fld"><label>العنوان الكبير</label><input class="in" data-in="title" maxlength="40" value="${esc(f.title||'')}" placeholder="${esc(V.event.title)}"></div>`}
    <div class="fld"><label>الداعين</label><input class="in" data-in="inviters" maxlength="60" value="${esc(f.inviters||'')}" placeholder="مثال: عائلة العلي وعائلة الصالح"></div>
