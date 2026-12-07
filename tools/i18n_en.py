@@ -614,3 +614,6 @@ T += [
     ("'خصم ';", "'Code ';"),
     ("'كود الخصم ما عاد يشتغل، راجع المبلغ وأرسل الطلب مرة ثانية.'", "'The discount code no longer works. Check the amount and send the request again.'"),
 ]
+
+# staff dress white (Ali, 7 Dec 2026)
+T += [("','أبيض']", "','White']")]

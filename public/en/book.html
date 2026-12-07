@@ -210,7 +210,8 @@
   const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   // [colour, value sent to the dashboard (Arabic name, escaped so the English build keeps it), label]
-  const DRESS=[['#0E0E0E','\u0623\u0633\u0648\u062f','Black'],['#F8F5EF','\u0639\u0627\u062c\u064a','Ivory'],['#B8924E','\u0630\u0647\u0628\u064a','Gold'],['#d7b7b2','\u0648\u0631\u062f\u064a','Pink'],['#8aa39b','\u0632\u064a\u062a\u064a','Sage'],['#7d8fb3','\u0633\u0645\u0627\u0648\u064a','Sky blue'],['#6b2737','\u0639\u0646\u0627\u0628\u064a','Burgundy']];
+  // staff dress: black or white only (Ali, 7 Dec 2026)
+  const DRESS=[['#0E0E0E','\u0623\u0633\u0648\u062f','Black'],['#FFFFFF','\u0623\u0628\u064a\u0636','White']];
   const MIN=50,MAX=500,PER_DAY=500;
   const kw=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   const pad=n=>String(n).padStart(2,'0');

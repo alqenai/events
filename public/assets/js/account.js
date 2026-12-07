@@ -11,7 +11,9 @@
   const A = window.ACC = {
     ar, esc, EN, t,
     // [colour, stored value (Arabic name), label]
-    DRESS: [['#0E0E0E', 'أسود', t('أسود', 'Black')], ['#F8F5EF', 'عاجي', t('عاجي', 'Ivory')], ['#B8924E', 'ذهبي', t('ذهبي', 'Gold')], ['#d7b7b2', 'وردي', t('وردي', 'Pink')], ['#8aa39b', 'زيتي', t('زيتي', 'Sage')], ['#7d8fb3', 'سماوي', t('سماوي', 'Sky blue')], ['#6b2737', 'عنابي', t('عنابي', 'Burgundy')]],
+    /* staff dress: black or white only (Ali, 7 Dec 2026); DRESS_ALL still names the older colours on bookings made before */
+    DRESS: [['#0E0E0E', 'أسود', t('أسود', 'Black')], ['#FFFFFF', 'أبيض', t('أبيض', 'White')]],
+    DRESS_ALL: [['#FFFFFF', 'أبيض', t('أبيض', 'White')], ['#0E0E0E', 'أسود', t('أسود', 'Black')], ['#F8F5EF', 'عاجي', t('عاجي', 'Ivory')], ['#B8924E', 'ذهبي', t('ذهبي', 'Gold')], ['#d7b7b2', 'وردي', t('وردي', 'Pink')], ['#8aa39b', 'زيتي', t('زيتي', 'Sage')], ['#7d8fb3', 'سماوي', t('سماوي', 'Sky blue')], ['#6b2737', 'عنابي', t('عنابي', 'Burgundy')]],
     kd: (n) => (n == null ? '—' : ar(Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 })) + t(' د.ك', ' KD')),
     dParts: (d) => { const x = day(d); return x ? { dd: ar(x.getUTCDate()), mon: MONTHS[x.getUTCMonth()], wd: DAYS[x.getUTCDay()], y: ar(x.getUTCFullYear()) } : { dd: '—', mon: '', wd: '', y: '' }; },
     longDate: (d) => { const p = A.dParts(d); return (EN ? `${p.wd}, ${p.dd} ${p.mon} ${p.y}` : `${p.wd} ${p.dd} ${p.mon} ${p.y}`).trim(); },
