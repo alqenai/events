@@ -46,6 +46,12 @@ async function load(){
   }
   draft=JSON.parse(JSON.stringify(V.card));draft.fields=Object.assign({kind:'other',opening:'love',font:'messiri',photoPlace:'none',showInviters:true,showNoPhoto:true},draft.fields);
   render();
+  fillPass();
+}
+/* a card approved before the entry pass existed: make its pass version (the same card with the empty QR square) once */
+async function fillPass(){
+  if(!V.editable||!V.card.approved||V.card.pass||!V.card.image||!window.INVCARD)return;
+  try{const pb=await passBase();if(!pb.q)return;V=await IV.api('host',{id,action:'addPass',data:{data:pb.data,qr:pb.q}});render();}catch(e){}
 }
 
 function render(){
@@ -346,7 +352,7 @@ function previewMsg(k){
   return ({
     invite:{card:true,text:`مرحبا ${n}،\nيسعدنا دعوتكم لحضور ${title} يوم ${when} في ${venue}.\nالدعوة لـ ${IV.people(g.allowed||2)}.\nنرجو تأكيد الحضور أو الاعتذار من الأزرار تحت 🤍`,buttons:[...rsvp,'عرض الدعوة والموقع']},
     r1:{text:`مرحبا ${n}،\nتذكير بدعوتكم إلى ${title} يوم ${when}.\nفضلاً أكدوا الحضور أو الاعتذار قبل ${dayAr(V.schedule.rsvpBy)} من الأزرار تحت.`,buttons:[...rsvp,'عرض الدعوة']},
-    pass:{text:`مرحبا ${n}،\nهذي بطاقة دخولكم إلى ${title} يوم ${when}، وهي لـ ${ppl}.\nاضغطوا الزر لعرض الباركود وإبرازه عند الدخول. البطاقة شخصية وتنمسح مرة وحدة.`,buttons:['بطاقة الدخول']},
+    pass:{text:`مرحبا ${n}،\nهذي بطاقة دخولكم إلى ${title} يوم ${when}، وهي لـ ${ppl}.\nاعرضوا الباركود على فريقنا عند الدخول.\nالبطاقة شخصية وتنمسح مرة وحدة.`,buttons:['الموقع وبطاقة الدخول']},
     dayBefore:{text:`مرحبا ${n}،\nنذكركم بموعد ${title} بكرة الساعة ${V.event.timeAr||''} في ${venue}.\nتلاقون الموقع على الخريطة وبطاقة الدخول من الزر تحت. بانتظاركم 🤍`,buttons:['الموقع وبطاقة الدخول']},
     thanks:{text:`مرحبا ${n}،\nشكراً لحضوركم ${title} 🤍\nسعدنا بوجودكم وتشريفكم، ونتمنى لكم أوقات سعيدة دايماً.`,buttons:[]},
   })[k==='r2'?'r1':k];
@@ -354,8 +360,14 @@ function previewMsg(k){
 async function openPreview(k){
   const m=previewMsg(k);if(!m)return;
   let img='';
-  if(m.pass&&m.passUrl)img=m.passUrl;
-  if(m.card||(m.pass&&!img)){
+  /* the entry pass = the invitation card itself with the guest's QR on it (Ali): drawn here with a sample QR */
+  if(k==='pass'&&window.INVCARD){try{
+    const c=document.createElement('canvas'),SAMPLE='CEV-SAMPLE-QR-1234567890';
+    if(V.card.pass)await INVCARD.drawUpload(c,photoSrc(V.card.pass),{code:SAMPLE},V.card.qr);
+    else if(V.card.mode==='upload'&&(V.card.passSrc||V.card.image))await INVCARD.drawUpload(c,photoSrc(V.card.passSrc||V.card.image),{code:SAMPLE},V.card.qr||curQr());
+    else await INVCARD.draw(c,{template:V.card.template,fields:V.card.fields||{},photo:photoSrc(V.card.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue},pass:{code:SAMPLE,label:'بطاقة الدخول'}});
+    img=c.toDataURL('image/jpeg',.85);}catch(e){}}
+  else if(m.card){
     if(V.card.mode==='upload'&&V.card.image)img=photoSrc(V.card.image);
     else if(window.INVCARD){try{const c=document.createElement('canvas');await INVCARD.draw(c,{template:V.card.template,fields:V.card.fields||{},photo:photoSrc(V.card.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue}});img=c.toDataURL('image/jpeg',.85);}catch(e){}}
   }
