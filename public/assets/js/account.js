@@ -16,7 +16,7 @@
     dParts: (d) => { const x = day(d); return x ? { dd: ar(x.getUTCDate()), mon: MONTHS[x.getUTCMonth()], wd: DAYS[x.getUTCDay()], y: ar(x.getUTCFullYear()) } : { dd: '—', mon: '', wd: '', y: '' }; },
     longDate: (d) => { const p = A.dParts(d); return (EN ? `${p.wd}, ${p.dd} ${p.mon} ${p.y}` : `${p.wd} ${p.dd} ${p.mon} ${p.y}`).trim(); },
     shortDate: (d) => { const p = A.dParts(d); return (EN ? `${p.wd}, ${p.dd} ${p.mon}` : `${p.wd} ${p.dd} ${p.mon}`).trim(); },
-    time: (t) => { const m = String(t || '19:30').match(/^(\d{1,2}):(\d{2})/); if (!m) return ar(t); let h = +m[1]; const pm = h >= 12; h = h % 12 || 12; return ar(`${h}:${m[2]}`) + (pm ? t(' مساءً', ' pm') : t(' صباحاً', ' am')); },
+    time: (v) => { const m = String(v || '19:30').match(/^(\d{1,2}):(\d{2})/); if (!m) return ar(v); let h = +m[1]; const pm = h >= 12; h = h % 12 || 12; return ar(`${h}:${m[2]}`) + (pm ? t(' مساءً', ' pm') : t(' صباحاً', ' am')); },
     daysTo: (d) => { const x = day(d); if (!x) return null; const t = new Date(Date.now() + 3 * 3600000); t.setUTCHours(12, 0, 0, 0); return Math.round((x - t) / 86400000); },
     staff: (b) => { const n = b.staff || 0, x = b.extraStaff || 0; const base = EN ? `${n} staff` : n === 2 ? 'بنتين' : ar(n) + ' بنات'; return x ? `${base} + ${ar(x)} ${t('إضافية', 'extra')}` : base; },
     venue: (b) => [b.venueType && !String(b.venue || '').includes(b.venueType) ? b.venueType : null, b.venue].filter(Boolean).join(' · ') || b.address || '—',

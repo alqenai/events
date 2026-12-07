@@ -316,13 +316,14 @@ async function handleApi(req, res, url) {
 
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
+  if (rel === '/en') { res.writeHead(301, { Location: '/en/' + url.search }); return res.end(); }
   if (rel.endsWith('/')) rel += 'index.html';
   if (!path.extname(rel)) rel += '.html'; // /book -> /book.html
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) {
-      return fs.readFile(path.join(PUBLIC_DIR, '404.html'), (e2, d2) => {
+      return fs.readFile(path.join(PUBLIC_DIR, rel.startsWith('/en/') ? 'en/404.html' : '404.html'), (e2, d2) => {
         res.writeHead(404, { 'Content-Type': TYPES['.html'] });
         res.end(e2 ? '<h1>404</h1>' : d2);
       });

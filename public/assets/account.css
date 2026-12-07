@@ -71,3 +71,5 @@
 .saved{font-size:13px;color:#2f6b43;transition:opacity .4s}
 .out{font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
 @media (max-width:760px){.box h3{flex-direction:column;align-items:flex-start;gap:4px}.code input{width:52px;height:60px}}
+[dir=ltr] .odoo .btn{margin-right:0;margin-left:auto}[dir=ltr] .f[style*="text-align:right"]{text-align:left!important}
+[dir=ltr] .pwrow .in{padding-left:16px;padding-right:70px}[dir=ltr] .pwrow .lnk{left:auto;right:12px}

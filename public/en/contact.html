@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us · Cavaraty Events</title>
+<meta name="description" content="Contact the Cavaraty Events team for bookings and questions.">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.ct{display:grid;grid-template-columns:1fr 1.2fr;gap:40px}.way{display:flex;gap:16px;align-items:center;padding:20px;border:1px solid var(--sand);border-radius:var(--r);margin-bottom:14px}.way b{font-size:18px}
+a.way:hover{border-color:var(--gold)}.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.fg .full{grid-column:1/3}
+@media (max-width:860px){.ct{grid-template-columns:1fr}}@media (max-width:560px){.fg{grid-template-columns:1fr}.fg .full{grid-column:auto}}
+</style>
+</head>
+<body data-page="contact">
+<script src="/assets/js/icons.js"></script>
+<div class="phero"><div class="crumb"><a href="/en/">Home</a> / Contact us</div><h1>Contact us</h1><p>Our team is ready to help you choose the date and details.</p><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
+<section><div class="wrap ct"><div>
+<a class="way" data-c="whatsapp" target="_blank" rel="noopener"><div class="ic k"><span data-i="whats"></span></div><div><b>WhatsApp</b><br><span class="muted" dir="ltr" data-cv></span></div></a>
+<a class="way" data-c="phone"><div class="ic"><span data-i="call"></span></div><div><b>Call</b><br><span class="muted" dir="ltr" data-cv></span></div></a>
+<a class="way" data-c="email"><div class="ic"><span data-i="mail"></span></div><div><b>Email</b><br><span class="muted" data-cv></span></div></a>
+<a class="way" data-c="instagram" target="_blank" rel="noopener"><div class="ic"><span data-i="star"></span></div><div><b>Instagram</b><br><span class="muted" dir="ltr" data-cv></span></div></a>
+<div class="way"><div class="ic"><span data-i="calendar"></span></div><div><b>Book directly</b><br><span class="muted">See available dates and send your request online.</span> <a class="gold" href="/en/book">Book now</a></div></div>
+</div><form class="card" id="cf" novalidate><h2 style="font-size:28px;margin-bottom:18px">Send a question</h2>
+<div class="fg"><div class="f"><label for="cn">Name</label><input class="in" id="cn" required placeholder="Name"></div><div class="f"><label for="cp">Phone number</label><input class="in" id="cp" type="tel" dir="ltr" style="text-align:left" placeholder="+965"></div>
+<div class="f"><label for="cd">Event date (approx.)</label><input class="in" id="cd" type="date"></div><div class="f"><label for="cg">Guests</label><input class="in" id="cg" type="number" min="50" max="500" placeholder="e.g. 300"></div>
+<div class="f full"><label for="cm">Your message</label><textarea class="in" id="cm" placeholder="Write your question"></textarea></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><span class="muted" style="font-size:14px" id="cfn">Your message is sent to us on WhatsApp.</span><button class="btn g" type="submit">Send <span data-i="arrow"></span></button></div></form></div></section>
+
+<script src="/assets/js/site.js"></script>
+<script>
+SITE.then(s=>{const c=s.contact||{};const f=document.getElementById('cf');
+ if(!c.whatsapp&&!c.email){document.getElementById('cfn').textContent='To book directly, use the booking page.';}
+ else if(!c.whatsapp){document.getElementById('cfn').textContent='Your message is sent to us by email.';}
+ f.addEventListener('submit',e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();
+  if(!v('cn')){document.getElementById('cn').focus();return}
+  const t=['Question from the Cavaraty Events website','Name: '+v('cn'),v('cp')&&'Phone: '+v('cp'),v('cd')&&'Event date: '+v('cd'),v('cg')&&'Guests: '+v('cg'),v('cm')].filter(Boolean).join('\n');
+  if(c.whatsapp) open('https://wa.me/'+c.whatsapp+'?text='+encodeURIComponent(t),'_blank');
+  else if(c.email) location.href='mailto:'+c.email+'?subject='+encodeURIComponent('Event question')+'&body='+encodeURIComponent(t);
+  else location.href='/en/book';});});
+</script>
+</body>
+</html>

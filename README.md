@@ -34,3 +34,9 @@ Set env vars from `.env.example` in Hostinger. Never commit secrets.
 Pages `/login` (mobile + WhatsApp code), `/my` (bookings) and `/my-booking?id=` (exclusion list, dress colour, payment).
 The server proxies `/api/account/*` to the dashboard (`/login/start`, `/login/verify`, `/me`, `/me/booking`, `/me/odoo-signup`, `/logout`)
 and keeps the dashboard token in an HttpOnly cookie (`ce_s`), so page scripts never see it. Phones are sent as `965XXXXXXXX`.
+
+## English site (/en/)
+
+English pages are generated from the Arabic pages: `python3 tools/build-en.py` writes `public/en/*.html` using the
+text pairs in `tools/i18n_en.py`. After changing Arabic text on any page, add its English pair and run the script
+(it fails and lists any Arabic left). Shared scripts (`site.js`, `account.js`) switch language from `<html lang>`.
