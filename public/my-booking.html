@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفاصيل الحجز · كفراتي إيفنتس</title>
+<meta name="description" content="تفاصيل حجزك في كفراتي إيفنتس.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+</head>
+<body data-page="my">
+<script src="/assets/js/icons.js"></script>
+<main class="acc"><div class="wrap" id="app"><div class="load">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/account.js"></script>
+<script>
+
+const {esc,kd,ar}=ACC;const id=new URLSearchParams(location.search).get('id');
+const STEPS=['حجز مبدئي','بانتظار الدفع الكامل','مؤكد','تم التنفيذ','تم الاسترجاع'];
+let B=null;
+async function save(patch,el){
+  try{const r=await ACC.api('booking',Object.assign({id:B.id},patch));Object.assign(B,patch,(r&&r.booking)||{});flash(el,'انحفظ ✓');}
+  catch(e){flash(el,e.message,true);render();}
+}
+function flash(el,t,bad){const s=document.getElementById(el);if(!s)return;s.textContent=t;s.style.color=bad?'#a3322a':'';s.style.opacity=1;clearTimeout(s._t);s._t=setTimeout(()=>s.style.opacity=0,bad?6000:2200);}
+function render(){
+  const b=B,st=ACC.state(b),ed=b.editable!==false&&st.i>=0&&st.i<3,ex=Array.isArray(b.exclusions)?b.exclusions:[];
+  const p=ACC.dParts(b.date),ref=b.order||b.id;
+  let h=`<div class="top"><div><div class="crumb"><a href="/my">حجزي</a> / <span class="cz">${esc(ref)}</span></div><h1>حفلة ${p.wd} ${p.dd} ${p.mon}</h1></div><div style="text-align:left"><div class="en gold" style="font-size:13px">Booking</div><b class="cz" style="font-size:22px">${esc(ref)}</b></div></div>`;
+  h+=st.i<0?`<div class="box" style="text-align:center"><span class="chip x">هالحجز ملغي</span></div>`:`<div class="stat">${STEPS.map((t,i)=>`<div class="${i<st.i?'done':i===st.i?'on':''}">${t}</div>`).join('')}</div>`;
+  // left column (in RTL: first = right)
+  h+=`<div class="cols"><div>`;
+  h+=`<div class="box"><h3>قائمة الاستثناء <small>${ar(ex.length)} ${ex.length>2&&ex.length<11?'أسماء':'اسم'}${ed?' · تقدر تعدل إلى يوم الحفلة':''}</small></h3>
+  <div id="exl">${ex.map((n,i)=>`<span class="ex">${esc(n)}${ed?`<button data-del="${i}" aria-label="حذف ${esc(n)}"><i data-i="x"></i></button>`:''}</span>`).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">ما في أسماء للحين.</p>'}</div>
+  ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="80" placeholder="اكتب اسم الضيف"><button class="btn k sm" type="submit">إضافة <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
+  <p class="muted" style="font-size:14px;margin:12px 0 0">هالضيوف ياخذون ملصق خاص وما تنغطى كاميرات هواتفهم. <span class="saved" id="exs"></span></p></div>`;
+  h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم الحفلة':''} <span class="saved" id="drs"></span></small></h3>
+  <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>`;
+  h+=`<div class="box"><h3>تفاصيل الحفلة <small>للتعديل <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">كلمنا واتساب</a></small></h3>
+  <div class="kv"><span class="muted">التاريخ</span><b>${ACC.shortDate(b.date)} · ${ACC.time(b.time)}</b></div>
+  <div class="kv"><span class="muted">المكان</span><b>${esc(ACC.venue(b))}</b></div>
+  ${b.address?`<div class="kv"><span class="muted">العنوان</span><b style="text-align:left;word-break:break-word">${esc(b.address)}</b></div>`:''}
+  <div class="kv"><span class="muted">عدد الضيوف</span><b>${ar(b.guests)} ضيف</b></div>
+  <div class="kv"><span class="muted">فريق الخدمة</span><b>${ACC.staff(b)}</b></div></div>`;
+  h+=`</div><div>`;
+  h+=`<div class="box"><h3>الدفع</h3>
+  <div class="kv"><span class="muted">الإجمالي</span><b>${kd(b.total)}</b></div>
+  <div class="kv"><span class="muted">التأمين</span><b${b.depositPaid?' class="ok"':''}>${kd(b.deposit)}${b.depositPaid?' · مدفوع ✓':' · غير مدفوع'}</b></div>
+  <div class="kv"><span class="muted">المدفوع</span><b>${kd(b.paid||0)}</b></div>
+  ${b.payBy&&b.balance>0?`<div class="kv"><span class="muted">آخر موعد للدفع الكامل</span><b>${ACC.shortDate(b.payBy)}</b></div>`:''}
+  ${b.balance>0||!b.depositPaid?`<div class="due"><div><div class="muted" style="font-size:14px">${b.depositPaid?'الباقي':'المطلوب الحين'}</div><div class="big">${kd(b.depositPaid?b.balance:b.deposit)}</div></div>${ACC.canPay(b)?`<a class="btn g" href="${esc(b.payUrl)}">ادفع الحين <span data-i="arrow"></span></a>`:''}</div>
+  <div class="pays" style="justify-content:center;margin-top:16px"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly" style="text-align:center">تقدر <b>تقسط المبلغ مع تالي</b>، أو تدفع مرة وحدة بأبل باي.</p>`:`<div class="due"><b class="ok">المبلغ كامل مدفوع ✓</b></div>`}</div>`;
+  if(Array.isArray(b.invoices)&&b.invoices.length)h+=`<div class="box"><h3>الفواتير</h3>${b.invoices.map((v)=>`<div class="kv"><span>${esc(v.name||'فاتورة')}</span>${v.url?`<a class="gold" style="display:flex;gap:6px;align-items:center" href="${esc(v.url)}" target="_blank" rel="noopener"><span data-i="doc" style="width:16px;height:16px"></span>عرض PDF</a>`:'<span class="muted">—</span>'}</div>`).join('')}</div>`;
+  h+=b.refund!=null?`<div class="box" style="background:var(--ivory)"><h3 style="font-size:18px">التأمين</h3><div class="kv"><span class="muted">رجع لك</span><b class="ok">${kd(b.refund)}</b></div>${b.deduction?`<div class="kv"><span class="muted">خصم أغطية تالفة أو مفقودة</span><b>${kd(b.deduction)}</b></div>`:''}</div>`
+    :`<div class="box" style="background:var(--ivory)"><h3 style="font-size:18px">بعد الحفلة</h3><p class="muted" style="margin:0">يرجع لك التأمين يوم العمل التالي${b.returnBy?' ('+ACC.shortDate(b.returnBy)+')':''}، كامل أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.</p></div>`;
+  h+=`</div></div>`;
+  const app=document.getElementById('app');app.innerHTML=h;fillIcons(app);
+  window.SITE.then((s)=>{const w=s.contact&&s.contact.whatsapp;app.querySelectorAll('[data-c=whatsapp]').forEach((a)=>{if(w)a.href='https://wa.me/'+w;else a.classList.add('hide');});});
+  if(!ed)return;
+  app.querySelectorAll('[data-del]').forEach((x)=>x.onclick=()=>{const l=ex.slice();l.splice(+x.dataset.del,1);B.exclusions=l;render();save({exclusions:l},'exs');});
+  document.getElementById('exf').onsubmit=(e)=>{e.preventDefault();const n=document.getElementById('exn').value.trim();if(!n)return;const l=ex.concat(n);B.exclusions=l;render();document.getElementById('exn').focus();save({exclusions:l},'exs');};
+  app.querySelectorAll('[data-dress]').forEach((x)=>x.onclick=()=>{if(B.dress===x.dataset.dress)return;B.dress=x.dataset.dress;render();save({dress:B.dress},'drs');});
+}
+ACC.api('me').then((me)=>{
+  B=(me.bookings||[]).find((b)=>String(b.id)===id||String(b.order)===id);
+  if(!B){document.getElementById('app').innerHTML='<div class="box empty"><p class="muted">ما لقينا هالحجز في حسابك.</p><a class="btn o sm" href="/my">رجوع لحجوزاتي</a></div>';return;}
+  document.title='حجز '+(B.order||B.id)+' · كفراتي إيفنتس';render();
+}).catch((e)=>{if(e.message!=='login')document.getElementById('app').innerHTML=`<div class="box empty"><p class="err">${esc(e.message)}</p></div>`;});
+
+</script>
+</body>
+</html>

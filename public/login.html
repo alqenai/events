@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دخول حجزي · كفراتي إيفنتس</title>
+<meta name="description" content="ادخل برقم موبايلك وتابع حجوزاتك ودفعاتك.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+</head>
+<body data-page="my" data-nofooter>
+<script src="/assets/js/icons.js"></script>
+<main class="acc"><div class="wrap">
+<form class="auth" id="s1" novalidate>
+<div class="badge"><span data-i="users"></span></div>
+<h1>حجزي</h1><p class="sub">ادخل رقم موبايلك وتابع حجوزاتك، دفعاتك، وقائمة الاستثناء.</p>
+<div class="f" style="text-align:right"><label for="phone">رقم الموبايل</label><div class="ph"><span>+965</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
+<button class="btn g" type="submit">أرسل الرمز على الواتساب <span data-i="arrow"></span></button>
+<div class="err" id="e1" role="alert"></div>
+<p class="small">بنرسل لك رمز من ٤ أرقام على الواتساب. ما تحتاج كلمة سر.</p>
+<div class="lock"><i data-i="shield"></i>حسابك مربوط برقمك، ونفس حسابك في كفراتي</div>
+</form>
+<form class="auth hide" id="s2" novalidate>
+<div class="badge" style="background:#fff;border:1.5px solid var(--gold)"><span data-i="whats"></span></div>
+<h1>اكتب الرمز</h1><p class="sub">أرسلنا رمز الدخول على الواتساب للرقم<br><b dir="ltr" id="shown" style="color:var(--black)"></b> · <a class="gold" href="#" id="chg">تغيير الرقم</a></p>
+<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="الرقم ١"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٢"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٣"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٤"></div>
+<button class="btn k" type="submit">دخول <span data-i="arrow"></span></button>
+<div class="err" id="e2" role="alert"></div>
+<p class="small" id="again"></p>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin-top:6px;color:var(--muted);font-weight:300"><input type="checkbox" id="remember" checked style="accent-color:#0E0E0E;width:17px;height:17px">خلني مسجل على هالجهاز ٣٠ يوم</label>
+</form>
+</div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/account.js"></script>
+<script>
+
+const $=(id)=>document.getElementById(id);
+const next=(()=>{const n=new URLSearchParams(location.search).get('next')||'/my';return /^\/[a-z-]/.test(n)?n:'/my';})();
+const digits=(v)=>String(v).replace(/[٠-٩]/g,(c)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+let phone='',timer=null;
+fetch('/api/account/me').then((r)=>{if(r.ok)location.replace(next);}).catch(()=>{});
+function busy(f,on){const b=f.querySelector('button[type=submit]');b.disabled=on;b.style.opacity=on?.6:1;}
+async function send(){
+  $('e1').textContent='';const f=$('s1');busy(f,true);
+  try{
+    const d=await ACC.api('start',{phone:digits($('phone').value)});
+    phone=d.phone;$('shown').textContent='+'+phone.slice(0,3)+' '+phone.slice(3,7)+' '+phone.slice(7);
+    $('s1').classList.add('hide');$('s2').classList.remove('hide');
+    document.querySelectorAll('#code input').forEach((i)=>i.value='');document.querySelector('#code input').focus();
+    count(d.wait||60);
+  }catch(e){
+    if(e.code==='not_found'){$('e1').innerHTML=ACC.esc(e.message||'ما لقينا حجز على هالرقم.')+' <a class="gold" href="/book">احجز الحين</a>';}
+    else $('e1').textContent=e.message;
+  }finally{busy(f,false);}
+}
+function count(s){
+  clearInterval(timer);const el=$('again');
+  const tick=()=>{if(s<=0){clearInterval(timer);el.innerHTML='ما وصلك؟ <a class="gold" href="#" id="resend">أرسل رمز جديد</a>';$('resend').onclick=(e)=>{e.preventDefault();send();};return;}
+    el.innerHTML='ما وصلك؟ تقدر تطلب رمز جديد بعد <b class="cz" style="color:var(--black)">'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</b>';s--;};
+  tick();timer=setInterval(tick,1000);
+}
+$('s1').addEventListener('submit',(e)=>{e.preventDefault();send();});
+$('chg').onclick=(e)=>{e.preventDefault();clearInterval(timer);$('s2').classList.add('hide');$('s1').classList.remove('hide');$('phone').focus();};
+const boxes=[...document.querySelectorAll('#code input')];
+boxes.forEach((b,i)=>{
+  b.addEventListener('input',()=>{
+    const v=digits(b.value);
+    if(v.length>1){v.slice(0,boxes.length-i).split('').forEach((c,k)=>boxes[i+k].value=c);}else b.value=v;
+    const n=boxes.findIndex((x)=>!x.value);if(n>=0&&v)boxes[n].focus();
+    if(boxes.every((x)=>x.value))$('s2').requestSubmit();
+  });
+  b.addEventListener('keydown',(e)=>{if(e.key==='Backspace'&&!b.value&&i)boxes[i-1].focus();});
+});
+$('s2').addEventListener('submit',async(e)=>{
+  e.preventDefault();$('e2').textContent='';
+  const code=boxes.map((x)=>x.value).join('');if(code.length<4){$('e2').textContent='اكتب الرمز كامل.';return;}
+  busy($('s2'),true);
+  try{await ACC.api('verify',{phone,code,remember:$('remember').checked});location.replace(next);}
+  catch(err){$('e2').textContent=err.message;boxes.forEach((x)=>x.value='');boxes[0].focus();busy($('s2'),false);}
+});
+$('phone').focus();
+
+</script>
+</body>
+</html>

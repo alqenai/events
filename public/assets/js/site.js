@@ -11,13 +11,13 @@
   h.className = 'site';
   h.innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="Cavaraty Events"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events" width="254" height="36"></a>
   <nav>${nav.map(([u, k, t]) => `<a href="${u}" class="${k === page ? 'on' : ''}">${t}</a>`).join('')}</nav>
-  <div class="hdr-l"><a class="btn g sm" href="/book">احجز الآن ${arrow}</a>
+  <div class="hdr-l"><a class="mine${page === 'my' ? ' on' : ''}" href="/my"><span data-i="users"></span>حجزي</a><a class="btn g sm" href="/book">احجز الآن ${arrow}</a>
   <button class="burger" aria-label="القائمة" aria-expanded="false">${MENU}</button></div></div>`;
   document.body.prepend(h);
 
   const m = document.createElement('div');
   m.className = 'mnav';
-  m.innerHTML = nav.map(([u, k, t]) => `<a href="${u}">${t}</a>`).join('') + '<a href="/faq">الأسئلة الشائعة</a><a href="/contact">تواصل معنا</a>' + `<a class="btn g" href="/book">احجز الآن ${arrow}</a>`;
+  m.innerHTML = nav.map(([u, k, t]) => `<a href="${u}">${t}</a>`).join('') + '<a href="/my">حجزي</a><a href="/faq">الأسئلة الشائعة</a><a href="/contact">تواصل معنا</a>' + `<a class="btn g" href="/book">احجز الآن ${arrow}</a>`;
   h.after(m);
   const burger = h.querySelector('.burger');
   burger.addEventListener('click', () => {

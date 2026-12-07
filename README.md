@@ -28,3 +28,9 @@ npm start   # http://localhost:3000
 ## Deploy (Hostinger, Node.js app)
 Entry file `server/index.js`, start command `npm start`, Node 20+.
 Set env vars from `.env.example` in Hostinger. Never commit secrets.
+
+## Customer account (حجزي)
+
+Pages `/login` (mobile + WhatsApp code), `/my` (bookings) and `/my-booking?id=` (exclusion list, dress colour, payment).
+The server proxies `/api/account/*` to the dashboard (`/login/start`, `/login/verify`, `/me`, `/me/booking`, `/me/odoo-signup`, `/logout`)
+and keeps the dashboard token in an HttpOnly cookie (`ce_s`), so page scripts never see it. Phones are sent as `965XXXXXXXX`.
