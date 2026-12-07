@@ -56,6 +56,8 @@ ACC.api('me').then((me)=>{
   document.title=ref+' · كفراتي إيفنتس';
   let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>تاريخ الإصدار ${ACC.longDate(today)}</small></div></div>`;
   h+=`<h1>ملخص الحجز</h1><span class="chip">${st.t}</span>`;
+  const inv=(Array.isArray(b.invoices)?b.invoices:[]).map((v)=>v.name).filter(Boolean);
+  h+=`<div class="sec"><h2>المراجع</h2><div class="grid"><div class="kv"><span>رقم الطلب في أودو</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>رقم الحجز</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>الفواتير</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
   h+=`<div class="sec"><h2>العميل</h2><div class="grid"><div class="kv"><span>الاسم</span><b>${esc(me.name||'—')}</b></div><div class="kv"><span>الموبايل</span><b dir="ltr">${me.phone?'+'+esc(me.phone):'—'}</b></div></div></div>`;
   h+=`<div class="sec"><h2>تفاصيل الحفلة</h2><div class="grid">
   <div class="kv"><span>التاريخ</span><b>${ACC.longDate(b.date)}</b></div>

@@ -56,6 +56,8 @@ ACC.api('me').then((me)=>{
   document.title=ref+' · Cavaraty Events';
   let h=`<div class="dh"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events"><div class="ref"><div class="en">BOOKING</div><b>${esc(ref)}</b><small>Issued ${ACC.longDate(today)}</small></div></div>`;
   h+=`<h1>Booking summary</h1><span class="chip">${st.t}</span>`;
+  const inv=(Array.isArray(b.invoices)?b.invoices:[]).map((v)=>v.name).filter(Boolean);
+  h+=`<div class="sec"><h2>References</h2><div class="grid"><div class="kv"><span>Odoo order no.</span><b dir="ltr">${esc(b.order||'—')}</b></div><div class="kv"><span>Booking no.</span><b dir="ltr">${esc(b.id)}</b></div>${inv.length?`<div class="kv" style="grid-column:1/-1"><span>Invoices</span><b dir="ltr">${inv.map(esc).join(' · ')}</b></div>`:''}</div></div>`;
   h+=`<div class="sec"><h2>Customer</h2><div class="grid"><div class="kv"><span>Name</span><b>${esc(me.name||'—')}</b></div><div class="kv"><span>Mobile</span><b dir="ltr">${me.phone?'+'+esc(me.phone):'—'}</b></div></div></div>`;
   h+=`<div class="sec"><h2>Event details</h2><div class="grid">
   <div class="kv"><span>Date</span><b>${ACC.longDate(b.date)}</b></div>

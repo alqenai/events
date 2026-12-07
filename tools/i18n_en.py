@@ -445,4 +445,7 @@ T = [
 ('يرجع التأمين يوم العمل التالي، كامل أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.', 'The deposit is refunded the next working day, in full or minus 1.500 KD for each damaged or missing cover.'),
 ('تقدر تعدل قائمة الاستثناء ولون الفستان إلى يوم الحفلة من حسابك.', 'You can edit the exclusion list and dress colour from your account until the event day.'),
 ('رجوع', 'Back'),
+('رقم الطلب في أودو', 'Odoo order no.'),
+('رقم الحجز', 'Booking no.'),
+('المراجع', 'References'),
 ]
