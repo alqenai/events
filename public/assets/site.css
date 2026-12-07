@@ -132,3 +132,9 @@ footer.site .fdiv img{height:13px;opacity:.8}
 .pays img{height:30px;width:auto;display:block}
 .taly{font-size:14px;color:var(--muted);margin-top:10px}.taly b{color:var(--black);font-weight:500}
 .btn.gl{border-color:var(--gold);color:var(--gold);background:transparent}.btn.gl:hover{background:var(--gold);color:#fff}
+.lang{display:inline-flex;border:1px solid var(--sand);border-radius:999px;overflow:hidden;font-size:13px;direction:ltr}
+.lang a{padding:5px 11px;line-height:1.2;color:var(--muted)}.lang a.on{background:var(--black);color:#fff}.lang a:not(.on):hover{color:var(--gold)}
+@media (max-width:760px){.hdr-l .lang{display:none}}
+/* English (LTR) pages */
+[dir=ltr] h1,[dir=ltr] h2,[dir=ltr] h3,[dir=ltr] h4{font-family:'Cinzel',serif;letter-spacing:.01em}
+[dir=ltr] [data-i=arrow] .i,[dir=ltr] .i.flip{transform:scaleX(-1)}
