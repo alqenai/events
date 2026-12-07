@@ -25,13 +25,42 @@ const t=(location.pathname.match(/\/d\/([A-Za-z0-9_-]+)/)||[])[1]||'';
 const app=document.getElementById('app');
 let D=null,busy=false;
 async function load(){
-  try{D=await IV.api('delegate',null,{t});render();}
+  try{D=await IV.api('delegate',null,{t});D.signIn?signIn():render();}
   catch(e){app.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">${esc(e.message)}</h3><p class="muted">الرابط يمكن انلغى. كلم صاحب الحجز.</p></div>`;}
 }
 async function act(action,data,msg){
   if(busy)return false;busy=true;
   try{D=await IV.api('delegate',{t,action,data});IV.toast(msg);render();return true;}
-  catch(e){IV.toast(e.message,true);return false;}finally{busy=false;}
+  catch(e){if(e.code==='otp'){load();return false;}IV.toast(e.message,true);return false;}finally{busy=false;}
+}
+/* a code to the helper's own WhatsApp before the page opens (Ali: more security) */
+function signIn(){
+  app.innerHTML=`<div class="box" style="text-align:center;max-width:460px;margin:0 auto">
+   <span class="ic" style="width:56px;height:56px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;background:#F8F5EF;color:var(--gold)"><span data-i="shield" style="width:28px;height:28px;display:block"></span></span>
+   <h2 style="font-size:24px;margin:0 0 6px">أهلاً ${esc(D.name||'')}</h2>
+   <p class="muted" style="margin:0 0 18px">عشان نحمي قائمة ضيوف ${esc(D.event&&D.event.title||'المناسبة')}، بنرسل رمز تحقق على واتساب رقمك <b dir="ltr">${esc(D.phone||'')}</b>.</p>
+   <div id="s1"><button class="btn g" id="send" type="button" style="width:100%">أرسل الرمز على الواتساب <span data-i="arrow"></span></button></div>
+   <form id="s2" class="hide" novalidate><label for="otp" class="muted" style="display:block;margin-bottom:8px">اكتب الرمز (٦ أرقام)</label>
+    <input class="in" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="text-align:center;font-size:26px;letter-spacing:10px;font-family:'Cinzel',serif">
+    <button class="btn g" type="submit" style="width:100%;margin-top:12px">تأكيد</button>
+    <p class="muted" id="again" style="font-size:13.5px;margin:12px 0 0"></p></form>
+   <p class="err" id="er" style="margin:10px 0 0"></p></div>`;
+  fillIcons(app);
+  const er=document.getElementById('er'),s2=document.getElementById('s2');
+  let timer=null;
+  const wait=(n)=>{clearInterval(timer);const a=document.getElementById('again');const tick=()=>{if(n<=0){clearInterval(timer);a.innerHTML='ما وصلك؟ <a class="gold" href="#" id="re">أرسل رمز جديد</a>';document.getElementById('re').onclick=(e)=>{e.preventDefault();send();};return;}a.textContent='تقدر تطلب رمز جديد بعد '+ar(n)+' ثانية';n--;};tick();timer=setInterval(tick,1000);};
+  async function send(){
+    er.textContent='';const b=document.getElementById('send');if(b)b.disabled=true;
+    try{const r=await IV.api('delegate',{t,action:'codeStart'});document.getElementById('s1').classList.add('hide');s2.classList.remove('hide');document.getElementById('otp').focus();wait(r.wait||60);}
+    catch(e){er.textContent=e.message;if(b)b.disabled=false;}
+  }
+  document.getElementById('send').onclick=send;
+  s2.onsubmit=async(ev)=>{ev.preventDefault();er.textContent='';
+    const c=document.getElementById('otp').value.replace(/[٠-٩]/g,(x)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');
+    if(c.length!==6){er.textContent='اكتب الرمز كامل (٦ أرقام).';return;}
+    try{await IV.api('delegate',{t,action:'codeVerify',code:c});clearInterval(timer);load();}
+    catch(e){er.textContent=e.message;}};
+  document.getElementById('otp').addEventListener('input',(e)=>{if(e.target.value.replace(/\D/g,'').length===6)s2.requestSubmit();});
 }
 function render(){
   const e=D.event,left=Math.max(0,D.quota-D.used);
@@ -52,7 +81,7 @@ function render(){
   app.innerHTML=h;fillIcons(app);
 }
 app.addEventListener('submit',async(e)=>{
-  e.preventDefault();const f=new FormData(e.target);
+  e.preventDefault();if(e.target.id!=='addf')return;const f=new FormData(e.target);
   if(await act('add',{guests:[{name:f.get('name'),phone:IV.cleanPhone(f.get('phone')),allowed:+f.get('allowed')||1}]},'انضاف ✓')){const n=document.querySelector('#addf [name=name]');if(n)n.focus();}
 });
 app.addEventListener('click',(e)=>{
