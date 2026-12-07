@@ -6,7 +6,7 @@ const kwTs = (day, hm) => { const [h, m] = hm.split(':').map(Number); return Dat
 const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const arNum = (n) => String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+const arNum = (n) => String(n); // English digits (Ali)
 const arDate = (day) => { const x = new Date(day + 'T00:00:00Z'); return AR_DAYS[x.getUTCDay()] + ' ' + arNum(x.getUTCDate()) + ' ' + AR_MONTHS[x.getUTCMonth()] + ' ' + arNum(x.getUTCFullYear()); };
 
 const FIRST = ['أم خالد', 'نورة', 'مريم', 'دانة', 'سارة', 'هيا', 'فاطمة', 'شيخة', 'لولوة', 'منيرة', 'العنود', 'غدير', 'بشاير', 'دلال', 'أم فهد', 'جود', 'رهف', 'ريم', 'حصة', 'نوف', 'أم ناصر', 'شهد', 'لطيفة', 'مها', 'أم يوسف', 'بدور', 'عائشة', 'أسماء', 'وضحة', 'أم سالم'];
@@ -67,7 +67,7 @@ function build(b, now) {
   const doneIf = (t, fn) => (t < now ? n(fn) : 0);
   return {
     demo: true, bookingId: b.id, tier, price: { 100: 45, 200: 70, 300: 95, 400: 120, 500: 145 }[tier],
-    event: { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', date, time: b.time, dateAr: arDate(date), timeAr: '٧:٣٠ مساءً', venue: b.venue, address: '', mapUrl: '' },
+    event: { title: started ? 'زفاف سارة ومحمد' : 'ملكة نورة وعبدالله', date, time: b.time, dateAr: arDate(date), timeAr: '7:30 مساءً', venue: b.venue, address: '', mapUrl: '' },
     card: { mode: 'design', template: started ? 'rings' : 'garden', photo: '', image: '', approved: true, approvedAt: now - 3 * DAY,
       fields: started
         ? { kind: 'wedding', bride: 'سارة', groom: 'محمد', inviters: 'عائلة العلي وعائلة الصالح', opening: 'love', verse: 'وَخَلَقْنَاكُمْ أَزْوَاجًا', font: 'messiri', photoPlace: 'none', showInviters: true, showNoPhoto: true }

@@ -83,8 +83,7 @@
   window.fillIcons = (root) => (root || document).querySelectorAll('[data-i]').forEach((el) => { if (!el.firstElementChild) el.innerHTML = I(el.dataset.i); });
   window.fillIcons();
 
-  // digits and money: Arabic-Indic digits on Arabic pages, Latin on English pages
-  const AR = '٠١٢٣٤٥٦٧٨٩';
-  window.ar = (v) => (EN ? String(v) : String(v).replace(/\d/g, (d) => AR[d]));
+  // digits: English digits (0-9) on every page, they read clearer (Ali, 7 Dec 2026)
+  window.ar = (v) => String(v);
   window.kd = (n) => (n == null ? '—' : window.ar(Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 })) + t(' د.ك', ' KD'));
 })();
