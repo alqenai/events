@@ -101,10 +101,10 @@ function guests(){
    <label class="chk"><input type="checkbox" name="reserve">احتياط</label>
    <button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
    <p class="muted" style="font-size:13px;margin:8px 0 0">الباقي لك: <b>${IV.people(Math.max(0,V.room))}</b>. العدد = الضيف ومرافقينه. الاحتياط ما ينحسب، وياخذ مكان أي أحد يعتذر تلقائياً.</p>
-   <details style="margin-top:16px"><summary class="gold" style="cursor:pointer">إضافة قائمة كاملة: ملف إكسل، أسماء الهاتف، أو لصق</summary>
-   <p class="muted" style="font-size:13.5px">ارفع ملف إكسل أو CSV أو ملف أسماء (vCard)، أو الصق من أي مكان. كل ضيف بسطر: الاسم، الرقم، والعدد (اختياري). راجع القائمة تحت وبعدين اضغط أضف.</p>
+   <details style="margin-top:16px"><summary class="gold" style="cursor:pointer">إضافة قائمة كاملة: ملف إكسل، صورة القائمة، أسماء الهاتف، أو لصق</summary>
+   <p class="muted" style="font-size:13.5px">ارفع ملف إكسل أو CSV أو ملف أسماء (vCard)، أو صورة للقائمة (حتى لو مكتوبة بخط اليد ونقراها لك)، أو الصق من أي مكان. كل ضيف بسطر: الاسم، الرقم، والعدد (اختياري). راجع القائمة تحت وبعدين اضغط أضف.</p>
    <textarea class="in" id="bulk" rows="6" style="width:100%;font-family:inherit" placeholder="أم خالد، 99001122، 3&#10;نورة العلي، 66112233، 2"></textarea>
-   <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ارفع ملف (إكسل، CSV، vCard)<input type="file" id="csv" accept=".xlsx,.csv,.txt,.vcf,text/csv,text/plain,text/vcard,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>${IV.canContacts()?'<button class="btn o sm" id="pick" type="button">من أسماء الهاتف</button>':''}
+   <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="btn o sm" style="cursor:pointer">ارفع ملف (إكسل، CSV، vCard)<input type="file" id="csv" accept=".xlsx,.csv,.txt,.vcf,text/csv,text/plain,text/vcard,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label><label class="btn o sm" style="cursor:pointer">ارفع صورة فيها أسماء وأرقام (حتى بخط اليد)<input type="file" id="photo" accept="image/*" hidden></label><a class="btn o sm" href="/assets/guests-template.xlsx" download="guests-template.xlsx">حمّل نموذج إكسل</a>${IV.canContacts()?'<button class="btn o sm" id="pick" type="button">من أسماء الهاتف</button>':''}
    <label class="chk"><input type="checkbox" id="bres">كلهم احتياط</label><button class="btn k sm" id="bulkgo" type="button">أضف القائمة</button><span class="muted" id="bmsg" style="font-size:13.5px"></span></div></details><hr style="border:0;border-top:1px solid var(--line,#e8e2d6);margin:20px 0"><h3 style="margin:0 0 10px">قائمة الضيوف</h3>`+h;
   return h;
 }
@@ -320,6 +320,12 @@ app.addEventListener('change',async(e)=>{
   if(t.id==='rd'){act('schedule',{rsvpDays:+t.value},'انحفظ ✓');return;}
   if(t.id==='ra'){act('schedule',{reserveAuto:t.checked},'انحفظ ✓');return;}
   if(t.id==='sm'){act('schedule',{summary:t.checked},'انحفظ ✓');return;}
+  if(t.id==='photo'&&t.files[0]){const f=t.files[0];t.value='';if(V.demo){IV.toast('حساب تجريبي: بالحساب الحقيقي نقرا الأسماء والأرقام من الصورة.');return;}
+    const m=document.getElementById('bmsg');if(m)m.textContent='نقرا الصورة… (ممكن تاخذ دقيقة)';
+    try{const r=await IV.readPhoto(f,(image)=>IV.api('host',{id,action:'readList',data:{image}}));const b=document.getElementById('bulk');b.value=[b.value.trim(),r.text].filter(Boolean).join('\n');preview();
+      IV.toast(r.n?'قرينا '+ar(r.n)+' ضيف من الصورة، راجعهم وعدّل قبل الإضافة':'ما لقينا أسماء وأرقام بالصورة',!r.n);
+      if(r.unsure.length&&m)m.textContent+=' · تأكد من أرقام: '+r.unsure.join('، ');}
+    catch(err){if(m)m.textContent='';IV.toast(err.message,true);}return;}
   if(t.id==='csv'&&t.files[0]){try{const txt=await IV.readFile(t.files[0]);document.getElementById('bulk').value=txt;preview();}catch(err){IV.toast(err.message,true);}t.value='';return;}
   if((t.id==='upcard'||t.id==='upphoto')&&t.files[0]){
     IV.toast('جاري الرفع…');
