@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const config = require('./config');
+const demoInv = require('./demo-invites');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const TYPES = {
@@ -231,12 +232,15 @@ const DEMO = 'demo-0000000000';
 const isDemoPhone = (v) => /^(965)?0{8}$/.test(String(v || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, ''));
 function demoMe() {
   const d = (n) => { const x = new Date(Date.now() + 3 * 3600000 + n * 86400000); return x.toISOString().slice(0, 10); };
-  return {
+  const me = {
     demo: true, name: 'حساب تجريبي', phone: '96500000000',
     bookings: [
-      { id: 'DEMO-1', order: 'S04512', date: d(5), time: '19:30', guests: 300, venue: 'فندق تجريبي · قاعة الياسمين', venueType: 'فندق', staff: 3, extraStaff: 1, dress: 'أسود',
-        total: 405, deposit: 100, depositPaid: true, depositPaidAt: d(-40), balancePaidAt: d(-3), paid: 505, balance: 0, status: 'confirmed', editable: false, payUrl: null,
+      { id: 'DEMO-1', order: 'S04512', date: d(5), time: '19:30', guests: 300, venue: 'فندق تجريبي · قاعة الياسمين', venueType: 'فندق', staff: 3, extraStaff: 1, dress: 'أسود', service: 'both', invitesTier: 300,
+        total: 500, deposit: 100, depositPaid: true, depositPaidAt: d(-40), balancePaidAt: d(-3), paid: 600, balance: 0, status: 'confirmed', editable: false, payUrl: null,
         exclusions: ['أم العروس · 99001122', 'أخت العروس · 99003344', 'نورة العلي · 66112233', 'دانة الصالح · 55443322', 'مريم الكندري · 97001234', 'فاطمة الرشيد · 65009876', 'سارة المطيري · 50112244', 'هيا العنزي · 69887766'], invoices: [{ name: 'INV/2026/01873', url: '/summary?id=DEMO-1' }] },
+      { id: 'DEMO-5', order: 'S04621', date: d(20), time: '19:30', guests: 0, venue: 'منزل · اليرموك', service: 'invites', invitesTier: 200,
+        total: 70, deposit: 0, depositPaid: false, paid: 70, balance: 0, balancePaidAt: d(-1), status: 'confirmed', editable: false, payUrl: null,
+        exclusions: [], invoices: [{ name: 'INV/2026/01911', url: '/summary?id=DEMO-5' }] },
       { id: 'DEMO-2', order: 'S04587', date: d(24), time: '19:30', guests: 150, venue: 'منزل · الشويخ', venueType: 'منزل', staff: 2, extraStaff: 0, dress: 'ذهبي',
         total: 187.5, deposit: 100, depositPaid: true, depositPaidAt: d(-6), paid: 100, balance: 187.5, payBy: d(17), status: 'tentative', editable: false, payUrl: '#demo-pay',
         exclusions: ['أم العريس · 99556677', 'شيخة الفهد · 60001122', 'لولوة العتيبي · 51239876'], invoices: [] },
@@ -248,7 +252,10 @@ function demoMe() {
         exclusions: [], invoices: [{ name: 'INV/2026/01702', url: '/summary?id=DEMO-3' }] },
     ],
   };
+  me.bookings.forEach((b) => { if (b.invitesTier) b.invites = demoInv.summary(demoInv.build(b, Date.now())); });
+  return me;
 }
+function demoHost(id) { const b = demoMe().bookings.find((x) => x.id === id && x.invitesTier); return b ? demoInv.build(b, Date.now()) : null; }
 const demoNo = (res) => sendJson(res, 403, { error: 'demo', message: 'هذا حساب تجريبي للعرض فقط، ما تقدر تعدل عليه.' });
 
 async function handleAccount(req, res, p) {
@@ -360,7 +367,10 @@ async function handleInv(req, res, url) {
     if (p === '/api/inv/host') {
       const token = tokenOf(req);
       if (!token) return sendJson(res, 401, { error: 'login' });
-      if (token === DEMO) return req.method === 'GET' ? sendJson(res, 404, { error: 'demo', message: 'الحساب التجريبي ما فيه دعوات.' }) : demoNo(res);
+      if (token === DEMO) {
+        const v = req.method === 'GET' ? demoHost(txt(url.searchParams.get('id'), 60)) : null;
+        return v ? sendJson(res, 200, v) : req.method === 'GET' ? sendJson(res, 404, { error: 'no_package', message: 'هالحجز ما فيه باقة الدعوات.' }) : demoNo(res);
+      }
       const id = txt(req.method === 'GET' ? url.searchParams.get('id') : body.id, 60);
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'host?token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id), null, 15000));
       if (tooMany(ip, 'invhost', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
