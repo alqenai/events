@@ -1,0 +1,47 @@
+/* e-invitations showcase (home + /e-invitations) */
+.ivm{background:#0E0E0E;color:#fff;padding:90px 0;overflow:hidden}
+.ivm .g{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+.ivm .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:4px 14px;font-size:13px}
+.ivm h2{color:#fff;font-size:clamp(32px,4.4vw,46px);line-height:1.25;margin:16px 0 12px}
+.ivm h2 b{color:var(--gold);font-weight:inherit}
+.ivm .lead{color:#cfc6b6;font-size:17px;margin:0 0 28px;max-width:520px}
+.ivm .fs{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;margin-bottom:32px}
+.ivm .f{display:flex;gap:12px;align-items:flex-start}
+.ivm .f .ic{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}
+.ivm .f .ic span{width:21px;height:21px;display:block}
+.ivm .f b{display:block;font-size:15.5px;font-weight:500}.ivm .f small{color:#a99f8f;font-size:13.5px;line-height:1.5;display:block}
+.ivm .up{position:relative;display:flex;gap:14px;align-items:center;border:1px solid #3a3226;background:linear-gradient(90deg,rgba(184,146,78,.14),rgba(184,146,78,.03));border-radius:14px;padding:14px 16px;margin:-8px 0 30px}
+.ivm .up .ic{width:44px;height:44px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;flex:none}.ivm .up .ic span{width:22px;height:22px;display:block}
+.ivm .up b{display:block;font-size:16px;font-weight:500}.ivm .up small{color:#cfc6b6;font-size:13.5px}
+.ivm .up .nw{margin-inline-start:auto;background:var(--gold);color:#0E0E0E;border-radius:999px;padding:3px 12px;font-size:12.5px;white-space:nowrap}
+.ivm .pr{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ivm .pr .p{font-size:14px;color:#a99f8f}.ivm .pr .p b{font-family:'El Messiri';font-size:30px;color:#fff;font-weight:600;margin:0 4px}
+.ivm .ph{position:relative;width:330px;margin:0 auto;border-radius:46px;background:#1b1b1b;padding:12px;box-shadow:0 0 0 1.5px #333,0 40px 80px rgba(0,0,0,.6)}
+.ivm .scr{border-radius:36px;background:#E9E2D6 ;overflow:hidden;height:640px;position:relative}
+.ivm .top{background:#F4F0E8;color:#0E0E0E;display:flex;gap:10px;align-items:center;padding:40px 16px 12px;font-size:14px;border-bottom:1px solid #ddd5c6}
+.ivm .av{width:34px;height:34px;border-radius:50%;background:#0E0E0E;display:grid;place-items:center}.ivm .av img{width:22px}
+.ivm .msg{background:#fff;color:#0E0E0E;margin:16px 14px 0 40px;border-radius:14px;border-top-right-radius:4px;padding:6px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.ivm .msg img{width:100%;height:auto;border-radius:10px;display:block}
+.ivm .msg p{margin:8px 6px 4px}.ivm .msg .ft{color:#8a8275;font-size:11px;margin:0 6px 6px}
+.ivm .btns div{background:#fff;margin:4px 14px 0 40px;border-radius:12px;text-align:center;padding:9px;color:#8a6a33;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.ivm .fl{position:absolute;background:#fff;color:#0E0E0E;border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:0 20px 40px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center}
+.ivm .fl .ic2{width:34px;height:34px;border-radius:50%;background:#0E0E0E;color:var(--gold);display:grid;place-items:center}.ivm .fl .ic2 span{width:18px;height:18px;display:block}
+.ivm .fl b{display:block;font-size:20px;font-family:'El Messiri';line-height:1.1}
+.ivm .wr{position:relative;padding:20px 0 20px 0;min-height:700px}
+.ivm .wr .ph.a{position:absolute;right:0;top:0;z-index:2;width:295px}
+.ivm .wr .ph.b{position:absolute;left:0;top:70px;z-index:1;width:275px;transform:rotate(-4deg)}
+.ivm .ph.b .scr{height:560px;background:#F8F5EF}
+.ivm .ph.a .scr{height:610px}
+.ivm .pass{padding:34px 18px 18px;text-align:center;color:#0E0E0E}
+.ivm .pass .hi{font-size:12px;color:#8a8275}.ivm .pass h4{font-family:'El Messiri';font-size:22px;margin:2px 0 14px}
+.ivm .pass .bk{background:#0E0E0E;border-radius:18px;padding:16px;color:#fff}
+.ivm .pass .bk h5{color:var(--gold);font-family:'El Messiri';font-size:17px;margin:0 0 10px}
+.ivm .pass .qr{background:#fff;border-radius:12px;padding:12px;width:170px;margin:0 auto}.ivm .pass .qr svg{display:block;width:100%;height:auto}
+.ivm .pass .bk p{margin:10px 0 0;font-size:14px}.ivm .pass .bk small{color:#a99f8f;font-size:11.5px}
+.ivm .pass .ev{margin-top:14px;font-size:12.5px;color:#6F675C;line-height:1.7}
+.ivm .stp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:70px;border-top:1px solid #2a2a2a;padding-top:40px}
+.ivm .stp div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:#cfc6b6}
+.ivm .stp i{font-style:normal;font-family:'Cinzel';color:var(--gold);font-size:26px;line-height:1}
+.ivm .stp b{display:block;color:#fff;font-weight:500;font-size:15.5px}
+@media (max-width:900px){.ivm{padding:70px 0}.ivm .g{grid-template-columns:1fr;gap:40px}.ivm .wr{min-height:600px;max-width:520px;margin:0 auto;width:100%}.ivm .stp{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ivm .up .nw{position:absolute;top:-11px;inset-inline-end:14px}.ivm .up{padding-top:20px}.ivm .pr .btn{display:flex;width:100%;justify-content:center;flex:none}.ivm .fs{grid-template-columns:1fr}.ivm .fl{display:none!important}.ivm .wr{min-height:560px}.ivm .wr .ph.a{width:205px}.ivm .wr .ph.b{width:188px;top:50px}.ivm .ph.a .scr{height:470px}.ivm .ph.b .scr{height:420px}.ivm .pass .qr{width:112px}.ivm .pass{padding:28px 12px 12px}.ivm .msg p{font-size:12px}.ivm .ph{padding:9px;border-radius:38px}.ivm .scr{border-radius:30px}.ivm .msg{margin-left:24px}.ivm .btns div{margin-left:24px}}
