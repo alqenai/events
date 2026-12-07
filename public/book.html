@@ -194,7 +194,8 @@
   const $=id=>document.getElementById(id);
   const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  const DRESS=[['#0E0E0E','أسود'],['#F8F5EF','عاجي'],['#B8924E','ذهبي'],['#d7b7b2','وردي'],['#8aa39b','زيتي'],['#7d8fb3','سماوي'],['#6b2737','عنابي']];
+  // [colour, value sent to the dashboard (Arabic name, escaped so the English build keeps it), label]
+  const DRESS=[['#0E0E0E','\u0623\u0633\u0648\u062f','أسود'],['#F8F5EF','\u0639\u0627\u062c\u064a','عاجي'],['#B8924E','\u0630\u0647\u0628\u064a','ذهبي'],['#d7b7b2','\u0648\u0631\u062f\u064a','وردي'],['#8aa39b','\u0632\u064a\u062a\u064a','زيتي'],['#7d8fb3','\u0633\u0645\u0627\u0648\u064a','سماوي'],['#6b2737','\u0639\u0646\u0627\u0628\u064a','عنابي']];
   const MIN=50,MAX=500,PER_DAY=500;
   const kw=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
   const pad=n=>String(n).padStart(2,'0');
@@ -212,7 +213,7 @@
   const maxMonth=vy*12+vm+18;
 
   // dress colours
-  $('dress').innerHTML=DRESS.map(([c,n],i)=>`<label><input type="radio" name="dress" value="${n}"${i?'':' checked'}><i style="background:${c}"></i>${n}</label>`).join('');
+  $('dress').innerHTML=DRESS.map(([c,n,l],i)=>`<label><input type="radio" name="dress" value="${n}"${i?'':' checked'}><i style="background:${c}"></i>${l}</label>`).join('');
 
   // guests
   const gi=$('guests');
