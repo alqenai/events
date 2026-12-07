@@ -82,6 +82,7 @@ const c=(l,v,k)=>`<div class="cell${k?' '+k:''}"><span>${l}</span><b>${v}</b></d
   <li>تقدر تعدل قائمة الاستثناء ولون الفستان إلى يوم الحفلة من حسابك.</li></ul></div>`;
   h+=`<div class="df"><span>events.cavaraty.com</span><span>كفراتي إيفنتس</span></div>`;
   app.innerHTML=h;
+  if(new URLSearchParams(location.search).get('print')==='1')(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>print(),300));
 }).catch((e)=>{document.getElementById('app').innerHTML='<div class="load">'+esc(e.message)+'</div>';});
 </script>
 </body>

@@ -26,6 +26,7 @@ function card(b){
   const p=ACC.dParts(b.date),st=ACC.state(b),pct=b.total?Math.min(100,Math.round((b.paid||0)/b.total*100)):0;
   let acts=ACC.canPay(b)?`<a class="btn g sm" href="${esc(b.payUrl)}">${esc(ACC.payLabel(b))} <span data-i="arrow"></span></a>`:'';
   acts+=`<a class="btn o sm" href="/my-booking?id=${encodeURIComponent(b.id)}">التفاصيل</a>`;
+  acts+=`<a class="btn o sm" href="/summary?id=${encodeURIComponent(b.id)}&print=1" target="_blank" rel="noopener"><span data-i="doc" style="width:16px;height:16px"></span> تحميل PDF</a>`;
   if(b.refund!=null)acts+=`<span class="muted" style="font-size:13px;text-align:center">رجع التأمين ${kd(b.refund)}${b.deduction?' · خصم '+kd(b.deduction):''}</span>`;
   return `<div class="box bk"><div class="date"><b>${p.dd}</b><span>${p.mon}</span></div>
 <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:21px">${ACC.longDate(b.date)}</h3><span class="chip ${st.c}">${st.t}</span></div>
