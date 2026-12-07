@@ -28,9 +28,10 @@ function card(b){
   acts+=`<a class="btn o sm" href="/en/my-booking?id=${encodeURIComponent(b.id)}">Details</a>`;
   acts+=`<a class="btn o sm" href="/summary?id=${encodeURIComponent(b.id)}&print=1" target="_blank" rel="noopener"><span data-i="doc" style="width:16px;height:16px"></span> Download PDF</a>`;
   if(b.refund!=null)acts+=`<span class="muted" style="font-size:13px;text-align:center">Deposit returned ${kd(b.refund)}${b.deduction?' · minus '+kd(b.deduction):''}</span>`;
+  if(b.invitesTier&&!ACC.past(b))acts+=`<a class="btn o sm" href="/invitations?id=${encodeURIComponent(b.id)}">Invitations <span data-i="mail"></span></a>`;
   return `<div class="box bk"><div class="date"><b>${p.dd}</b><span>${p.mon}</span></div>
 <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;font-size:21px">${ACC.longDate(b.date)}</h3><span class="chip ${st.c}">${st.t}</span></div>
-<div class="meta"><span><i data-i="users"></i>${b.guests} guests</span><span><i data-i="team"></i>${ACC.staff(b)}</span><span><i data-i="pin"></i>${esc(ACC.venue(b))}</span><span><i data-i="clock"></i>${ACC.time(b.time)}</span></div>
+<div class="meta">${b.service==='invites'?`<span><i data-i="mail"></i>E-invitations for up to ${ar(b.invitesTier)} guests</span>`:`<span><i data-i="users"></i>${b.guests} guests</span><span><i data-i="team"></i>${ACC.staff(b)}</span>`}<span><i data-i="pin"></i>${esc(ACC.venue(b))}</span><span><i data-i="clock"></i>${ACC.time(b.time)}</span></div>
 <div class="bar"><i style="width:${pct}%"></i></div><div class="money"><span>Paid <b>${kd(b.paid||0)}</b></span><span>Total <b>${kd(b.total)}</b></span></div></div>
 <div class="acts">${acts}</div></div>`;
 }

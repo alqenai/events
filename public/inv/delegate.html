@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أضف ضيوفك · كفراتي إيفنتس</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+<link rel="stylesheet" href="/assets/inv.css">
+</head>
+<body data-nofooter data-nowa>
+<script src="/assets/js/icons.js"></script>
+<main class="acc" style="padding-top:28px"><div class="wrap" id="app" style="max-width:760px"><div class="load">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/inv.js"></script>
+<script>
+const {esc,ar,people}=IV;
+const t=(location.pathname.match(/\/d\/([A-Za-z0-9_-]+)/)||[])[1]||'';
+const app=document.getElementById('app');
+let D=null,busy=false;
+async function load(){
+  try{D=await IV.api('delegate',null,{t});render();}
+  catch(e){app.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">${esc(e.message)}</h3><p class="muted">الرابط يمكن انلغى. كلم صاحب الحجز.</p></div>`;}
+}
+async function act(action,data,msg){
+  if(busy)return false;busy=true;
+  try{D=await IV.api('delegate',{t,action,data});IV.toast(msg);render();return true;}
+  catch(e){IV.toast(e.message,true);return false;}finally{busy=false;}
+}
+function render(){
+  const e=D.event,left=Math.max(0,D.quota-D.used);
+  let h=`<div class="box" style="background:var(--black);color:#fff"><p style="color:var(--gold);margin:0;font-size:14px">${esc(D.side)}</p><h1 style="font-size:28px;margin:4px 0;color:#fff">أهلاً ${esc(D.name)}</h1>
+   <p style="margin:0;color:#d8cfbf">أضف ضيوفك لـ ${esc(e.title||'المناسبة')} · ${esc(e.dateAr)}</p>
+   <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:14px"><span>استخدمت ${ar(D.used)} من ${ar(D.quota)}</span><b style="color:var(--gold)">الباقي ${people(left)}</b></div>
+   <div class="ivbar" style="background:#333"><i style="width:${Math.min(100,D.used/D.quota*100)}%;background:var(--gold)"></i></div></div>`;
+  if(D.open&&left>0) h+=`<div class="box"><h3>إضافة ضيف</h3><form class="addg" id="addf" style="grid-template-columns:1.3fr 1.2fr 80px auto;margin:0">
+   <div><label>الاسم</label><input class="in" name="name" required maxlength="80"></div><div><label>رقم الواتساب</label><input class="in" name="phone" type="tel" dir="ltr" required placeholder="9XXXXXXX"></div>
+   <div><label>العدد</label><input class="in" name="allowed" type="number" min="1" max="${Math.min(20,left)}" value="1"></div><button class="btn k sm" type="submit">إضافة <span data-i="plus"></span></button></form>
+   <p class="muted" style="font-size:13px;margin:8px 0 0">العدد = الضيف ومرافقينه. ${D.review?'صاحب الحجز يراجع الأسماء قبل الإرسال.':'الدعوة تنرسل للضيف على الواتساب تلقائياً.'}</p>
+   <details style="margin-top:12px"><summary class="gold" style="cursor:pointer">إضافة قائمة (لصق)</summary><p class="muted" style="font-size:13.5px">كل ضيف بسطر: الاسم، الرقم، العدد</p>
+   <textarea class="in" id="bulk" rows="5" style="width:100%;font-family:inherit"></textarea><button class="btn k sm" id="bulkgo" type="button" style="margin-top:8px">أضف القائمة</button></details></div>`;
+  else if(!D.open) h+=`<div class="note warn">انتهى وقت إضافة الضيوف.</div>`;
+  h+=`<div class="box"><h3>ضيوفك <small>${ar(D.guests.length)}</small></h3>${D.guests.length?`<table class="ivt"><tbody>${D.guests.map(g=>`<tr><td><b>${esc(g.name)}</b><br><span class="ph">${IV.phone(g.phone)}</span></td><td>${people(g.allowed)}</td><td>${IV.pill(g)}</td>
+   <td class="act">${D.open&&!g.sent?`<button data-rm="${g.id}">حذف</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">ما أضفت أحد للحين.</p>'}</div>
+   <p class="muted" style="text-align:center;font-size:12.5px">دعوات إلكترونية من <a class="gold" href="/">كفراتي إيفنتس</a></p>`;
+  app.innerHTML=h;fillIcons(app);
+}
+app.addEventListener('submit',async(e)=>{
+  e.preventDefault();const f=new FormData(e.target);
+  if(await act('add',{guests:[{name:f.get('name'),phone:IV.cleanPhone(f.get('phone')),allowed:+f.get('allowed')||1}]},'انضاف ✓')){const n=document.querySelector('#addf [name=name]');if(n)n.focus();}
+});
+app.addEventListener('click',(e)=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm){const g=D.guests.find(x=>x.id===b.dataset.rm);if(confirm('نحذف '+g.name+'؟'))act('remove',{id:g.id},'انحذف');}
+  if(b.id==='bulkgo'){const p=IV.parseList(document.getElementById('bulk').value);if(!p.list.length)return IV.toast('ما لقينا أسماء وأرقام.',true);act('add',{guests:p.list},'انضاف '+ar(p.list.length)+' ضيف ✓');}
+});
+load();
+</script>
+</body>
+</html>

@@ -36,18 +36,24 @@ function render(){
   h+=st.i<0?`<div class="box" style="text-align:center"><span class="chip x">This booking is cancelled</span></div>`:`<div class="stat">${STEPS.map((t,i)=>`<div class="${i<st.i?'done':i===st.i?'on':''}">${t}</div>`).join('')}</div>`;
   // left column (in RTL: first = right)
   h+=`<div class="cols"><div>`;
+  if(b.invitesTier){const iv=b.invites;h+=`<div class="box" style="background:var(--black);color:#fff"><h3 style="color:#fff">E-invitations <small style="color:#bdb3a2">up to ${ar(b.invitesTier)} guests</small></h3>
+  ${iv?`<div class="kv" style="border-color:#333"><span style="color:#bdb3a2">Confirmed guests</span><b style="color:var(--gold)">${ar(iv.yesPeople)}</b></div><div class="kv" style="border-color:#333"><span style="color:#bdb3a2">Declined · No reply</span><b>${ar(iv.no)} · ${ar(iv.waiting)}</b></div>`:'<p style="color:#bdb3a2;margin:0 0 12px;font-size:15px">Design the card, add your guests, and let your family add theirs. (Page in Arabic.)</p>'}
+  <a class="btn g sm" href="/invitations?id=${encodeURIComponent(b.id)}" style="margin-top:12px">Open invitations page <span data-i="arrow"></span></a></div>`;}
+  const inv=b.service==='invites';
+  if(!inv){
   h+=`<div class="box"><h3>Exclusion list <small>${ar(ex.length)} ${ex.length===1?'name':'names'}${ed?' · editable until the event day':''}</small></h3>
   <div id="exl">${ex.map((x,i)=>{const e=ACC.exParse(x);return `<span class="ex"><span class="exn"><b>${esc(e.n)}</b>${e.p?`<small class="muted" dir="ltr">${ACC.exPhone(e.p)}</small>`:''}</span>${ed?`<button data-del="${i}" aria-label="Remove ${esc(e.n)}"><i data-i="x"></i></button>`:''}</span>`;}).join('')||'<p class="muted" style="margin:0 0 6px;font-size:15px">No names yet.</p>'}</div>
   ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="60" placeholder="Guest name" required><input class="in" id="exp" type="tel" inputmode="numeric" maxlength="8" placeholder="Mobile number" dir="ltr" required><button class="btn k sm" type="submit">Add <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
   <p class="muted" style="font-size:14px;margin:12px 0 0">These guests get a special sticker and their phone cameras stay uncovered. <span class="saved" id="exs"></span></p></div>`;
   h+=`<div class="box"><h3>Staff dress colour <small>${ed?'You can change it until the event day':''} <span class="saved" id="drs"></span></small></h3>
   <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n,l])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>`;
+  }
   h+=`<div class="box"><h3>Event details <small>To change <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">WhatsApp us</a></small></h3>
   <div class="kv"><span class="muted">Date</span><b>${ACC.shortDate(b.date)} · ${ACC.time(b.time)}</b></div>
   <div class="kv"><span class="muted">Venue</span><b>${esc(ACC.venue(b))}</b></div>
   ${b.address?`<div class="kv"><span class="muted">Address</span><b style="text-align:right;word-break:break-word">${esc(b.address)}</b></div>`:''}
-  <div class="kv"><span class="muted">Guests</span><b>${b.guests} guests</b></div>
-  <div class="kv"><span class="muted">Service team</span><b>${ACC.staff(b)}</b></div></div>`;
+  ${inv?`<div class="kv"><span class="muted">Service</span><b>E-invitations only</b></div>`:`<div class="kv"><span class="muted">Guests</span><b>${b.guests} guests</b></div>
+  <div class="kv"><span class="muted">Service team</span><b>${ACC.staff(b)}</b></div>`}</div>`;
   h+=`</div><div>`;
   h+=`<div class="box"><h3>Payment</h3>
   <div class="kv"><span class="muted">Total</span><b>${kd(b.total)}</b></div>
@@ -65,7 +71,7 @@ function render(){
   h+=`</div></div>`;
   const app=document.getElementById('app');app.innerHTML=h;fillIcons(app);
   window.SITE.then((s)=>{const w=s.contact&&s.contact.whatsapp;app.querySelectorAll('[data-c=whatsapp]').forEach((a)=>{if(w)a.href='https://wa.me/'+w;else a.classList.add('hide');});});
-  if(!ed)return;
+  if(!ed||B.service==='invites')return;
   app.querySelectorAll('[data-del]').forEach((x)=>x.onclick=()=>{const l=ex.slice();l.splice(+x.dataset.del,1);B.exclusions=l;render();save({exclusions:l},'exs');});
   document.getElementById('exf').onsubmit=(e)=>{e.preventDefault();const n=document.getElementById('exn').value.trim().replace(/ · /g,' '),ph=document.getElementById('exp').value.replace(/[٠-٩]/g,(c)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(!n)return;if(ph.length!==8){flash('exs','Enter an 8-digit mobile number.',true);document.getElementById('exp').focus();return;}const l=ex.concat(n+' · '+ph);B.exclusions=l;render();document.getElementById('exn').focus();save({exclusions:l},'exs');};
   app.querySelectorAll('[data-dress]').forEach((x)=>x.onclick=()=>{if(B.dress===x.dataset.dress)return;B.dress=x.dataset.dress;render();save({dress:B.dress},'drs');});

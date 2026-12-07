@@ -20,6 +20,8 @@ module.exports = {
   minGuests: num(process.env.EVENTS_MIN_GUESTS, 50),
   maxGuests: num(process.env.EVENTS_MAX_GUESTS, 500),
   extraStaffPrice: num(process.env.EVENTS_EXTRA_STAFF_PRICE, 30),
+  // e-invitations package: guests up to -> total KD (Ali, 7 Dec 2026); the dashboard's prices win when it answers
+  invitePrices: { 100: 45, 200: 70, 300: 95, 400: 120, 500: 145 },
   maxExtraStaff: num(process.env.EVENTS_MAX_EXTRA_STAFF, 4),
 
   // Bookings that could not reach the dashboard wait here and are sent again later.
