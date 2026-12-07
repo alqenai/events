@@ -142,3 +142,8 @@ footer.site .fdiv img{height:13px;opacity:.8}
 /* compact (Ali, 7 Dec): everything a little smaller on laptops and desktops, so pages feel lighter.
    Not on phones (already sized for them), not on the printable summary. */
 @media screen and (min-width:900px){html:not(.nz){zoom:.86}}
+
+/* discount code in the booking summary (Ali, 7 Dec 2026) */
+.cpn{margin:14px 0 6px}.cpl{font-size:14px;font-weight:500;margin-bottom:8px}.cpf{display:flex;gap:8px}.cpf .in{padding:10px 14px;font-size:15px;letter-spacing:.5px;text-transform:uppercase;text-align:right}.cpf .in::placeholder{text-transform:none;letter-spacing:0}.cpf .in.bad{border-color:#C0392B}.cpf .btn{padding:10px 20px;white-space:nowrap}
+.cpon{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--gold);background:#FBF7EF;border-radius:var(--r);padding:10px 14px}.cpon>span{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cpon .g{color:var(--gold)}.cpon b[dir]{letter-spacing:1px}.cpon .muted{font-size:13px}.cpon button{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;flex:none}
+.cperr{color:#C0392B;font-size:13px;margin:6px 0 0;min-height:0}.cperr:empty{display:none}.tot .was{text-decoration:line-through;color:var(--muted);font-weight:400}.tot .off{color:#2E7D4F}

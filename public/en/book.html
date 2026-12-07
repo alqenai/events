@@ -171,7 +171,13 @@
 <div class="row"><span class="muted">Venue</span><b id="sVenue">—</b></div>
 <div class="row cov"><span class="muted">Team arrives</span><b>7:30 pm</b></div>
 <div class="row cov"><span class="muted">Service team</span><b id="sStaff">—</b></div>
-<div class="tot"><div class="row" style="border:0;padding:0 0 6px;align-items:center"><span>Total</span><span class="big" id="sTotal">—</span></div>
+<div class="cpn" id="cpn"><div class="cpl">Discount code</div>
+<div class="cpf" id="cpForm"><input class="in" id="cpIn" placeholder="Type the code here" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" dir="ltr"><button class="btn o" type="button" id="cpBtn">Apply</button></div>
+<div class="cpon hide" id="cpOn"><span><b class="g">✓</b><b id="cpCode" dir="ltr"></b><span class="muted" id="cpTxt"></span></span><button type="button" id="cpX">Remove</button></div>
+<p class="cperr" id="cpErr"></p></div>
+<div class="tot"><div class="row hide" id="rBefore" style="border:0;padding:0 0 4px"><span class="muted">Before discount</span><b class="was" id="sBefore">—</b></div>
+<div class="row hide" id="rOff" style="border:0;padding:0 0 8px"><span class="muted" id="lOff">Discount</span><b class="off" id="sOff">—</b></div>
+<div class="row" style="border:0;padding:0 0 6px;align-items:center"><span>Total</span><span class="big" id="sTotal">—</span></div>
 <div class="row cov" style="border:0;padding:4px 0"><span class="muted">Deposit to hold the date (refundable)</span><b class="gold" id="sDep">100 KD</b></div>
 <div class="row" style="border:0;padding:4px 0"><span class="muted" id="lBal">A week before the event</span><b id="sBal">—</b></div></div>
 <div style="display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px" class="muted cov"><span style="width:22px;height:22px;color:var(--gold)" data-i="shield"></span>The deposit comes back after the event</div><div style="border-top:1px solid var(--sand);margin-top:16px;padding-top:16px"><div style="font-size:14px;font-weight:500;margin-bottom:10px">Payment methods</div><div class="pays"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">Pay in <b>instalments with Taly</b>, or all at once with Apple Pay.</p></div></aside>
@@ -211,7 +217,7 @@
   const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
   const nice=d=>{const x=new Date(d+'T00:00:00Z');return WD[x.getUTCDay()]+' '+ar(x.getUTCDate())+' '+MONTHS[x.getUTCMonth()]+' '+ar(x.getUTCFullYear())};
 
-  const st={guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,prices:{100:45,200:70,300:95,400:120,500:145}};
+  const st={code:'',cp:null,before:null,guests:300,date:'',step:1,total:null,deposit:100,avail:{},extra:0,xPrice:30,maxX:4,svc:'covers',tier:0,prices:{100:45,200:70,300:95,400:120,500:145}};
   const onlyInv=()=>st.svc==='invites', withInv=()=>st.svc!=='covers';
   const staffFor=g=>g<=200?2:g<=300?3:4;
   const girls=n=>n+' staff';
@@ -278,7 +284,31 @@
 
   // quote and summary
   let qt;
-  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{const g=st.guests;try{const k=st.svc+g+st.tier+st.extra;const r=await (await fetch(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+g+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))).json();if(k!==st.svc+st.guests+st.tier+st.extra)return;st.total=r.total;st.deposit=r.deposit;summary();}catch(e){}},150);}
+  const qUrl=c=>(onlyInv()?'/api/quote?service=invites&invites='+st.tier:'/api/quote?guests='+st.guests+'&extra='+st.extra+'&invites='+(withInv()?st.tier:0))+(c?'&code='+encodeURIComponent(c):'');
+  function quote(){clearTimeout(qt);qt=setTimeout(async()=>{try{const k=st.svc+st.guests+st.tier+st.extra+st.code;const r=await (await fetch(qUrl(st.code))).json();if(k!==st.svc+st.guests+st.tier+st.extra+st.code)return;setQuote(r);}catch(e){}},150);}
+  // discount code (the dashboard keeps the codes and checks them)
+  const CPERR={unknown:'This code is not valid',expired:'This code has expired',used_up:'This code has been used up',not_for_service:'This code does not cover the service you picked',offline:'We could not check the code right now, try again shortly',too_many:'Too many tries, try again shortly'};
+  const CPSC={covers:'on camera covering',invites:'on e-invitations',both:'on covering and invitations'};
+  function cpMsg(m){$('cpErr').textContent=m||'';$('cpIn').classList.toggle('bad',!!m);}
+  function setQuote(r){
+    st.total=r.total;st.deposit=r.deposit;
+    if(st.code&&r.couponError){st.code='';st.cp=null;$('cpIn').value=r.couponError==='offline'?'':$('cpIn').value;cpMsg(CPERR[r.couponError]||CPERR.unknown);}
+    st.cp=st.code&&r.coupon?r.coupon:null;st.before=st.cp?r.before:null;
+    summary();
+  }
+  async function applyCode(){
+    const c=$('cpIn').value.trim().toUpperCase().replace(/\s+/g,'');cpMsg('');if(!c){$('cpIn').focus();return;}
+    const b=$('cpBtn');b.disabled=true;
+    try{const x=await fetch(qUrl(c));const r=await x.json().catch(()=>({}));
+      if(x.status===429){cpMsg(CPERR.too_many);return;}
+      if(r.couponError||!r.coupon){cpMsg(CPERR[r.couponError]||CPERR.unknown);return;}
+      st.code=r.coupon.code;setQuote(r);
+    }catch(e){cpMsg(CPERR.offline);}finally{b.disabled=false;}
+  }
+  $('cpBtn').onclick=applyCode;
+  $('cpIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCode();}});
+  $('cpIn').addEventListener('input',()=>cpMsg(''));
+  $('cpX').onclick=()=>{st.code='';st.cp=null;st.before=null;$('cpIn').value='';cpMsg('');quote();summary();};
   function venue(){const t=document.querySelector('input[name=vt]:checked');const n={hotel:'Hotel',hall:'Hall',home:'Home'};const v=$('venue').value.trim();return v||(t?n[t.value]:'—');}
   function summary(){
     const n=staffFor(st.guests);
@@ -294,6 +324,8 @@
     $('sTotal').textContent=T;$('mTotal').textContent=T;
     $('sDep').textContent=kd(st.deposit);
     $('sBal').textContent=st.total==null?'—':kd(st.total);
+    const on=!!(st.code&&st.cp);$('cpForm').classList.toggle('hide',on);$('cpOn').classList.toggle('hide',!on);$('rBefore').classList.toggle('hide',!on);$('rOff').classList.toggle('hide',!on);
+    if(on){$('cpCode').textContent=st.cp.code;$('cpTxt').textContent=(/%$/.test(st.cp.label)?st.cp.label:kd(parseFloat(st.cp.label)))+' '+CPSC[st.cp.scope];$('sBefore').textContent=kd(st.before);$('sOff').textContent='- '+kd(st.cp.off);$('lOff').textContent='Code ';$('lOff').appendChild(Object.assign(document.createElement('span'),{dir:'ltr',textContent:st.cp.code}));}
     $('sInv').textContent=st.tier?'Up to '+ar(st.tier)+' guests':'—';
     $('lBal').textContent=onlyInv()?'Paid when booking':'A week before the event';
   }
@@ -339,7 +371,7 @@
     const body={date:st.date,guests:st.guests,name:val('name'),phone:val('phone').replace(/[\s-]/g,''),email:val('email'),
       venueType:(document.querySelector('input[name=vt]:checked')||{}).value,venue:val('venue'),area:val('area'),address:val('address'),
       dress:onlyInv()?'':(document.querySelector('input[name=dress]:checked')||{}).value,notes:val('notes'),extraStaff:onlyInv()?0:st.extra,agree:true,
-      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0};
+      service:onlyInv()?'invites':'covers',invitesTier:withInv()?st.tier:0,couponCode:st.code||''};
     try{
       const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json().catch(()=>({}));
@@ -349,6 +381,7 @@
         $('dSum').innerHTML='Request no. <b style="color:var(--black);font-family:\'Cinzel\'">'+(d.ref||'')+'</b> · '+nice(st.date)+' · '+(onlyInv()?'invitations for up to '+ar(st.tier)+' guests':st.guests+' guests');
         scrollTo({top:0});return;
       }
+      if(r.status===422&&d.error==='coupon'){st.code='';st.cp=null;cpMsg(CPERR[d.reason]||CPERR.unknown);quote();summary();err.textContent='The discount code no longer works. Check the amount and send the request again.';err.classList.add('on');return;}
       if(r.status===409){st.avail[st.date]={free:d.free||0};st.date='';renderCal();summary();go(1);$('fDate').classList.add('err');return;}
       if(r.status===422&&d.fields){const m={date:1,guests:1,name:2,phone:2,email:2,venueType:2,venue:2};const s=Math.min(...d.fields.map(f=>m[f]||3));if(s<3){go(s);check(s);return;}}
       err.textContent=r.status===429?'Too many requests from your device. Please try again shortly or contact us.':'Something went wrong and the request wasn’t sent. Please try again or contact us.';err.classList.add('on');

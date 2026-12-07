@@ -85,7 +85,15 @@ async function flushQueue() {
     const sent = new Set();
     for (const q of list) {
       try { const r = await dash('POST', '/bookings', q.booking); sent.add(q.ref); console.log('queued booking sent', q.ref, '->', r.booking && r.booking.id); }
-      catch (e) { console.error('queued booking not sent', q.ref, e.message); if (!e.status || e.status >= 500 || e.status === 401 || e.status === 403) break; }
+      catch (e) {
+        /* its discount code stopped working while it waited: book it without the code and tell the team in the notes */
+        if (q.booking.couponCode && ['unknown', 'expired', 'used_up', 'not_for_service'].includes(e.code)) {
+          q.booking = Object.assign({}, q.booking, { notes: [q.booking.notes, 'Discount code ' + q.booking.couponCode + ' not applied (' + e.code + ')'].filter(Boolean).join('\n') });
+          delete q.booking.couponCode;
+          try { const r = await dash('POST', '/bookings', q.booking); sent.add(q.ref); console.log('queued booking sent without its code', q.ref, '->', r.booking && r.booking.id); continue; } catch (e2) { e = e2; }
+        }
+        console.error('queued booking not sent', q.ref, e.message); if (!e.status || e.status >= 500 || e.status === 401 || e.status === 403) break;
+      }
     }
     if (sent.size) writeQueue(readQueue().filter((q) => !sent.has(q.ref)));
   } catch (e) { console.error('queue flush failed', e.message); }
@@ -102,34 +110,43 @@ const extraOf = (v) => Math.max(0, Math.min(config.maxExtraStaff, Math.round(Num
 
 const tierOf = (v) => (config.invitePrices[Math.round(Number(v))] ? Math.round(Number(v)) : 0);
 /* service 'covers' (with an optional e-invitations package) or 'invites' (the package alone: no covers, no deposit) */
-async function quote(guests, extra = 0, tier = 0, service = 'covers') {
-  tier = tierOf(tier);
+/* a discount code typed at checkout (Ali, 7 Dec 2026): letters, digits, dash; the dashboard checks it */
+const codeOf = (v) => String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9_-]/g, '').slice(0, 30);
+/* the dashboard's answer about a code, passed on as is: coupon {code,label,scope,off,...} + before, or couponError */
+function withCode(out, q, code) {
+  if (!code) return out;
+  if (q && q.coupon) return Object.assign(out, { coupon: q.coupon, before: q.before });
+  return Object.assign(out, { couponError: (q && q.couponError) || 'offline' });
+}
+async function quote(guests, extra = 0, tier = 0, service = 'covers', code = '') {
+  tier = tierOf(tier); code = codeOf(code);
+  const cq = code ? '&code=' + encodeURIComponent(code) : '';
   const inv = tier ? config.invitePrices[tier] : 0;
   if (service === 'invites') {
     if (backendOn()) {
-      try { const q = await dash('GET', `/quote?service=invites&invitesTier=${tier}`); if (q.total != null) return { service, guests: 0, invitesTier: tier, invitesPrice: q.invitesPrice, total: q.total, deposit: 0 }; }
+      try { const q = await dash('GET', `/quote?service=invites&invitesTier=${tier}${cq}`); if (q.total != null) return withCode({ service, guests: 0, invitesTier: tier, invitesPrice: q.invitesPrice, total: q.total, deposit: 0 }, q, code); }
       catch (e) { console.error('quote via dashboard failed', e.message); }
     }
-    return { service, guests: 0, invitesTier: tier, invitesPrice: inv, total: inv, deposit: 0 };
+    return withCode({ service, guests: 0, invitesTier: tier, invitesPrice: inv, total: inv, deposit: 0 }, null, code);
   }
   let base = totalFor(guests), deposit = config.deposit;
   if (backendOn()) {
     try {
-      const q = await dash('GET', `/quote?guests=${guests}&extraStaff=${extra}&invitesTier=${tier}`);
+      const q = await dash('GET', `/quote?guests=${guests}&extraStaff=${extra}&invitesTier=${tier}${cq}`);
       if (q.deposit != null) deposit = q.deposit;
       // newer dashboards include the extra staff (and the invitations package) in their total
       if (q.extraStaff !== undefined && q.total != null) {
         const withInv = q.invitesTier !== undefined;
-        return { guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)),
-          invitesTier: tier, invitesPrice: withInv ? q.invitesPrice || 0 : inv, total: withInv ? q.total : r3(q.total + inv), deposit };
+        return withCode({ guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)),
+          invitesTier: tier, invitesPrice: withInv ? q.invitesPrice || 0 : inv, total: withInv ? q.total : r3(q.total + inv), deposit }, q, code);
       }
       base = q.total;
     }
     catch (e) { console.error('quote via dashboard failed', e.message); }
   }
   const extraTotal = r3(extra * config.extraStaffPrice);
-  return { guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal, invitesTier: tier, invitesPrice: inv,
-    total: base == null ? null : r3(base + extraTotal + inv), deposit };
+  return withCode({ guests, staff: staffFor(guests), extraStaff: extra, extraStaffPrice: config.extraStaffPrice, extraTotal, invitesTier: tier, invitesPrice: inv,
+    total: base == null ? null : r3(base + extraTotal + inv), deposit }, null, code);
 }
 
 /* covers taken per day; never who booked */
@@ -169,6 +186,7 @@ function cleanBooking(b) {
     dress: txt(b.dress, 30),
     notes: txt(b.notes, 1000),
   };
+  const cc = codeOf(b.couponCode); if (cc) o.couponCode = cc;
   if (!isDay(o.date) || o.date <= today()) errors.push('date');
   if (service === 'invites') { if (!o.invitesTier) errors.push('invitesTier'); }
   else if (!(guests >= config.minGuests && guests <= config.maxGuests)) errors.push('guests');
@@ -473,11 +491,13 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === 'GET' && p === '/api/quote') {
-    const tier = tierOf(url.searchParams.get('invites'));
-    if (url.searchParams.get('service') === 'invites') return tier ? sendJson(res, 200, await quote(0, 0, tier, 'invites')) : sendJson(res, 422, { error: 'invitesTier' });
+    const tier = tierOf(url.searchParams.get('invites')), code = codeOf(url.searchParams.get('code'));
+    /* trying codes one after another: 30 an hour from one address, 600 an hour for the whole site */
+    if (code && (tooMany(ipOf(req), 'code', 30) || tooMany('*', 'all-code', 600))) return sendJson(res, 429, { error: 'too_many' });
+    if (url.searchParams.get('service') === 'invites') return tier ? sendJson(res, 200, await quote(0, 0, tier, 'invites', code)) : sendJson(res, 422, { error: 'invitesTier' });
     const g = Math.round(Number(url.searchParams.get('guests')));
     if (!(g >= config.minGuests && g <= config.maxGuests)) return sendJson(res, 422, { error: 'guests' });
-    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra')), tier));
+    return sendJson(res, 200, await quote(g, extraOf(url.searchParams.get('extra')), tier, 'covers', code));
   }
 
   if (req.method === 'GET' && p === '/api/availability') {
@@ -499,14 +519,17 @@ async function handleApi(req, res, url) {
     if (booking.guests && free < booking.guests) return sendJson(res, 409, { error: 'full', free });
 
     const extra = booking.extraStaff; // sent as its own field too (dashboard field extraStaff, 0-4)
-    const q = await quote(booking.guests, extra, booking.invitesTier, booking.service);
+    const q = await quote(booking.guests, extra, booking.invitesTier, booking.service, booking.couponCode);
+    /* a code that stopped working since the customer applied it (used up, expired): tell them before booking */
+    if (booking.couponCode && q.couponError && q.couponError !== 'offline') return sendJson(res, 422, { error: 'coupon', reason: q.couponError });
     if (backendOn()) {
       try {
         const r = await dash('POST', '/bookings', booking, 25000);
         const b = r.booking || {};
-        return sendJson(res, 201, { ref: b.order || b.id, date: booking.date, guests: booking.guests, service: booking.service, invitesTier: booking.invitesTier, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit, payUrl: safePayUrl(b.payUrl) });
+        return sendJson(res, 201, { ref: b.order || b.id, date: booking.date, guests: booking.guests, service: booking.service, invitesTier: booking.invitesTier, total: b.total != null ? b.total : q.total, discount: b.discount || 0, deposit: b.deposit != null ? b.deposit : q.deposit, payUrl: safePayUrl(b.payUrl) });
       } catch (e) {
         console.error('booking forward failed', e.message);
+        if (['unknown', 'expired', 'used_up', 'not_for_service'].includes(e.code)) return sendJson(res, 422, { error: 'coupon', reason: e.code });
         if (e.status && e.status < 500 && e.status !== 401 && e.status !== 403) return sendJson(res, 422, { error: 'rejected', detail: e.message });
       }
     }
