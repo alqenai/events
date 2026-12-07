@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Cavaraty Events</title>
+<meta name="description" content="Sign in with your mobile and follow your bookings and payments.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/account.css">
+</head>
+<body data-page="my" data-nofooter>
+<script src="/assets/js/icons.js"></script>
+<main class="acc"><div class="wrap">
+<div class="auth" id="s0">
+<div class="badge"><span data-i="users"></span></div>
+<h1>Sign in</h1><p class="sub" id="sub0">Enter your mobile number to follow your bookings.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" class="on" data-t="s1" aria-selected="true"><span data-i="whats"></span>WhatsApp code</button><button type="button" role="tab" data-t="s3" aria-selected="false"><span data-i="mail"></span>Email & password</button></div>
+<form id="s1" novalidate>
+<div class="f" style="text-align:left"><label for="phone">Mobile number</label><div class="ph"><span>+965</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
+<button class="btn g" type="submit">Send code on WhatsApp <span data-i="arrow"></span></button>
+<div class="err" id="e1" role="alert"></div>
+<p class="small">We’ll send a 4-digit code on WhatsApp. No password needed.</p>
+</form>
+<form id="s3" class="hide" novalidate>
+<div class="f" style="text-align:left"><label for="email">Email</label><input class="in" id="email" type="email" autocomplete="username" dir="ltr" placeholder="name@example.com" required></div>
+<div class="f" style="text-align:left;margin-top:14px"><label for="pw">Password</label><div class="pwrow"><input class="in" id="pw" type="password" autocomplete="current-password" dir="ltr" required><button type="button" id="pwShow" class="lnk">Show</button></div></div>
+<div style="text-align:right;margin-top:8px"><a class="gold" style="font-size:14px" id="forgot" href="https://www.cavaraty.com/web/reset_password" target="_blank" rel="noopener">Forgot password?</a></div>
+<button class="btn k" type="submit">Sign in <span data-i="arrow"></span></button>
+<div class="err" id="e3" role="alert"></div>
+<p class="small">The same email and password as your Cavaraty store account.</p>
+</form>
+<p class="small" style="margin-top:20px">No account yet? <a class="gold" href="#" id="toSignup">Create an account</a></p>
+<div class="lock"><i data-i="shield"></i>Your account is linked to your number and is the same as your Cavaraty account</div>
+</div>
+<form class="auth hide" id="s4" novalidate>
+<div class="badge"><span data-i="users"></span></div>
+<h1>New account</h1><p class="sub">One account for Cavaraty Events and the Cavaraty store.</p>
+<div class="two"><div class="f" style="text-align:left"><label for="nFirst">First name</label><input class="in" id="nFirst" autocomplete="given-name" maxlength="40" required></div><div class="f" style="text-align:left"><label for="nLast">Last name</label><input class="in" id="nLast" autocomplete="family-name" maxlength="40" required></div></div>
+<div class="f" style="text-align:left;margin-top:14px"><label for="nPhone">Mobile number</label><div class="ph"><span>+965</span><input id="nPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
+<div class="f" style="text-align:left;margin-top:14px"><label for="nEmail">Email</label><input class="in" id="nEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></div>
+<div class="f" style="text-align:left;margin-top:14px"><label for="nBirth">Date of birth</label><input class="in" id="nBirth" type="date" required></div>
+<div class="f" style="text-align:left;margin-top:14px"><label for="nPw">Password <span class="muted" style="font-weight:300">(8+ characters)</span></label><input class="in" id="nPw" type="password" autocomplete="new-password" dir="ltr" minlength="8" required></div>
+<button class="btn g" type="submit">Create account <span data-i="arrow"></span></button>
+<div class="err" id="e4" role="alert"></div>
+<p class="small">Have an account? <a class="gold" href="#" id="toLogin">Sign in</a></p>
+</form>
+<form class="auth hide" id="s2" novalidate>
+<div class="badge" style="background:#fff;border:1.5px solid var(--gold)"><span data-i="whats"></span></div>
+<h1>Enter the code</h1><p class="sub">We sent a sign-in code on WhatsApp to<br><b dir="ltr" id="shown" style="color:var(--black)"></b> · <a class="gold" href="#" id="chg">Change number</a></p>
+<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"></div>
+<button class="btn k" type="submit">Sign in <span data-i="arrow"></span></button>
+<div class="err" id="e2" role="alert"></div>
+<p class="small" id="again"></p>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin-top:6px;color:var(--muted);font-weight:300"><input type="checkbox" id="remember" checked style="accent-color:#0E0E0E;width:17px;height:17px">Keep me signed in on this device for 30 days</label>
+</form>
+</div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/account.js"></script>
+<script>
+
+const $=(id)=>document.getElementById(id);
+const next=(()=>{const n=new URLSearchParams(location.search).get('next')||'/en/my';return /^\/[a-z-]/.test(n)?n:'/en/my';})();
+const digits=(v)=>String(v).replace(/[٠-٩]/g,(c)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+let phone='',timer=null,mode='login',from='s0',lastSignup=null;
+function toCode(d,src){phone=d.phone;from=src;$('shown').textContent='+'+phone.slice(0,3)+' '+phone.slice(3,7)+' '+phone.slice(7);
+  $(src).classList.add('hide');$('s2').classList.remove('hide');
+  document.querySelectorAll('#code input').forEach((i)=>i.value='');document.querySelector('#code input').focus();count(d.wait||60);}
+fetch('/api/account/me').then((r)=>{if(r.ok)location.replace(next);}).catch(()=>{});
+function busy(f,on){const b=f.querySelector('button[type=submit]');b.disabled=on;b.style.opacity=on?.6:1;}
+async function send(){
+  $('e1').textContent='';const f=$('s1');busy(f,true);
+  try{
+    const d=await ACC.api('start',{phone:digits($('phone').value)});
+    mode='login';toCode(d,'s0');
+  }catch(e){
+    if(e.code==='not_found'){$('e1').innerHTML=ACC.esc(e.message||'We couldn’t find an account for this number.')+' <a class="gold" href="#" id="nf2s">Create an account</a> · <a class="gold" href="/en/book">Book now</a>';$('nf2s').onclick=(ev)=>{ev.preventDefault();$('toSignup').click();$('nPhone').value=$('phone').value;};}
+    else $('e1').textContent=e.message;
+  }finally{busy(f,false);}
+}
+function count(s){
+  clearInterval(timer);const el=$('again');
+  const tick=()=>{if(s<=0){clearInterval(timer);el.innerHTML='Didn’t get it? <a class="gold" href="#" id="resend">Send a new code</a>';$('resend').onclick=(e)=>{e.preventDefault();if(mode==='signup'&&lastSignup)ACC.api('signup',lastSignup).then((d)=>count(d.wait||60)).catch((err)=>{$('e2').textContent=err.message;});else send();};return;}
+    el.innerHTML='Didn’t get it? You can request a new code in <b class="cz" style="color:var(--black)">'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</b>';s--;};
+  tick();timer=setInterval(tick,1000);
+}
+$('s1').addEventListener('submit',(e)=>{e.preventDefault();send();});
+$('chg').onclick=(e)=>{e.preventDefault();clearInterval(timer);$('s2').classList.add('hide');$(from).classList.remove('hide');$('phone').focus();};
+const boxes=[...document.querySelectorAll('#code input')];
+boxes.forEach((b,i)=>{
+  b.addEventListener('input',()=>{
+    const v=digits(b.value);
+    if(v.length>1){v.slice(0,boxes.length-i).split('').forEach((c,k)=>boxes[i+k].value=c);}else b.value=v;
+    const n=boxes.findIndex((x)=>!x.value);if(n>=0&&v)boxes[n].focus();
+    if(boxes.every((x)=>x.value))$('s2').requestSubmit();
+  });
+  b.addEventListener('keydown',(e)=>{if(e.key==='Backspace'&&!b.value&&i)boxes[i-1].focus();});
+});
+$('s2').addEventListener('submit',async(e)=>{
+  e.preventDefault();$('e2').textContent='';
+  const code=boxes.map((x)=>x.value).join('');if(code.length<4){$('e2').textContent='Enter the full code.';return;}
+  busy($('s2'),true);
+  try{const r=await ACC.api(mode==='signup'?'signup-verify':'verify',{phone,code,remember:$('remember').checked});
+    if(r.note&&r.odooAccount===false){$('e2').style.color='var(--muted)';$('e2').textContent=r.note;setTimeout(()=>location.replace(next),4500);return;}
+    location.replace(next);}
+  catch(err){$('e2').textContent=err.message;boxes.forEach((x)=>x.value='');boxes[0].focus();busy($('s2'),false);}
+});
+$('phone').focus();
+document.querySelectorAll('.tabs button').forEach((b)=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach((x)=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$(x.dataset.t).classList.toggle('hide',!on);});
+  $('sub0').textContent=b.dataset.t==='s1'?'Enter your mobile number to follow your bookings.':'Enter your email and password to follow your bookings.';
+  $(b.dataset.t==='s1'?'phone':'email').focus();
+});
+$('toSignup').onclick=(e)=>{e.preventDefault();$('s0').classList.add('hide');$('s4').classList.remove('hide');$('nFirst').focus();};
+$('toLogin').onclick=(e)=>{e.preventDefault();$('s4').classList.add('hide');$('s0').classList.remove('hide');};
+$('nBirth').max=new Date().toISOString().slice(0,10);
+$('s4').addEventListener('submit',async(e)=>{
+  e.preventDefault();const E=$('e4');E.textContent='';
+  const first=$('nFirst').value.trim(),last=$('nLast').value.trim();
+  const d={name:(first+' '+last).trim(),phone:digits($('nPhone').value),email:$('nEmail').value.trim(),birthdate:$('nBirth').value,password:$('nPw').value};
+  if(first.length<2)return E.textContent='Enter your first name.';
+  if(last.length<2)return E.textContent='Enter your last name.';
+  if(!/^[124569]\d{7}$/.test(d.phone.slice(-8))||d.phone.length<8)return E.textContent='Enter an 8-digit Kuwaiti mobile number.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return E.textContent='Enter a valid email.';
+  if(!d.birthdate)return E.textContent='Choose your date of birth.';
+  if(d.password.length<8)return E.textContent='Password must be at least 8 characters.';
+  busy($('s4'),true);
+  try{const r=await ACC.api('signup',d);lastSignup=d;mode='signup';toCode(r,'s4');}
+  catch(err){E.innerHTML=ACC.esc(err.message)+(err.code==='exists'?'<div class="exb"><a class="btn o sm" href="#" id="goWa">Sign in with WhatsApp</a><a class="btn o sm" href="https://www.cavaraty.com/web/reset_password?login='+encodeURIComponent(d.email)+'" target="_blank" rel="noopener">Forgot password</a></div>':'');
+    const g=$('goWa');if(g)g.onclick=(ev)=>{ev.preventDefault();$('s4').classList.add('hide');$('s0').classList.remove('hide');document.querySelector('[data-t=s1]').click();$('phone').value=$('nPhone').value;};}
+  finally{busy($('s4'),false);}
+});
+$('pwShow').onclick=()=>{const p=$('pw');p.type=p.type==='password'?'text':'password';$('pwShow').textContent=p.type==='password'?'Show':'Hide';};
+$('email').addEventListener('input',()=>{const v=$('email').value.trim();$('forgot').href='https://www.cavaraty.com/web/reset_password'+(v?'?login='+encodeURIComponent(v):'');});
+$('s3').addEventListener('submit',async(e)=>{
+  e.preventDefault();$('e3').textContent='';
+  const email=$('email').value.trim(),password=$('pw').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('e3').textContent='Enter a valid email.';return;}
+  if(!password){$('e3').textContent='Enter your password.';return;}
+  busy($('s3'),true);
+  try{await ACC.api('password',{email,password,remember:true});location.replace(next);}
+  catch(err){$('e3').textContent=err.message;busy($('s3'),false);}
+});
+
+</script>
+</body>
+</html>

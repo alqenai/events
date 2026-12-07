@@ -82,3 +82,5 @@
 #s4 .btn{width:100%;margin-top:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .exb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+[dir=ltr] .odoo .btn{margin-right:0;margin-left:auto}[dir=ltr] .f[style*="text-align:right"]{text-align:left!important}
+[dir=ltr] .pwrow .in{padding-left:16px;padding-right:70px}[dir=ltr] .pwrow .lnk{left:auto;right:12px}
