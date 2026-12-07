@@ -13,12 +13,13 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 .bk{background:var(--ivory);min-height:calc(100vh - 84px);padding:40px 0 70px}
-.prog{display:flex;justify-content:center;margin-bottom:34px}
-.prog div{display:flex;align-items:center;gap:10px;font-size:16px;color:#a39b90}
+.prog{display:flex;justify-content:center;align-items:center;margin-bottom:34px}
+.prog>div:not(.ln){display:flex;align-items:center;gap:10px;font-size:16px;color:#a39b90}
 .prog .n{width:34px;height:34px;border-radius:50%;border:1.5px solid #cfc6b8;display:grid;place-items:center;font-family:'Cinzel';font-size:15px;flex:none}
 .prog .on{color:var(--black);font-weight:500}.prog .on .n{background:var(--black);border-color:var(--black);color:#fff}
 .prog .done .n{background:var(--gold);border-color:var(--gold);color:#fff}
-.prog .ln{width:90px;height:1.5px;background:#d8cfc0;margin:0 16px}
+.prog .ln{width:90px;height:2px;border-radius:2px;background:#d8cfc0;margin:0 14px;flex:none;transition:background .3s}
+.prog .ln.done{background:var(--gold)}
 .lay{display:grid;grid-template-columns:1fr 380px;gap:30px;align-items:start}
 .main{background:#fff;border-radius:16px;padding:36px}
 .main h2{font-size:28px;margin-bottom:4px}
@@ -97,7 +98,7 @@
 @media (max-width:1060px){.lay{grid-template-columns:1fr}.side{position:static}.prog .ln{width:40px;margin:0 10px}}
 @media (max-width:760px){
  .bk{padding:22px 0 50px}.main{padding:22px 18px}.main h2{font-size:23px}.side{padding:20px}
- .prog{margin-bottom:20px}.prog div{font-size:0;gap:0}.prog .ln{width:46px;margin:0 8px}
+ .prog{margin-bottom:20px}.prog>div:not(.ln){font-size:0;gap:0}.prog .ln{width:46px;margin:0 8px}
  .prog div.on{font-size:14px;gap:8px}
  .days{gap:5px}.days button{padding:9px 0;font-size:15px;border-radius:8px}.cal{padding:12px}
  .fg{grid-template-columns:1fr}.fg .full{grid-column:auto}
@@ -287,6 +288,7 @@
     st.step=n;
     document.querySelectorAll('[data-s]').forEach(s=>s.classList.toggle('hide',+s.dataset.s!==n));
     [...$('prog').children].filter(x=>!x.classList.contains('ln')).forEach((x,i)=>{x.className=i+1<n?'done':i+1===n?'on':''});
+    [...$('prog').querySelectorAll('.ln')].forEach((x,i)=>x.classList.toggle('done',i+1<n));
     scrollTo({top:0,behavior:'smooth'});
   }
   document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(+b.dataset.next));
