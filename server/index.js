@@ -427,7 +427,7 @@ async function handleInv(req, res, url) {
         if (!photoOk(data.image)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
         if (tooMany(ip, 'invphoto', 30) || tooMany(id, 'photo-booking', 40, 86400000) || siteBusy('photo')) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
       }
-      if (body.action === 'cardImage' && !photoOk(data.data)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
+      if ((body.action === 'cardImage' || body.action === 'addPass') && !photoOk(data.data)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
       return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data }, body.action === 'readList' ? 120000 : 30000));
     }
     if (p === '/api/inv/guest') {
