@@ -77,6 +77,7 @@ async function send(){
   $('e1').textContent='';const f=$('s1');busy(f,true);
   try{
     const d=await ACC.api('start',{phone:digits($('phone').value)});
+    if(d.demo){location.replace(next);return;}
     mode='login';toCode(d,'s0');
   }catch(e){
     if(e.code==='not_found'){$('e1').innerHTML=ACC.esc(e.message||'We couldn’t find an account for this number.')+' <a class="gold" href="#" id="nf2s">Create an account</a> · <a class="gold" href="/en/book">Book now</a>';$('nf2s').onclick=(ev)=>{ev.preventDefault();$('toSignup').click();$('nPhone').value=$('phone').value;};}
