@@ -124,7 +124,7 @@
 <h2>متى حفلتك وكم عدد ضيوفك؟</h2><p class="sub" id="sub1">الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.</p>
 <div class="f"><span class="lb">الخدمة</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>تغطية كاميرات الهواتف<small>فريقنا يغطي كاميرات ضيوفك</small></span></label><label><input type="radio" name="svc" value="both"><span>التغطية + الدعوات<small>مع دعوات إلكترونية بالواتساب</small></span></label><label><input type="radio" name="svc" value="invites"><span>الدعوات الإلكترونية فقط<small>بدون تغطية الكاميرات</small></span></label></div></div>
 <div class="f hide2" id="fTier"><span class="lb">باقة الدعوات: عدد المدعوين</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">تشمل: تصميم البطاقة أو رفع تصميمك، إرسال الدعوات بالواتساب، تأكيد الحضور، التذكيرات، بطاقة دخول QR، والأهل يضيفون ضيوفهم.</p><div class="msg">اختر الباقة</div></div>
-<div class="f" id="fGuests"><span class="lb">عدد الضيوف</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="زيادة"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="عدد الضيوف"><button type="button" data-g="-50" aria-label="نقص"><span data-i="minus"></span></button></div><span class="muted">من ٥٠ إلى ٥٠٠ ضيف</span></div></div>
+<div class="f" id="fGuests"><span class="lb">عدد الضيوف</span><div class="gst"><div class="box"><button type="button" data-g="50" aria-label="زيادة"><span data-i="plus"></span></button><input id="guests" type="number" inputmode="numeric" min="50" max="500" step="10" aria-label="عدد الضيوف"><button type="button" data-g="-50" aria-label="نقص"><span data-i="minus"></span></button></div><span class="muted">من 50 إلى 500 ضيف</span></div></div>
 <p class="staffnote" id="staffNote1"></p>
 <div class="f" id="fDate" style="margin-top:22px"><span class="lb">تاريخ الحفلة</span><div class="cal"><div class="hd"><button type="button" class="pv" id="pv" aria-label="الشهر السابق"><span data-i="arrow"></span></button><h3 id="mon"></h3><button type="button" class="nx" id="nx" aria-label="الشهر التالي"><span data-i="arrow"></span></button></div>
 <div class="days" id="days"></div>
@@ -149,16 +149,16 @@
 </div>
 
 <div data-s="3" class="hide">
-<h2>راجع حجزك وأكده</h2><p class="sub" id="sub3">نرسل طلبك، ويتصل فيك فريقنا لتأكيد التفاصيل ودفع التأمين ١٠٠ د.ك لتثبيت الموعد.</p>
+<h2>راجع حجزك وأكده</h2><p class="sub" id="sub3">نرسل طلبك، ويتصل فيك فريقنا لتأكيد التفاصيل ودفع التأمين 100 د.ك لتثبيت الموعد.</p>
 <div class="staffbox" id="staffBox"><div class="ic sm"><span data-i="team"></span></div><div class="st-t"><b>فريق الخدمة</b><p id="staffNote3"></p>
-<div class="xrow"><span>تبي بنت إضافية؟ <span class="muted" id="xPrice">كل وحدة ٣٠ د.ك</span></span><div class="xstep"><button type="button" data-x="1" aria-label="زيادة"><span data-i="plus"></span></button><b id="xN">٠</b><button type="button" data-x="-1" aria-label="نقص"><span data-i="minus"></span></button></div></div></div></div>
-<label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>أوافق على <button type="button" class="lnk" data-pol="pTerms">الشروط والأحكام</button> و<button type="button" class="lnk" data-pol="pCancel">سياسة الإلغاء</button><span id="agreeCov">، وأعرف إن ١.٥٠٠ د.ك تنخصم من التأمين عن كل غطاء تالف أو مفقود</span>.</span></label>
+<div class="xrow"><span>تبي بنت إضافية؟ <span class="muted" id="xPrice">كل وحدة 30 د.ك</span></span><div class="xstep"><button type="button" data-x="1" aria-label="زيادة"><span data-i="plus"></span></button><b id="xN">0</b><button type="button" data-x="-1" aria-label="نقص"><span data-i="minus"></span></button></div></div></div></div>
+<label class="agree" id="fAgree"><input type="checkbox" id="agree"><span>أوافق على <button type="button" class="lnk" data-pol="pTerms">الشروط والأحكام</button> و<button type="button" class="lnk" data-pol="pCancel">سياسة الإلغاء</button><span id="agreeCov">، وأعرف إن 1.500 د.ك تنخصم من التأمين عن كل غطاء تالف أو مفقود</span>.</span></label>
 <div class="pol" id="pTerms"><div class="ph"><b>الشروط والأحكام</b><button type="button" class="x" aria-label="إغلاق"><span data-i="x"></span></button></div>
-<p><b>الحجز والتأمين:</b> يثبت الموعد كحجز مبدئي بعد دفع تأمين ١٠٠ د.ك. التأمين يرجع يوم العمل التالي للحفلة، كامل أو بعد خصم ١.٥٠٠ د.ك عن كل غطاء تالف أو مفقود.</p>
-<p><b>الدفع:</b> المبلغ كامل يُدفع قبل الحفلة بـ ٧ أيام عن طريق رابط الدفع، وبعدها يتأكد الحجز.</p>
-<p><b>يوم الحفلة:</b> يكون الفريق في مكان الحفلة الساعة ٧:٣٠ مساءً إلى نهاية الحفل. قائمة الاستثناء تُرسل في أي وقت قبل الحفلة.</p></div>
+<p><b>الحجز والتأمين:</b> يثبت الموعد كحجز مبدئي بعد دفع تأمين 100 د.ك. التأمين يرجع يوم العمل التالي للحفلة، كامل أو بعد خصم 1.500 د.ك عن كل غطاء تالف أو مفقود.</p>
+<p><b>الدفع:</b> المبلغ كامل يُدفع قبل الحفلة بـ 7 أيام عن طريق رابط الدفع، وبعدها يتأكد الحجز.</p>
+<p><b>يوم الحفلة:</b> يكون الفريق في مكان الحفلة الساعة 7:30 مساءً إلى نهاية الحفل. قائمة الاستثناء تُرسل في أي وقت قبل الحفلة.</p></div>
 <div class="pol" id="pCancel"><div class="ph"><b>سياسة الإلغاء</b><button type="button" class="x" aria-label="إغلاق"><span data-i="x"></span></button></div>
-<ul class="cl"><li>الإلغاء قبل الحفلة بأكثر من ١٤ يوم: يرجع لك التأمين كامل.</li><li>الإلغاء قبل الحفلة من ١٤ إلى ٨ أيام: يرجع لك نص التأمين.</li><li>الإلغاء خلال آخر ٧ أيام قبل الحفلة: ما يرجع التأمين، ويرجع لك باقي المبلغ المدفوع.</li><li>لك تأجيل واحد مجاني لموعد ثاني حسب التوفر.</li></ul></div>
+<ul class="cl"><li>الإلغاء قبل الحفلة بأكثر من 14 يوم: يرجع لك التأمين كامل.</li><li>الإلغاء قبل الحفلة من 14 إلى 8 أيام: يرجع لك نص التأمين.</li><li>الإلغاء خلال آخر 7 أيام قبل الحفلة: ما يرجع التأمين، ويرجع لك باقي المبلغ المدفوع.</li><li>لك تأجيل واحد مجاني لموعد ثاني حسب التوفر.</li></ul></div>
 <div class="alert" id="err"></div>
 <div class="nav"><button class="back" type="button" data-next="2"><span data-i="arrow"></span>رجوع</button><button class="btn g" type="button" id="send">أرسل طلب الحجز <span data-i="arrow"></span></button></div>
 </div>
@@ -169,10 +169,10 @@
 <div class="row" id="rGuests"><span class="muted">عدد الضيوف</span><b id="sGuests">—</b></div>
 <div class="row hide2" id="rInv"><span class="muted">الدعوات الإلكترونية</span><b id="sInv">—</b></div>
 <div class="row"><span class="muted">المكان</span><b id="sVenue">—</b></div>
-<div class="row cov"><span class="muted">وقت الحضور</span><b>٧:٣٠ مساءً</b></div>
+<div class="row cov"><span class="muted">وقت الحضور</span><b>7:30 مساءً</b></div>
 <div class="row cov"><span class="muted">فريق الخدمة</span><b id="sStaff">—</b></div>
 <div class="tot"><div class="row" style="border:0;padding:0 0 6px;align-items:center"><span>الإجمالي</span><span class="big" id="sTotal">—</span></div>
-<div class="row cov" style="border:0;padding:4px 0"><span class="muted">تأمين عند التثبيت (مسترد)</span><b class="gold" id="sDep">١٠٠ د.ك</b></div>
+<div class="row cov" style="border:0;padding:4px 0"><span class="muted">تأمين عند التثبيت (مسترد)</span><b class="gold" id="sDep">100 د.ك</b></div>
 <div class="row" style="border:0;padding:4px 0"><span class="muted" id="lBal">قبل الحفلة بأسبوع</span><b id="sBal">—</b></div></div>
 <div style="display:flex;gap:10px;align-items:center;margin-top:16px;font-size:14px" class="muted cov"><span style="width:22px;height:22px;color:var(--gold)" data-i="shield"></span>التأمين يرجع بعد الحفلة</div><div style="border-top:1px solid var(--sand);margin-top:16px;padding-top:16px"><div style="font-size:14px;font-weight:500;margin-bottom:10px">طرق الدفع</div><div class="pays"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">تقدر <b>تقسط المبلغ مع تالي</b>، أو تدفع مرة وحدة بأبل باي.</p></div></aside>
 </div></div>
@@ -181,17 +181,17 @@
 <div class="badge"><span data-i="check"></span></div>
 <h1 style="font-size:clamp(30px,5vw,42px)" id="dTitle">تم استلام طلب حجزك</h1><p class="muted" style="font-size:18px;margin:6px 0 4px" id="dSum"></p>
 <p class="muted">احتفظ برقم الطلب. فريقنا بيتواصل معك قريباً.</p>
-<div class="main hide" id="payBox" style="margin-top:24px;text-align:center"><h3 style="font-size:22px" id="payH">ادفع تأمين ١٠٠ د.ك لتثبيت موعدك</h3><p class="muted" style="margin:6px 0 18px">بنحولك لصفحة الدفع الآمنة خلال ثواني. التأمين يرجع لك بعد الحفلة.</p><a class="btn g" id="payBtn" href="#">ادفع التأمين الحين <span data-i="arrow"></span></a><div style="margin-top:18px"><div class="pays" style="justify-content:center"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">تقدر <b>تقسط المبلغ مع تالي</b>، أو تدفع مرة وحدة بأبل باي.</p></div></div>
+<div class="main hide" id="payBox" style="margin-top:24px;text-align:center"><h3 style="font-size:22px" id="payH">ادفع تأمين 100 د.ك لتثبيت موعدك</h3><p class="muted" style="margin:6px 0 18px">بنحولك لصفحة الدفع الآمنة خلال ثواني. التأمين يرجع لك بعد الحفلة.</p><a class="btn g" id="payBtn" href="#">ادفع التأمين الحين <span data-i="arrow"></span></a><div style="margin-top:18px"><div class="pays" style="justify-content:center"><span class="pm ap">Apple Pay</span><img src="/assets/img/taly.png" alt="Taly" width="65" height="30"><span class="pm">KNET</span><span class="pm">Visa · Mastercard</span></div><p class="taly">تقدر <b>تقسط المبلغ مع تالي</b>، أو تدفع مرة وحدة بأبل باي.</p></div></div>
 <div class="main" style="text-align:right;margin-top:30px"><h3 style="font-size:22px;margin-bottom:10px">الخطوات الجاية</h3>
-<div id="nxCov"><div class="nx-st"><div class="ic sm"><span data-i="call"></span></div><span>يتصل فيك فريقنا لتأكيد التفاصيل خلال ٢٤ ساعة</span></div>
-<div class="nx-st"><div class="ic sm"><span data-i="shield"></span></div><span>تدفع تأمين ١٠٠ د.ك ويثبت موعدك كحجز مبدئي</span></div>
+<div id="nxCov"><div class="nx-st"><div class="ic sm"><span data-i="call"></span></div><span>يتصل فيك فريقنا لتأكيد التفاصيل خلال 24 ساعة</span></div>
+<div class="nx-st"><div class="ic sm"><span data-i="shield"></span></div><span>تدفع تأمين 100 د.ك ويثبت موعدك كحجز مبدئي</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="list"></span></div><span>أرسل لنا قائمة الاستثناء في أي وقت قبل الحفلة</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="card"></span></div><span>قبل الحفلة بأسبوع يوصلك رابط دفع المبلغ</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="refund"></span></div><span>بعد الحفلة يرجع لك التأمين يوم العمل التالي</span></div></div>
 <div id="nxInv" class="hide2"><div class="nx-st"><div class="ic sm"><span data-i="card"></span></div><span>تدفع المبلغ ويتأكد طلبك</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="users"></span></div><span>تدخل حسابي برقمك وتفتح صفحة الدعوات</span></div>
 <div class="nx-st"><div class="ic sm"><span data-i="star"></span></div><span>تصمم البطاقة أو ترفع تصميمك، وتضيف ضيوفك أو تخلي الأهل يضيفون</span></div>
-<div class="nx-st"><div class="ic sm"><span data-i="whats"></span></div><span>نرسل الدعوات بالواتساب قبل المناسبة بـ ١٢ يوم، ونتابع الردود والتذكيرات</span></div></div>
+<div class="nx-st"><div class="ic sm"><span data-i="whats"></span></div><span>نرسل الدعوات بالواتساب قبل المناسبة بـ 12 يوم، ونتابع الردود والتذكيرات</span></div></div>
 <div style="display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap"><a class="btn k hide" data-c="whatsapp" target="_blank" rel="noopener">تواصل واتساب <span data-i="arrow"></span></a><a class="btn o" href="/">الرئيسية</a></div></div>
 </div>
 </div></div>
@@ -245,7 +245,7 @@
     [$('fGuests'),$('staffNote1'),$('fType'),$('fDress'),$('staffBox'),$('agreeCov'),$('rGuests')].forEach(x=>x.classList.toggle('hide2',onlyInv()));
     document.querySelectorAll('.cov').forEach(x=>x.classList.toggle('hide2',onlyInv()));
     $('rInv').classList.toggle('hide2',!withInv());
-    $('sub3').textContent=onlyInv()?'نرسل طلبك وتدفع المبلغ كامل أونلاين، وبعدها تجهز دعواتك من حسابي.':'نرسل طلبك، ويتصل فيك فريقنا لتأكيد التفاصيل ودفع التأمين ١٠٠ د.ك لتثبيت الموعد.';
+    $('sub3').textContent=onlyInv()?'نرسل طلبك وتدفع المبلغ كامل أونلاين، وبعدها تجهز دعواتك من حسابي.':'نرسل طلبك، ويتصل فيك فريقنا لتأكيد التفاصيل ودفع التأمين 100 د.ك لتثبيت الموعد.';
     $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
     $('sub1').textContent=onlyInv()?'اختر تاريخ المناسبة وعدد المدعوين.':'الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.';
     renderCal();summary();quote();}

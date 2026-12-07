@@ -25,7 +25,7 @@
 <div class="f" style="text-align:right"><label for="phone">رقم الموبايل</label><div class="ph"><span>+965</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
 <button class="btn g" type="submit">أرسل الرمز على الواتساب <span data-i="arrow"></span></button>
 <div class="err" id="e1" role="alert"></div>
-<p class="small">بنرسل لك رمز من ٦ أرقام على الواتساب. ما تحتاج كلمة سر.</p>
+<p class="small">بنرسل لك رمز من 6 أرقام على الواتساب. ما تحتاج كلمة سر.</p>
 </form>
 <form id="s3" class="hide" novalidate>
 <div class="f" style="text-align:right"><label for="email">الإيميل</label><input class="in" id="email" type="email" autocomplete="username" dir="ltr" placeholder="name@example.com" required></div>
@@ -45,7 +45,7 @@
 <div class="f" style="text-align:right;margin-top:14px"><label for="nPhone">رقم الموبايل</label><div class="ph"><span>+965</span><input id="nPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="12" placeholder="XXXX XXXX" required></div></div>
 <div class="f" style="text-align:right;margin-top:14px"><label for="nEmail">الإيميل</label><input class="in" id="nEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></div>
 <div class="f" style="text-align:right;margin-top:14px"><label for="nBirth">تاريخ الميلاد</label><input class="in" id="nBirth" type="date" required></div>
-<div class="f" style="text-align:right;margin-top:14px"><label for="nPw">كلمة السر <span class="muted" style="font-weight:300">(٨ أحرف أو أكثر)</span></label><input class="in" id="nPw" type="password" autocomplete="new-password" dir="ltr" minlength="8" required></div>
+<div class="f" style="text-align:right;margin-top:14px"><label for="nPw">كلمة السر <span class="muted" style="font-weight:300">(8 أحرف أو أكثر)</span></label><input class="in" id="nPw" type="password" autocomplete="new-password" dir="ltr" minlength="8" required></div>
 <button class="btn g" type="submit">سجّل وادخل <span data-i="arrow"></span></button>
 <div class="err" id="e4" role="alert"></div>
 <p class="small">عندك حساب؟ <a class="gold" href="#" id="toLogin">تسجيل الدخول</a></p>
@@ -53,11 +53,11 @@
 <form class="auth hide" id="s2" novalidate>
 <div class="badge" style="background:#fff;border:1.5px solid var(--gold)"><span data-i="whats"></span></div>
 <h1>اكتب الرمز</h1><p class="sub">أرسلنا رمز الدخول على الواتساب للرقم<br><b dir="ltr" id="shown" style="color:var(--black)"></b> · <a class="gold" href="#" id="chg">تغيير الرقم</a></p>
-<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="الرقم ١"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٢"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٣"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٤"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٥"><input inputmode="numeric" maxlength="1" aria-label="الرقم ٦"></div>
+<div class="code" id="code"><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="الرقم 1"><input inputmode="numeric" maxlength="1" aria-label="الرقم 2"><input inputmode="numeric" maxlength="1" aria-label="الرقم 3"><input inputmode="numeric" maxlength="1" aria-label="الرقم 4"><input inputmode="numeric" maxlength="1" aria-label="الرقم 5"><input inputmode="numeric" maxlength="1" aria-label="الرقم 6"></div>
 <button class="btn k" type="submit">دخول <span data-i="arrow"></span></button>
 <div class="err" id="e2" role="alert"></div>
 <p class="small" id="again"></p>
-<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin-top:6px;color:var(--muted);font-weight:300"><input type="checkbox" id="remember" checked style="accent-color:#0E0E0E;width:17px;height:17px">خلني مسجل على هالجهاز ٣٠ يوم</label>
+<label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin-top:6px;color:var(--muted);font-weight:300"><input type="checkbox" id="remember" checked style="accent-color:#0E0E0E;width:17px;height:17px">خلني مسجل على هالجهاز 30 يوم</label>
 </form>
 </div></main>
 <script src="/assets/js/site.js"></script>
@@ -126,10 +126,10 @@ $('s4').addEventListener('submit',async(e)=>{
   const d={name:(first+' '+last).trim(),phone:digits($('nPhone').value),email:$('nEmail').value.trim(),birthdate:$('nBirth').value,password:$('nPw').value};
   if(first.length<2)return E.textContent='اكتب اسمك الأول.';
   if(last.length<2)return E.textContent='اكتب اسم العائلة.';
-  if(!/^[124569]\d{7}$/.test(d.phone.slice(-8))||d.phone.length<8)return E.textContent='اكتب رقم موبايل كويتي من ٨ أرقام.';
+  if(!/^[124569]\d{7}$/.test(d.phone.slice(-8))||d.phone.length<8)return E.textContent='اكتب رقم موبايل كويتي من 8 أرقام.';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))return E.textContent='اكتب إيميل صحيح.';
   if(!d.birthdate)return E.textContent='اختر تاريخ الميلاد.';
-  if(d.password.length<8)return E.textContent='كلمة السر لازم تكون ٨ أحرف أو أكثر.';
+  if(d.password.length<8)return E.textContent='كلمة السر لازم تكون 8 أحرف أو أكثر.';
   busy($('s4'),true);
   try{const r=await ACC.api('signup',d);lastSignup=d;mode='signup';toCode(r,'s4');}
   catch(err){E.innerHTML=ACC.esc(err.message)+(err.code==='exists'?'<div class="exb"><a class="btn o sm" href="#" id="goWa">ادخل بالواتساب</a><a class="btn o sm" href="https://www.cavaraty.com/web/reset_password?login='+encodeURIComponent(d.email)+'" target="_blank" rel="noopener">نسيت كلمة السر</a></div>':'');

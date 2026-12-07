@@ -1,7 +1,7 @@
 // Shared helpers for the e-invitation pages (host, guest, family helper, door scanner). Arabic only.
 (function () {
   const AR = '٠١٢٣٤٥٦٧٨٩';
-  const ar = (v) => String(v == null ? '' : v).replace(/\d/g, (d) => AR[d]);
+  const ar = (v) => String(v == null ? '' : v); // English digits everywhere (Ali, 7 Dec 2026)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const IV = window.IV = {
     ar, esc,

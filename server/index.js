@@ -287,7 +287,7 @@ async function handleAccount(req, res, p) {
   if (req.method === 'POST' && p === '/api/account/start') {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone);
-    if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من ٨ أرقام.' });
+    if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من 8 أرقام.' });
     if (tooMany(phone, 'otp-phone', 5) || siteBusy('otp')) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     try { const r = await dash('POST', '/login/start', { phone }, 15000, { 'X-Client-IP': ip }); console.log('login/start ok', phone.slice(0, 5) + '***', JSON.stringify(r).slice(0, 200)); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
     catch (e) { return accErr(res, e); }
