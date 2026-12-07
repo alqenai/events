@@ -9,18 +9,22 @@
     html, body { height: 100%; margin: 0; }
     body {
       display: grid; place-items: center; text-align: center;
-      background: #faf7f2; color: #2b2420;
-      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: #ffffff; color: #111111;
+      font-family: Georgia, "Times New Roman", serif;
     }
-    h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: 0; letter-spacing: 1px; }
-    h1 span { color: #b08d57; }
-    p { color: #7a6f66; font-size: 1.2rem; margin: 14px 0 0; }
+    main { padding: 24px; }
+    img { width: min(560px, 82vw); height: auto; display: block; margin: 0 auto; }
+    p {
+      margin: 48px 0 0; font-size: clamp(1rem, 2.4vw, 1.3rem);
+      letter-spacing: .45em; text-transform: uppercase; color: #b8934f;
+    }
+    p span { display: block; margin-top: 10px; letter-spacing: 0; color: #111111; font-family: Tahoma, sans-serif; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Cavaraty <span>Events</span></h1>
-    <p>Coming Soon · قريباً</p>
+    <img src="/logo.png" alt="Cavaraty Events">
+    <p>Coming Soon<span>قريباً</span></p>
   </main>
 </body>
 </html>
