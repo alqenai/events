@@ -59,6 +59,7 @@ function render(){
    <div class="box"><b>${ar(s.waiting)}</b><span>ما ردوا للحين</span></div>
    <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
+  h+=sendBox();
   const tabs=[['guests','الضيوف والردود',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','مواعيد الرسائل',0,'clock'],['door','يوم الحفلة',0,'qr'],['log','سجل الواتساب',0,'whats']];
   h+=`<nav class="iv-tabs" aria-label="أقسام الدعوات">${tabs.map(([k,t,n,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}><span class="ti"><span data-i="${i}"></span></span>${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</nav>`;
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
@@ -66,6 +67,40 @@ function render(){
   app.innerHTML=h;fillIcons(app);
   if(tab==='card'&&draft.mode!=='upload') drawCard();
 }
+/* progress bar while invitations go out (Ali, 7 Dec): one message about every 10 seconds, paused at quiet hours */
+/* how long n messages take, rounded up with room to spare (Ali: tell them before they confirm) */
+function dur(n){const m=Math.max(5,Math.ceil(n*10*1.4/60/5)*5),h=Math.floor(m/60),r=m%60;const mm=(x)=>x===1?'دقيقة':x===2?'دقيقتين':x<=10?x+' دقايق':x+' دقيقة';const hh=(x)=>x===1?'ساعة':x===2?'ساعتين':x<=10?x+' ساعات':x+' ساعة';return h?hh(h)+(r?' و'+mm(r):''):mm(m);}
+/* confirmation before sending, in the site's look, with how long it takes (Ali, 7 Dec) */
+function askSend(o){return new Promise((done)=>{
+  const w=document.createElement('div');w.className='ask-m';
+  w.innerHTML=`<div class="ask" role="dialog" aria-modal="true"><button class="x" aria-label="إغلاق">✕</button>
+   <span class="ic"><i data-i="${o.late?'info':'clock'}"></i></span><h3>${o.title}</h3>
+   ${o.warn?`<p class="warn">${o.warn}</p>`:''}
+   <div class="eta"><small>الوقت المتوقع لإرسال الكل</small><b>${dur(o.n)}</b><small>تقريباً، وممكن أقل</small></div>
+   <div class="rows"><div><span>عدد الرسائل</span><b>${o.n}</b></div><div><span>${o.late?'يوقف':'وقت الهدوء'}</span><b>${o.late?'الساعة 12 بالليل، ويكمل 9 الصبح':'ما نرسل من 10 بالليل إلى 9 الصبح'}</b></div></div>
+   ${o.note?`<p class="muted nt">${o.note}</p>`:''}
+   <div class="bt"><button class="btn g" data-y>${o.ok}</button><button class="btn o" data-n>رجوع</button></div></div>`;
+  const end=(v)=>{w.remove();done(v);};
+  w.addEventListener('click',(e)=>{if(e.target===w||e.target.closest('.x,[data-n]'))end(false);else if(e.target.closest('[data-y]'))end(true);});
+  document.body.appendChild(w);fillIcons(w);
+});}
+function ago(ts){const s=Math.max(1,Math.round((Date.now()-ts)/1000));const m=Math.round(s/60),u=(n,a,b)=>n>=3&&n<=10?a:b;return s<60?`قبل ${s} ${u(s,'ثواني','ثانية')}`:s<3600?`قبل ${m} ${u(m,'دقايق','دقيقة')}`:IV.when(ts);}
+function sendBox(){
+  const p=V.sending;if(!p||!p.total)return '<div id="sendp"></div>';
+  const pc=Math.round((p.sent+p.failed)/p.total*100),w=(n)=>(n/p.total*100).toFixed(2)+'%';
+  const head=p.done?['done','خلص إرسال الدعوات','']:p.quiet?['off','الإرسال متوقف وقت الهدوء',p.canLate&&V.editable?`<button class="btn o sm" data-latego>أرسل الحين</button>`:`يكمل الساعة <b>9:00 الصبح</b>`]:['on','جاري إرسال الدعوات',`باقي تقريباً <b>${p.etaMin} ${p.etaMin===1?'دقيقة':p.etaMin===2?'دقيقتين':p.etaMin<=10?'دقايق':'دقيقة'}</b>`];
+  const foot=p.quiet?(p.hard?'من 12 بالليل إلى 6 الصبح ما نرسل أبداً، ويكمل الإرسال الساعة 9 الصبح':'ما نرسل من 10 بالليل إلى 9 الصبح عشان ما نزعج الضيوف، إلا إذا ضغطت "أرسل الحين"'):p.late&&!p.done?'اخترت الإرسال وقت الهدوء: يوقف الساعة 12 بالليل ويكمل الصبح':p.lastAt?`آخر رسالة: ${esc(p.lastName)}، ${ago(p.lastAt)}`:'';
+  return `<div id="sendp" class="box sendp ${head[0]}">
+   <div class="sp-h"><div><span class="dot"></span><b>${head[1]}</b></div><span class="muted">${head[2]}</span></div>
+   <div class="sp-n"><b>${p.sent+p.failed}</b><span class="muted">من ${p.total} رسالة</span><em>${pc}%</em></div>
+   <div class="sp-bar"><i style="width:${w(p.sent)}"></i>${p.failed?`<i class="fl" style="width:${w(p.failed)}"></i>`:''}</div>
+   <div class="sp-f"><span><i class="lg"></i>انرسلت ${p.sent}</span>${p.failed?`<span><i class="lg fl"></i>ما وصلت ${p.failed}</span>`:''}${p.left?`<span><i class="lg l"></i>باقي ${p.left}</span>`:''}<span class="muted sp-last">${foot}</span></div></div>`;
+}
+/* refresh only the bar every 15 seconds while sending, so nothing the host is typing is lost */
+setInterval(async()=>{
+  if(!V||!V.sending||V.sending.done||document.hidden||busy)return;
+  try{const r=await IV.api('host',null,{id});V.sending=r.sending;V.stats=r.stats;V.log=r.log;const el=document.getElementById('sendp');if(el)el.outerHTML=sendBox();}catch(e){}
+},15000);
 function setup(){
   const st=[[!!V.event.title,'اكتب اسم المناسبة','card'],[V.card.approved,'صمم البطاقة أو ارفعها واعتمدها','card'],[V.guests.some(g=>g.state!=='reserve'),'أضف الضيوف (أو خل الأهل يضيفون)','guests'],[V.paid!==false,'ادفع قيمة الدعوات كاملة','pay']];
   const ready=st.every(x=>x[0]);
@@ -194,11 +229,12 @@ async function approveCard(){
 function schedule(){
   const sc=V.schedule,ed=V.editable;
   let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ الحفلة، وتقدر تعدلها</small></h3><div class="steps">`;
+  h+=`<p class="muted ntf-hint"><span class="chk-d">✓</span> نبّهني: توصلك رسالة واتساب لما يبدأ إرسال هالرسالة ولما يخلص، مع تقرير. شغالة على الدعوات من البداية.</p>`;
   sc.steps.forEach((s,i)=>{
     const [t,d]=STEP[s.key];
     h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5>${t}</h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
      <div>${s.key==='r1'?`<span class="muted" style="font-size:13px">بعد ${ar(s.after)} أيام من الدعوة</span>`:`<input type="datetime-local" data-at="${s.key}" value="${kwIn(s.at)}" ${ed?'':'disabled'}>`}</div>
-     <label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label>
+     <div class="chks"><label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label><label class="chk ntf" title="توصلك رسالة واتساب لما يبدأ إرسالها ولما يخلص"><input type="checkbox" data-ntf="${s.key}" ${s.notify?'checked':''} ${ed&&s.on?'':'disabled'}>نبّهني</label></div>
      <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?`<button class="sn" data-now="${s.key}">أرسل الحين</button>`:''}</div></div>`;
   });
   h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
@@ -281,7 +317,10 @@ app.addEventListener('click',async(e)=>{
   if(d.lf){lf=d.lf;lmax=20;reLog();return;}
   if(d.lk){lk=d.lk;lf='all';lmax=20;reLog();return;}
   if(d.lmore!==undefined){lmax+=50;reLog();return;}
-  if(d.start!==undefined){if(confirmBox('نبدأ الإرسال؟ الدعوات بتنرسل حسب المواعيد.'))act('start',{},'بدأ الإرسال ✓');return;}
+  if(d.latego!==undefined){const h=(new Date(Date.now()+3*3600000)).getUTCHours(),n=(V.sending&&V.sending.left)||0;
+    if(await askSend({late:true,n,title:'متأكد تبي ترسل الحين؟',warn:`الساعة ${h>=12?'بعد 10 بالليل':'قبل 9 الصبح'}، والرسائل ممكن تزعج الضيوف.`,ok:'إيه، أرسل الحين'}))act('lateOk',{},'يبدأ الإرسال خلال دقايق ✓');return;}
+  if(d.start!==undefined){const n=V.guests.filter(g=>g.state==='ready').length;
+    if(await askSend({n,title:'نبدأ إرسال الدعوات؟',ok:'أكد وابدأ الإرسال',note:`أول رسالة ${IV.when(V.schedule.steps[0].at)}، وبعدها التذكيرات حسب المواعيد.`}))act('start',{},'بدأ الإرسال ✓');return;}
   if(d.pause!==undefined){act('pause',{},'وقف الإرسال');return;}
   if(d.appr){act('approveGuests',{yes:true},'تمت الموافقة ✓');return;}
   if(d.ok){act('approveGuests',{ids:[d.ok],yes:true},'تمت الموافقة ✓');return;}
@@ -323,6 +362,7 @@ app.addEventListener('change',async(e)=>{
   if(d.rev){act('editDelegate',{id:d.rev,review:t.checked},'انحفظ ✓');return;}
   if(d.t){draft.fields[d.t]=t.checked;drawCard();return;}
   if(d.on){act('schedule',{steps:{[d.on]:{on:t.checked}}},'انحفظ ✓');return;}
+  if(d.ntf){act('schedule',{steps:{[d.ntf]:{notify:t.checked}}},t.checked?'بنرسل لك تنبيه ببداية ونهاية الإرسال ✓':'انحفظ ✓');return;}
   if(d.at){act('schedule',{steps:{[d.at]:{at:kwOut(t.value)}}},'انحفظ ✓');return;}
   if(t.id==='rd'){act('schedule',{rsvpDays:+t.value},'انحفظ ✓');return;}
   if(t.id==='ra'){act('schedule',{reserveAuto:t.checked},'انحفظ ✓');return;}
