@@ -452,7 +452,7 @@ async function handleInv(req, res, url) {
 }
 /* a card picture from the dashboard (WhatsApp fetches it for the invite's header) */
 async function cardPic(res, name) {
-  if (!/^[cp][A-Za-z0-9_-]{8,20}\.(jpg|png|webp)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
+  if (!/^([cpqs][A-Za-z0-9_-]{8,20}\.(jpg|png|webp)|g[A-Za-z0-9_-]{8,40}\.png)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
   try {
     const r = await fetch(config.dashboardApiUrl + '/invites/card?f=' + name, { headers: { 'X-Api-Key': config.dashboardApiKey }, signal: AbortSignal.timeout(15000) });
     if (!r.ok) { res.writeHead(404); return res.end(); }

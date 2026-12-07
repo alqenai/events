@@ -46,7 +46,8 @@
   }
   // the guest's QR on a white rounded square (entry pass); needs vendor/qrcode.js on the page
   function qrBox(ctx, code, cx, y, size) {
-    const pad = size * 0.07, r = size * 0.08, x = cx - size / 2;
+    const pad = size * 0.07, r = size * 0.08, x = cx - size / 2, cw = ctx.canvas.width, ch = ctx.canvas.height;
+    ctx.canvas._qr = { x: cx / cw, y: (y + size / 2) / ch, s: size / cw };
     ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, size, size, r) : ctx.rect(x, y, size, size); ctx.fill();
     if (window.qrcode && code) {
       const q = window.qrcode(0, 'M'); q.addData(String(code)); q.make();

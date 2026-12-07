@@ -166,3 +166,11 @@
 .steps h5 .pv:hover{color:var(--gold)}.steps h5 .pv:hover svg{background:var(--gold);stroke:#fff;border-color:var(--gold)}
 .wa-b.pvb{align-self:flex-start;max-width:92%}
 .pv-n{align-self:center;text-align:center;color:#6F675C;font-size:12.5px;margin:10px 0 0;max-width:280px}
+/* entry pass card (Ali, 7 Dec): preview tabs, QR square on an uploaded card */
+.pv-t{justify-content:center;margin:0 0 10px}
+.qpos{position:relative;container-type:inline-size}
+.qpos img{width:100%;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.12);display:block}
+.qbox{position:absolute;aspect-ratio:1;border:2px dashed var(--gold);background:rgba(255,255,255,.85);border-radius:8px;display:grid;place-items:center;color:var(--gold);font-size:12px;font-family:Cinzel,serif;cursor:grab;touch-action:none}
+.pass-up{margin-top:22px;padding-top:18px;border-top:1px solid var(--line,#e8e2d6)}
+.pass-up h4{font-family:'El Messiri';font-size:18px;margin:0 0 4px}
+.theme-up{margin:0 0 18px}
