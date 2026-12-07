@@ -125,12 +125,9 @@ footer.site .fdiv img{height:13px;opacity:.8}
   .ic{width:56px;height:56px}.ic>span{width:30px;height:30px}
   .card{padding:22px}
 }
-<<<<<<< HEAD
 .mine{display:flex;gap:6px;align-items:center;font-size:15px}.mine>span{width:18px;height:18px;display:block;color:var(--gold)}.mine:hover,.mine.on{color:var(--gold)}
-=======
 .pays{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pays .pm{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--sand);background:#fff;font-size:13px;font-weight:500;direction:ltr;white-space:nowrap}
 .pays .pm.ap{background:#000;color:#fff;border-color:#000}
 .pays img{height:30px;width:auto;display:block}
 .taly{font-size:14px;color:var(--muted);margin-top:10px}.taly b{color:var(--black);font-weight:500}
->>>>>>> origin/main
