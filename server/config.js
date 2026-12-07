@@ -2,7 +2,7 @@
 module.exports = {
   port: Number(process.env.PORT) || 3000,
   dashboardApiUrl: (process.env.DASHBOARD_API_URL || '').replace(/\/$/, ''),
-  dashboardApiKey: process.env.DASHBOARD_API_KEY || '',
+  dashboardApiKey: process.env.EVENTS_API_KEY || '',
 
   // Placeholder packages by guest count. Prices/staff are TBD until Ali shares details;
   // eventually these should come from the dashboard API.

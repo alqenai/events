@@ -79,7 +79,6 @@ async function handleApi(req, res, url) {
       name: String(body.name).trim(),
       phone: String(body.phone).replace(/\s/g, ''),
       notes: body.notes ? String(body.notes).slice(0, 1000) : '',
-      source: 'events.cavaraty.com',
     };
     try {
       const r = await fetch(`${config.dashboardApiUrl}/bookings`, {
@@ -88,7 +87,7 @@ async function handleApi(req, res, url) {
         body: JSON.stringify(booking),
       });
       const data = await r.json().catch(() => ({}));
-      return sendJson(res, r.ok ? 201 : 502, r.ok ? data : { error: 'backend_error' });
+      return sendJson(res, r.ok ? 201 : 502, r.ok ? data : { error: 'backend_error', detail: data.error && data.error.message });
     } catch (e) {
       console.error('booking forward failed', e.message);
       return sendJson(res, 502, { error: 'backend_unreachable' });
