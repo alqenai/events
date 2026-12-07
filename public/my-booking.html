@@ -41,7 +41,7 @@ function render(){
   ${ed?`<form class="addrow" id="exf"><input class="in" id="exn" maxlength="80" placeholder="اكتب اسم الضيف"><button class="btn k sm" type="submit">إضافة <span data-i="plus" style="width:16px;height:16px"></span></button></form>`:''}
   <p class="muted" style="font-size:14px;margin:12px 0 0">هالضيوف ياخذون ملصق خاص وما تنغطى كاميرات هواتفهم. <span class="saved" id="exs"></span></p></div>`;
   h+=`<div class="box"><h3>لون فستان الموظفات <small>${ed?'تقدر تغيره إلى يوم الحفلة':''} <span class="saved" id="drs"></span></small></h3>
-  <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>`;
+  <div class="dress${ed?'':' ro'}">${ACC.DRESS.map(([c,n,l])=>`<button type="button" data-dress="${n}" class="${b.dress===n?'on':''}"${ed?'':' disabled'}><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>`;
   h+=`<div class="box"><h3>تفاصيل الحفلة <small>للتعديل <a class="gold" data-c="whatsapp" target="_blank" rel="noopener">كلمنا واتساب</a></small></h3>
   <div class="kv"><span class="muted">التاريخ</span><b>${ACC.shortDate(b.date)} · ${ACC.time(b.time)}</b></div>
   <div class="kv"><span class="muted">المكان</span><b>${esc(ACC.venue(b))}</b></div>
