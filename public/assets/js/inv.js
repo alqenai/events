@@ -102,7 +102,7 @@
           const ok = IV.phoneOk(IV.cleanPhone(g.phone)) && !g.unsure;
           return `<tr class="${ok ? '' : 'rv-x'}"><td class="muted">${ar(i + 1)}</td><td><input class="in" data-rv="${i}" data-k="name" value="${esc(g.name)}"></td>
           <td><input class="in" dir="ltr" data-rv="${i}" data-k="phone" value="${esc(String(g.phone).replace(/^965(?=\d{8}$)/, ''))}">${ok ? '' : `<small class="rv-bad">${g.unsure ? 'الرقم مو واضح بالصورة، تأكد منه' : 'الرقم ناقص أو غلط'}</small>`}</td>
-          <td><input class="in" type="number" min="1" max="20" data-rv="${i}" data-k="allowed" value="${g.allowed}" style="width:70px"></td><td><button type="button" class="rv-del" data-rvdel="${i}" title="حذف">✕</button></td></tr>`;
+          <td><input class="in" type="number" min="1" max="20" data-rv="${i}" data-k="allowed" value="${esc(g.allowed)}" style="width:70px"></td><td><button type="button" class="rv-del" data-rvdel="${i}" title="حذف">✕</button></td></tr>`;
         }).join('')}</tbody></table>
         <div class="rv-b"><button type="button" class="btn k sm" data-rvok>تأكيد الإضافة (${ar(rows.length)})</button><button type="button" class="btn o sm" data-rvno>رجوع</button></div></div>`;
       };
