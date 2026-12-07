@@ -77,7 +77,7 @@ function build(b, now) {
     schedule: {
       rsvpBy, rsvpDays: 7, lateMode: 'now', reserveAuto: true, summary: true, started: started ? plan.invite - DAY : 0,
       steps: [
-        { key: 'invite', at: plan.invite, on: true, done: n((g) => g.sent.invite), to: n((g) => g.state === 'ready') },
+        { key: 'invite', notify: true, at: plan.invite, on: true, done: n((g) => g.sent.invite), to: n((g) => g.state === 'ready') },
         { key: 'r1', after: 2, on: true, done: n((g) => g.sent.r1), to: 0 },
         { key: 'r2', at: plan.r2, on: true, done: doneIf(plan.r2, (g) => g.state === 'invited'), to: plan.r2 < now ? 0 : n((g) => g.state === 'invited') },
         { key: 'pass', at: plan.pass, on: true, done: n((g) => g.sent.pass), to: n((g) => g.state === 'yes' && !g.sent.pass) },

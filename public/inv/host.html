@@ -229,11 +229,12 @@ async function approveCard(){
 function schedule(){
   const sc=V.schedule,ed=V.editable;
   let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ الحفلة، وتقدر تعدلها</small></h3><div class="steps">`;
+  h+=`<p class="muted ntf-hint"><span class="chk-d">✓</span> نبّهني: توصلك رسالة واتساب لما يبدأ إرسال هالرسالة ولما يخلص، مع تقرير. شغالة على الدعوات من البداية.</p>`;
   sc.steps.forEach((s,i)=>{
     const [t,d]=STEP[s.key];
     h+=`<div class="st"><span class="ic" style="width:36px;height:36px;font-family:Cinzel">${ar(i+1)}</span><div><h5>${t}</h5><span class="muted" style="font-size:13px">${d}</span><br><small class="muted">انرسلت: ${ar(s.done)}${s.to!=null?' · الباقي: '+ar(s.to):''}</small></div>
      <div>${s.key==='r1'?`<span class="muted" style="font-size:13px">بعد ${ar(s.after)} أيام من الدعوة</span>`:`<input type="datetime-local" data-at="${s.key}" value="${kwIn(s.at)}" ${ed?'':'disabled'}>`}</div>
-     <label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label>
+     <div class="chks"><label class="chk"><input type="checkbox" data-on="${s.key}" ${s.on?'checked':''} ${ed?'':'disabled'}>${s.on?'شغالة':'موقفة'}</label><label class="chk ntf" title="توصلك رسالة واتساب لما يبدأ إرسالها ولما يخلص"><input type="checkbox" data-ntf="${s.key}" ${s.notify?'checked':''} ${ed&&s.on?'':'disabled'}>نبّهني</label></div>
      <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?`<button class="sn" data-now="${s.key}">أرسل الحين</button>`:''}</div></div>`;
   });
   h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
@@ -354,6 +355,7 @@ app.addEventListener('change',async(e)=>{
   if(d.rev){act('editDelegate',{id:d.rev,review:t.checked},'انحفظ ✓');return;}
   if(d.t){draft.fields[d.t]=t.checked;drawCard();return;}
   if(d.on){act('schedule',{steps:{[d.on]:{on:t.checked}}},'انحفظ ✓');return;}
+  if(d.ntf){act('schedule',{steps:{[d.ntf]:{notify:t.checked}}},t.checked?'بنرسل لك تنبيه ببداية ونهاية الإرسال ✓':'انحفظ ✓');return;}
   if(d.at){act('schedule',{steps:{[d.at]:{at:kwOut(t.value)}}},'انحفظ ✓');return;}
   if(t.id==='rd'){act('schedule',{rsvpDays:+t.value},'انحفظ ✓');return;}
   if(t.id==='ra'){act('schedule',{reserveAuto:t.checked},'انحفظ ✓');return;}
