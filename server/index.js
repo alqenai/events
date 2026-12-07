@@ -189,14 +189,30 @@ function safePayUrl(u) {
   try { const x = new URL(String(u || '')); return x.protocol === 'https:' && /(^|\.)cavaraty\.com$/.test(x.hostname) ? x.href : ''; } catch { return ''; }
 }
 
-/* simple per-IP limit for booking posts */
+/* simple sliding-window limits (per IP, per link, and site-wide); old entries are dropped every 10 minutes so the
+   map can't grow without end */
 const hits = new Map();
-function tooMany(ip, kind = 'book', max = 10) {
-  const key = kind + ':' + ip, now = Date.now(), list = (hits.get(key) || []).filter((t) => now - t < 3600000);
+function tooMany(ip, kind = 'book', max = 10, windowMs = 3600000) {
+  const key = kind + ':' + ip, now = Date.now(), list = (hits.get(key) || []).filter((t) => now - t < windowMs);
   list.push(now); hits.set(key, list);
   return list.length > max;
 }
-const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+setInterval(() => { const now = Date.now(); for (const [k, l] of hits) { if (!l.length || now - l[l.length - 1] > 86400000) hits.delete(k); } }, 600000).unref();
+/* site-wide ceilings: they hold even when someone fakes their address, so nobody can flood Odoo with quotations or
+   make us send WhatsApp codes to thousands of numbers */
+const GLOBAL = { book: 60, otp: 150, photo: 200 };
+const siteBusy = (kind) => tooMany('*', 'all-' + kind, GLOBAL[kind]);
+const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64);
+/* a picture sent to be read: only JPG/PNG/WEBP, base64, at most ~6 MB, and the bytes must really be that picture */
+function photoOk(v) {
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
+  if (!m || m[2].length > 6.5 * 1024 * 1024 || m[2].length < 200) return false;
+  const h = Buffer.from(m[2].slice(0, 24), 'base64');
+  if (m[1] === 'jpeg') return h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff;
+  if (m[1] === 'png') return h.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  return h.slice(0, 4).toString('latin1') === 'RIFF' && h.slice(8, 12).toString('latin1') === 'WEBP';
+}
+const plain = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
 /* ---------- customer account ("حجزي") ----------
    Login is a WhatsApp code sent by the dashboard. The dashboard token is kept in an HttpOnly cookie, never in page JS. */
@@ -272,6 +288,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone);
     if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من ٨ أرقام.' });
+    if (tooMany(phone, 'otp-phone', 5) || siteBusy('otp')) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     try { const r = await dash('POST', '/login/start', { phone }, 15000, { 'X-Client-IP': ip }); console.log('login/start ok', phone.slice(0, 5) + '***', JSON.stringify(r).slice(0, 200)); return sendJson(res, 200, { ok: true, phone, wait: r.wait || r.resendIn || 60 }); }
     catch (e) { return accErr(res, e); }
   }
@@ -279,6 +296,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone), code = String(body.code || '').replace(/\D/g, '').slice(0, 8);
     if (!phone || code.length < 4) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
+    if (tooMany(phone, 'verify-phone', 15)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     try {
       const r = await dash('POST', '/login/verify', { phone, code }, 8000, { 'X-Client-IP': ip });
       if (!r.token) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
@@ -290,6 +308,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     const out = { name: txt(body.name, 80), phone: kwPhone(body.phone), email: txt(body.email, 120).toLowerCase(), password: String(body.password || '').slice(0, 200) };
     if (isDay(body.birthdate)) out.birthdate = body.birthdate;
+    if (out.phone && (tooMany(out.phone, 'otp-phone', 5) || siteBusy('otp'))) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
     if (out.name.length < 3 || !out.phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(out.email) || out.password.length < 8)
       return sendJson(res, 422, { error: 'input', message: 'تأكد من البيانات وحاول مرة ثانية.' });
     try { const r = await dash('POST', '/signup/start', out, 20000, { 'X-Client-IP': ip }); console.log('signup/start ok', out.phone.slice(0, 5) + '***'); return sendJson(res, 200, { ok: true, phone: out.phone, wait: r.wait || 60 }); }
@@ -299,6 +318,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     const phone = kwPhone(body.phone), code = String(body.code || '').replace(/\D/g, '').slice(0, 8);
     if (!phone || code.length < 4) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
+    if (tooMany(phone, 'verify-phone', 15)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     try {
       const r = await dash('POST', '/signup/verify', { phone, code }, 20000, { 'X-Client-IP': ip });
       if (!r.token) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
@@ -310,6 +330,7 @@ async function handleAccount(req, res, p) {
     if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     const email = txt(body.email, 120).toLowerCase(), password = String(body.password || '').slice(0, 200);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password) return sendJson(res, 422, { error: 'input', message: 'اكتب الإيميل وكلمة السر.' });
+    if (tooMany(email, 'pw-email', 10)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
     try {
       const r = await dash('POST', '/login/password', { email, password }, 15000, { 'X-Client-IP': ip });
       if (!r.token) throw Object.assign(new Error('الإيميل أو كلمة السر غلط.'), { status: 401 });
@@ -374,7 +395,13 @@ async function handleInv(req, res, url) {
       const id = txt(req.method === 'GET' ? url.searchParams.get('id') : body.id, 60);
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'host?token=' + encodeURIComponent(token) + '&id=' + encodeURIComponent(id), null, 15000));
       if (tooMany(ip, 'invhost', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
-      return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data: body.data || {} }, body.action === 'readList' ? 120000 : 30000));
+      const data = plain(body.data);
+      if (body.action === 'readList') {
+        if (!photoOk(data.image)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
+        if (tooMany(ip, 'invphoto', 30) || tooMany(id, 'photo-booking', 40, 86400000) || siteBusy('photo')) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
+      }
+      if (body.action === 'cardImage' && !photoOk(data.data)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
+      return sendJson(res, 200, await dash('POST', D + 'host', { token, id, action: txt(body.action, 30), data }, body.action === 'readList' ? 120000 : 30000));
     }
     if (p === '/api/inv/guest') {
       const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
@@ -388,13 +415,18 @@ async function handleInv(req, res, url) {
       if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'delegate?t=' + t));
       if (tooMany(ip, 'invdel', 300)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
-      if (body.action === 'readList' && tooMany(ip, 'invphoto', 30)) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
-      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data: body.data || {} }, body.action === 'readList' ? 120000 : 20000));
+      const data = plain(body.data);
+      if (body.action === 'readList') {
+        if (!photoOk(data.image)) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
+        if (tooMany(ip, 'invphoto', 30) || tooMany(t, 'photo-link', 20, 86400000) || siteBusy('photo')) return sendJson(res, 429, { error: 'too_many', message: 'صور كثيرة، جرب بعد شوي.' });
+      }
+      return sendJson(res, 200, await dash('POST', D + 'delegate', { t, action: txt(body.action, 20), data }, body.action === 'readList' ? 120000 : 20000));
     }
     if (p === '/api/inv/scan') {
       const k = code(req.method === 'GET' ? url.searchParams.get('k') : body.k);
       if (!k) return sendJson(res, 404, { error: 'not_found', message: 'رابط الماسح غير صالح.' });
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'scan?k=' + k));
+      if (tooMany(ip, 'scan', 3000)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
       return sendJson(res, 200, await dash('POST', D + 'scan', { k, code: txt(body.code, 200), n: Math.round(Number(body.n) || 0) }));
     }
   } catch (e) {
@@ -441,7 +473,7 @@ async function handleApi(req, res, url) {
 
   if (req.method === 'POST' && p === '/api/bookings') {
     const ip = ipOf(req);
-    if (tooMany(ip)) return sendJson(res, 429, { error: 'too_many' });
+    if (tooMany(ip) || siteBusy('book')) return sendJson(res, 429, { error: 'too_many' });
     let body;
     try { body = JSON.parse(await readBody(req)); } catch { return sendJson(res, 400, { error: 'invalid_json' }); }
     const { booking, errors } = cleanBooking(body);
@@ -489,7 +521,7 @@ function serveStatic(req, res, url) {
   if (rel.endsWith('/')) rel += 'index.html';
   if (!path.extname(rel)) rel += '.html'; // /book -> /book.html
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
-  if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(PUBLIC_DIR + path.sep) || rel.includes('\0') || /\/\./.test(rel)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) {
       return fs.readFile(path.join(PUBLIC_DIR, rel.startsWith('/en/') ? 'en/404.html' : '404.html'), (e2, d2) => {
@@ -505,13 +537,41 @@ function serveStatic(req, res, url) {
   });
 }
 
+/* browser protections on every answer. Pages use small inline scripts, so scripts are limited to this site (no
+   outside scripts can load); pictures may be data:/blob: (cards and photos drawn in the page); the door scanner needs the camera. */
+const SECURITY_HEADERS = [
+  ['X-Content-Type-Options', 'nosniff'],
+  ['Referrer-Policy', 'strict-origin-when-cross-origin'],
+  ['X-Frame-Options', 'SAMEORIGIN'],
+  ['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'],
+  ['Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'],
+  ['Cross-Origin-Opener-Policy', 'same-origin'],
+  ['Content-Security-Policy', ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    "font-src 'self' data:", "connect-src 'self'", "media-src 'self' blob:", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'",
+    "form-action 'self'", "frame-ancestors 'self'", 'upgrade-insecure-requests'].join('; ')],
+];
+/* a POST must come from a page on this same site (Origin, or Referer when a browser leaves Origin out) */
+function sameSite(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  const from = req.headers.origin || req.headers.referer;
+  if (!from) return true; // not a browser (or a very old one): cookies are SameSite=Lax, so no cross-site session rides along
+  try {
+    const o = new URL(from).host.toLowerCase();
+    // our own domains (and Hostinger's preview sites) even when the proxy in front changes the Host header
+    return o === host || o === String(req.headers.host || '').toLowerCase() || /(^|\.)cavaraty\.com$/.test(o) || /\.hostingersite\.com$/.test(o);
+  } catch { return false; }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  for (const [k, v] of SECURITY_HEADERS) res.setHeader(k, v);
   try {
-    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+    if (url.pathname.startsWith('/api/')) {
+      /* changes come only from our own pages: another website can't make a visitor's browser post here */
+      if (req.method !== 'GET' && req.method !== 'HEAD' && !sameSite(req)) return sendJson(res, 403, { error: 'origin' });
+      if (!['GET', 'HEAD', 'POST'].includes(req.method)) return sendJson(res, 405, { error: 'method' });
+      return await handleApi(req, res, url);
+    }
     if (url.pathname.startsWith('/c/')) return await cardPic(res, url.pathname.slice(3));
     return serveStatic(req, res, url);
   } catch (e) {
@@ -520,4 +580,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.requestTimeout = 150000; // photo reading can take up to 2 minutes; nothing else is that slow
+server.headersTimeout = 20000;
 server.listen(config.port, () => console.log(`cavaraty-events listening on :${config.port} (dashboard ${backendOn() ? 'on' : 'off'})`));
