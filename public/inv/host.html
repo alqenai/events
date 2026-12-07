@@ -57,10 +57,10 @@ function render(){
    <div class="box"><b style="color:#3E7C59">${ar(s.yesPeople)}</b><span>مؤكد حضورهم (${ar(s.yes)} دعوة)</span></div>
    <div class="box"><b style="color:#A4473B">${ar(s.no)}</b><span>معتذر</span></div>
    <div class="box"><b>${ar(s.waiting)}</b><span>ما ردوا للحين</span></div>
-   <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
+   <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا المناسبة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
   h+=sendBox();
-  const tabs=[['guests','الضيوف والردود',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','مواعيد الرسائل',0,'clock'],['door','يوم الحفلة',0,'qr'],['log','سجل الواتساب',0,'whats']];
+  const tabs=[['guests','الضيوف والردود',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','مواعيد الرسائل',0,'clock'],['door','يوم المناسبة',0,'qr'],['log','سجل الواتساب',0,'whats']];
   h+=`<nav class="iv-tabs" aria-label="أقسام الدعوات">${tabs.map(([k,t,n,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}><span class="ti"><span data-i="${i}"></span></span>${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</nav>`;
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
@@ -228,7 +228,7 @@ async function approveCard(){
 /* ---------- schedule ---------- */
 function schedule(){
   const sc=V.schedule,ed=V.editable;
-  let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ الحفلة، وتقدر تعدلها</small></h3><div class="steps">`;
+  let h=`<h3>مواعيد الرسائل <small>تنحسب تلقائياً من تاريخ المناسبة، وتقدر تعدلها</small></h3><div class="steps">`;
   h+=`<p class="muted ntf-hint"><span class="chk-d">✓</span> نبّهني: توصلك رسالة واتساب لما يبدأ إرسال هالرسالة ولما يخلص، مع تقرير. شغالة على الدعوات من البداية.</p>`;
   /* in order (Ali): nothing goes before the messages above it have gone out; the first reminder follows by itself */
   const blk=(i)=>{for(const x of sc.steps.slice(0,i)){if(x.key!=='r1'&&x.on&&!x.done)return x.key;}return '';};
@@ -240,7 +240,7 @@ function schedule(){
      <div>${ed&&s.on&&s.key!=='r1'&&s.key!=='thanks'?(blk(i)?`<span class="muted sn-w">بعد ${STEP[blk(i)][0]}</span>`:`<button class="sn" data-now="${s.key}">أرسل الحين</button>`):''}</div></div>`;
   });
   h+=`</div><div class="design" style="grid-template-columns:1fr 1fr;margin-top:22px"><div>
-   <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل الحفلة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
+   <div class="fld"><label>آخر موعد للرد</label><select class="in" id="rd" ${ed?'':'disabled'}>${[3,5,7,10].map(n=>`<option value="${n}" ${sc.rsvpDays==n?'selected':''}>قبل المناسبة بـ ${ar(n)} أيام</option>`).join('')}</select></div>
    <div class="fld"><label>الضيوف اللي ينضافون بعد بدء الإرسال</label><div class="chips">${[['now','تنرسل لهم فوراً'],['batch','دفعة يومية الساعة 7 م'],['approve','بعد موافقتي']].map(([v,t])=>`<button type="button" data-late="${v}" class="${sc.lateMode===v?'on':''}" ${ed?'':'disabled'}>${t}</button>`).join('')}</div></div></div>
    <div><label class="tg">الاحتياط ياخذ مكان المعتذر تلقائياً<input type="checkbox" id="ra" ${sc.reserveAuto?'checked':''} ${ed?'':'disabled'}></label>
    <label class="tg">ملخص الردود كل صبح على الواتساب<input type="checkbox" id="sm" ${sc.summary?'checked':''} ${ed?'':'disabled'}></label>
@@ -252,7 +252,7 @@ function schedule(){
 /* ---------- event day ---------- */
 function door(){
   const s=V.stats;
-  return `<h3>يوم الحفلة <small>فريقنا يمسح بطاقة الدخول على الباب</small></h3>
+  return `<h3>يوم المناسبة <small>فريقنا يمسح بطاقة الدخول على الباب</small></h3>
   <div class="iv-stats" style="grid-template-columns:repeat(3,1fr)"><div class="box dark"><b>${ar(s.inside)}</b><span>دخلوا</span></div><div class="box" style="background:var(--ivory)"><b>${ar(s.yesPeople)}</b><span>متوقع حضورهم</span></div><div class="box" style="background:var(--ivory)"><b>${ar(Math.max(0,s.yesPeople-s.inside))}</b><span>باقي</span></div></div>
   <div class="note"><span data-i="qr" style="width:22px;height:22px;color:var(--gold);flex:none"></span><span>رابط الماسح للفريق (يفتح كاميرا الهاتف):<br><a class="gold" dir="ltr" href="${esc(V.scanUrl)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(V.scanUrl)}</a> <button class="sn" data-copy="${esc(V.scanUrl)}" style="all:unset;cursor:pointer;color:var(--gold);margin-inline-start:8px">نسخ</button></span></div>
   <p class="muted" style="font-size:13.5px">كل بطاقة تدخل عدد الأشخاص المؤكد فقط، ومرة وحدة. الضيوف اللي بقائمة الاستثناء يطلعون للفريق عند المسح.</p>
@@ -261,7 +261,7 @@ function door(){
 }
 
 /* ---------- WhatsApp log: every message we sent and every reply, by type and state; a click opens the chat ---------- */
-const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد الحفلة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
+const MSG={invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد المناسبة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
 const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply']]];
 let lk='all',lf='all',lq='',lmax=20;
 const lstate=(x)=>x.dir==='in'?'in':x.status==='manual'?'manual':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';

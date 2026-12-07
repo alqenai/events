@@ -138,3 +138,7 @@ footer.site .fdiv img{height:13px;opacity:.8}
 /* English (LTR) pages */
 [dir=ltr] h1,[dir=ltr] h2,[dir=ltr] h3,[dir=ltr] h4{font-family:'Cinzel',serif;letter-spacing:.01em}
 [dir=ltr] [data-i=arrow] .i,[dir=ltr] .i.flip{transform:scaleX(-1)}
+
+/* compact (Ali, 7 Dec): everything a little smaller on laptops and desktops, so pages feel lighter.
+   Not on phones (already sized for them), not on the printable summary. */
+@media screen and (min-width:900px){html:not(.nz){zoom:.86}}
