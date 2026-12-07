@@ -50,8 +50,8 @@ async function load(){
 }
 /* a card approved before the entry pass existed: make its pass version (the same card with the empty QR square) once */
 async function fillPass(){
-  if(!V.editable||!V.card.approved||V.card.pass||!V.card.image||!window.INVCARD)return;
-  try{const pb=await passBase();if(!pb.q)return;V=await IV.api('host',{id,action:'addPass',data:{data:pb.data,qr:pb.q}});render();}catch(e){}
+  if(!V.editable||!V.card.approved||(V.card.pass&&V.card.labels)||!V.card.image||!window.INVCARD)return;
+  try{const pb=await passBase();if(!pb.q)return;V=await IV.api('host',{id,action:'addPass',data:{data:pb.data,qr:pb.q,lab:pb.lab,labels:pb.labels}});render();}catch(e){}
 }
 
 function render(){
@@ -224,19 +224,23 @@ function passUp(ed){
    ${ed?`<label class="fld" style="display:block"><span class="muted" style="font-size:13px">حجم الباركود</span><input type="range" id="qsize" min="12" max="40" value="${Math.round(curQr().s*100)}" style="width:100%;accent-color:var(--gold)"></label>`:''}</div>`;
 }
 async function passBase(){
+  /* the pass the dashboard puts each guest's QR on: the card with an empty QR square and an empty count line, plus
+     the label strip it takes the guest's own count line from ("بطاقة دخول لشخصين") */
   let cv=document.createElement('canvas');
-  if(draft.mode==='upload'||V.card.mode==='upload'){await INVCARD.drawUpload(cv,photoSrc(V.card.passSrc||V.card.image),{code:''},curQr());}
-  else await INVCARD.draw(cv,Object.assign(cardData(),{pass:{code:'',label:'بطاقة الدخول'}}));
-  const q=cv._qr;let data=cv.toDataURL('image/png');
+  if(draft.mode==='upload'||V.card.mode==='upload'){await INVCARD.drawUpload(cv,photoSrc(V.card.passSrc||V.card.image),{code:'',blank:true},curQr());}
+  else await INVCARD.draw(cv,Object.assign(cardData(),{pass:{code:'',label:'بطاقة الدخول',blank:true}}));
+  const q=cv._qr,L=cv._lab;let data=cv.toDataURL('image/png');
   if(data.length>5500000){const k=Math.sqrt(5000000/data.length),c2=document.createElement('canvas');c2.width=Math.round(cv.width*k);c2.height=Math.round(cv.height*k);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);data=c2.toDataURL('image/png');}
-  return {q,data};
+  let lab=null,labels='';
+  if(L){lab={x:L.x,y:L.y,w:L.w,h:L.h};labels=(await INVCARD.labelStrip(cv,L)).toDataURL('image/png');}
+  return {q,data,lab,labels};
 }
 const dirty=()=>JSON.stringify({m:draft.mode,t:draft.template,f:draft.fields})!==JSON.stringify({m:V.card.mode,t:V.card.template,f:V.card.fields});
 const cardData=(tpl)=>({template:tpl||draft.template,fields:tpl?Object.assign({},draft.fields,{color:''}):draft.fields,photo:photoSrc(draft.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue}});
 let drawT=0;
 function drawCard(){
   clearTimeout(drawT);drawT=setTimeout(async()=>{
-    const cv=document.getElementById('cv');if(cv) await INVCARD.draw(cv,pvMode==='pass'?Object.assign(cardData(),{pass:{code:'CEV-SAMPLE-QR-1234567890',label:'بطاقة الدخول'}}):cardData());
+    const cv=document.getElementById('cv');if(cv) await INVCARD.draw(cv,pvMode==='pass'?Object.assign(cardData(),{pass:{code:'CEV-SAMPLE-QR-1234567890',label:INVCARD.passLabel(2)}}):cardData());
     for(const c of document.querySelectorAll('canvas[data-mini]')){ if(!c._d){c._d=1;await INVCARD.draw(c,cardData(c.dataset.mini));} }
     qDrag();
   },120);
@@ -254,7 +258,8 @@ async function approveCard(){
     }
     const pb=await passBase();
     await IV.api('host',{id,action:'cardImage',data:{kind:'pass',data:pb.data}});
-    await IV.api('host',{id,action:'card',data:{qr:pb.q}});
+    if(pb.labels)await IV.api('host',{id,action:'cardImage',data:{kind:'labels',data:pb.labels}});
+    await IV.api('host',{id,action:'card',data:{qr:pb.q,lab:pb.lab||undefined}});
     V=await IV.api('host',{id,action:'approveCard'});
     draft.mode=V.card.mode;draftQr=null;IV.toast('البطاقة معتمدة ✓');render();
   }catch(e){IV.toast(e.message,true);render();}
@@ -363,9 +368,9 @@ async function openPreview(k){
   /* the entry pass = the invitation card itself with the guest's QR on it (Ali): drawn here with a sample QR */
   if(k==='pass'&&window.INVCARD){try{
     const c=document.createElement('canvas'),SAMPLE='CEV-SAMPLE-QR-1234567890';
-    if(V.card.pass)await INVCARD.drawUpload(c,photoSrc(V.card.pass),{code:SAMPLE},V.card.qr);
-    else if(V.card.mode==='upload'&&(V.card.passSrc||V.card.image))await INVCARD.drawUpload(c,photoSrc(V.card.passSrc||V.card.image),{code:SAMPLE},V.card.qr||curQr());
-    else await INVCARD.draw(c,{template:V.card.template,fields:V.card.fields||{},photo:photoSrc(V.card.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue},pass:{code:SAMPLE,label:'بطاقة الدخول'}});
+    const g0=V.guests.find(x=>x.state==='yes')||V.guests.find(x=>x.state!=='reserve')||{allowed:2},label=INVCARD.passLabel(g0.count||g0.allowed||2);
+    if(V.card.mode==='upload'&&(V.card.passSrc||V.card.image))await INVCARD.drawUpload(c,photoSrc(V.card.passSrc||V.card.image),{code:SAMPLE,label},V.card.qr||curQr());
+    else await INVCARD.draw(c,{template:V.card.template,fields:V.card.fields||{},photo:photoSrc(V.card.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue},pass:{code:SAMPLE,label}});
     img=c.toDataURL('image/jpeg',.85);}catch(e){}}
   else if(m.card){
     if(V.card.mode==='upload'&&V.card.image)img=photoSrc(V.card.image);

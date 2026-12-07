@@ -31,7 +31,7 @@
     return (imgs[src] = new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }));
   }
   async function fonts() {
-    try { await Promise.all(['600 80px "El Messiri"', '700 80px "El Messiri"', '300 40px "Readex Pro"', '400 40px "Readex Pro"', '500 40px "Cinzel"'].map((f) => document.fonts.load(f, 'سارة & محمد'))); } catch (e) { /* draw anyway */ }
+    try { await Promise.all(['600 80px "El Messiri"', '700 80px "El Messiri"', '300 40px "Readex Pro"', '400 40px "Readex Pro"', '500 40px "Readex Pro"', '500 40px "Cinzel"'].map((f) => document.fonts.load(f, 'سارة & محمد'))); } catch (e) { /* draw anyway */ }
   }
   function wrap(ctx, text, maxW) {
     const words = String(text || '').split(/\s+/).filter(Boolean), lines = [];
@@ -106,7 +106,7 @@
     add('t', ev.dateAr, 44, pal.ink, 600, "'El Messiri'", 10);
     add('t', [ev.venue, ev.timeAr].filter(Boolean).join(' · '), 32, pal.soft, 300, null, 6);
     if (f.showNoPhoto) add('t', 'مناسبة خاصة بدون تصوير', 26, pal.soft, 300, null, 36);
-    if (d.pass) { items.push({ k: 'qr', h: 300, gap: 18 }); add('t', d.pass.label || 'بطاقة الدخول', 28, pal.ink, 400, null, 0); }
+    if (d.pass) { items.push({ k: 'qr', h: 300, gap: 18 }); add('t', d.pass.label || 'بطاقة الدخول', 30, pal.ink, 500, null, 0); items[items.length - 1].lab = true; }
     const maxW = W - 260;
     let total = 0;
     items.forEach((it) => {
@@ -125,7 +125,13 @@
         ctx.stroke();
       } else if (it.k === 'qr') qrBox(ctx, d.pass.code, W / 2, y, it.h);
       else if (it.k === 'line') { ctx.fillStyle = pal.line; ctx.fillRect(W / 2 - 80, y, 160, 2); }
-      else {
+      else if (it.lab) {
+        /* the line under the guest's QR ("بطاقة دخول لشخصين"): the dashboard writes each guest's own line there from
+           the label strip (labelStrip), so the pass made for it leaves the place empty (pass.blank) */
+        const lh = Math.round(it.size * 1.5), lw = W - 260;
+        canvas._lab = { x: (W / 2 - lw / 2) / W, y: (y - it.size * 0.25) / H, w: lw / W, h: lh / H, color: it.color, size: it.size, weight: it.weight, fam: it.fam };
+        if (!d.pass.blank) { ctx.font = `${it.weight} ${it.size}px ${it.fam}`; ctx.fillStyle = it.color; ctx.fillText(it.text, W / 2, y + it.size * 1.3 - it.size * 0.3); }
+      } else {
         ctx.font = `${it.weight} ${it.size}px ${it.fam}`; ctx.fillStyle = it.color;
         it.lines.forEach((l, i) => {
           let s = it.size; ctx.font = `${it.weight} ${s}px ${it.fam}`;
@@ -153,11 +159,40 @@
   }
   // an uploaded card, with the guest's QR on it for the entry pass: q = { x, y, s } as parts of the card width/height (centre, size)
   async function drawUpload(canvas, src, pass, q) {
+    await fonts();
     const im = await img(src); if (!im) return canvas;
     const w = W, h = Math.round(W * im.height / im.width); canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d'); ctx.drawImage(im, 0, 0, w, h);
-    if (pass) { q = q || { x: 0.5, y: 0.8, s: 0.28 }; const size = q.s * w; qrBox(ctx, pass.code, q.x * w, q.y * h - size / 2, size); }
+    if (pass) {
+      q = q || { x: 0.5, y: 0.8, s: 0.28 }; const size = q.s * w; qrBox(ctx, pass.code, q.x * w, q.y * h - size / 2, size);
+      /* the guest count line under the QR, on a white strip like the QR box */
+      const lh = Math.round(size * 0.2), lw = Math.round(size * 1.5), lx = q.x * w - lw / 2, ly = q.y * h + size / 2 + size * 0.04;
+      ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, lw, lh, lh / 2) : ctx.rect(lx, ly, lw, lh); ctx.fill(); ctx.restore();
+      const fs = Math.round(lh * 0.55);
+      canvas._lab = { x: (lx + lh / 2) / w, y: ly / h, w: (lw - lh) / w, h: lh / h, color: '#0E0E0E', size: fs, weight: 500, fam: "'Readex Pro'" };
+      if (!pass.blank) { ctx.font = `500 ${fs}px 'Readex Pro'`; ctx.fillStyle = '#0E0E0E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pass.label || 'بطاقة الدخول', q.x * w, ly + lh / 2); }
+    }
     return canvas;
   }
-  window.INVCARD = { draw, drawUpload, shrink, TPL, PAL, KIND, OPEN, W, H };
+  /* "بطاقة دخول لشخصين": the line under each guest's QR, by how many people the pass is for */
+  function passLabel(n) {
+    n = Math.round(Number(n) || 0);
+    return n < 1 ? 'بطاقة الدخول' : n === 1 ? 'بطاقة دخول لشخص واحد' : n === 2 ? 'بطاقة دخول لشخصين' : 'بطاقة دخول لـ ' + n + (n <= 10 ? ' أشخاص' : ' شخص');
+  }
+  /* the label strip for the dashboard: one row a count (row 0 = no count, rows 1..LAB_MAX), each the size of the
+     place left under the QR (lab, from a pass drawn with blank: true), transparent around the text */
+  const LAB_MAX = 30;
+  async function labelStrip(cv, lab) {
+    await fonts();
+    const w = Math.max(1, Math.round(lab.w * cv.width)), h = Math.max(1, Math.round(lab.h * cv.height));
+    const c = document.createElement('canvas'); c.width = w; c.height = h * (LAB_MAX + 1);
+    const ctx = c.getContext('2d'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.fillStyle = lab.color || '#0E0E0E';
+    for (let i = 0; i <= LAB_MAX; i++) {
+      let s = lab.size; ctx.font = `${lab.weight || 500} ${s}px ${lab.fam || "'Readex Pro'"}`;
+      const t = passLabel(i); while (ctx.measureText(t).width > w - 8 && s > 10) { s -= 2; ctx.font = `${lab.weight || 500} ${s}px ${lab.fam || "'Readex Pro'"}`; }
+      ctx.fillText(t, w / 2, h * i + h / 2);
+    }
+    return c;
+  }
+  window.INVCARD = { draw, drawUpload, shrink, passLabel, labelStrip, LAB_MAX, TPL, PAL, KIND, OPEN, W, H };
 })();
