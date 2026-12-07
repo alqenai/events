@@ -58,10 +58,9 @@ function render(){
    <div class="box"><b>${ar(s.waiting)}</b><span>ما ردوا للحين</span></div>
    <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا الحفلة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
-  const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0]];
+  const tabs=[['guests','الضيوف والردود',pend],['family','الأهل',0],['card','البطاقة',0],['schedule','مواعيد الرسائل',0],['door','يوم الحفلة',0],['log','سجل الواتساب',0]];
   h+=`<div class="iv-tabs">${tabs.map(([k,t,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</div>`;
-  h+=`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
-  h+=`<div class="box" id="walog">${waLog()}</div>`;
+  h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
   app.innerHTML=h;fillIcons(app);
   if(tab==='card'&&draft.mode!=='upload') drawCard();
