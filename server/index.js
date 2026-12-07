@@ -54,12 +54,12 @@ function readBody(req, limit = 32 * 1024) {
 /* ---------- dashboard API ---------- */
 const backendOn = () => !!(config.dashboardApiUrl && config.dashboardApiKey);
 
-async function dash(method, p, body) {
+async function dash(method, p, body, timeoutMs = 8000) {
   const r = await fetch(config.dashboardApiUrl + p, {
     method,
     headers: { 'Content-Type': 'application/json', 'X-Api-Key': config.dashboardApiKey },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error((data.error && (data.error.message || data.error)) || 'HTTP ' + r.status); e.status = r.status; throw e; }
@@ -102,7 +102,13 @@ const extraOf = (v) => Math.max(0, Math.min(config.maxExtraStaff, Math.round(Num
 async function quote(guests, extra = 0) {
   let base = totalFor(guests), deposit = config.deposit;
   if (backendOn()) {
-    try { const q = await dash('GET', '/quote?guests=' + guests); base = q.total; if (q.deposit != null) deposit = q.deposit; }
+    try {
+      const q = await dash('GET', `/quote?guests=${guests}&extraStaff=${extra}`);
+      if (q.deposit != null) deposit = q.deposit;
+      // newer dashboards include the extra staff in their total
+      if (q.extraStaff !== undefined && q.total != null) return { guests, staff: q.staff || staffFor(guests), extraStaff: extra, extraStaffPrice: q.extraStaffPrice || config.extraStaffPrice, extraTotal: r3(extra * (q.extraStaffPrice || config.extraStaffPrice)), total: q.total, deposit };
+      base = q.total;
+    }
     catch (e) { console.error('quote via dashboard failed', e.message); }
   }
   const extraTotal = r3(extra * config.extraStaffPrice);
@@ -156,6 +162,11 @@ function cleanBooking(b) {
   return { booking: o, errors };
 }
 
+/* only send customers to our own Odoo portal */
+function safePayUrl(u) {
+  try { const x = new URL(String(u || '')); return x.protocol === 'https:' && /(^|\.)cavaraty\.com$/.test(x.hostname) ? x.href : ''; } catch { return ''; }
+}
+
 /* simple per-IP limit for booking posts */
 const hits = new Map();
 function tooMany(ip) {
@@ -202,9 +213,9 @@ async function handleApi(req, res, url) {
     booking.notes = [staffLine, booking.notes].filter(Boolean).join('\n');
     if (backendOn()) {
       try {
-        const r = await dash('POST', '/bookings', booking);
+        const r = await dash('POST', '/bookings', booking, 25000);
         const b = r.booking || {};
-        return sendJson(res, 201, { ref: b.id, date: booking.date, guests: booking.guests, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit });
+        return sendJson(res, 201, { ref: b.order || b.id, date: booking.date, guests: booking.guests, total: b.total != null ? b.total : q.total, deposit: b.deposit != null ? b.deposit : q.deposit, payUrl: safePayUrl(b.payUrl) });
       } catch (e) {
         console.error('booking forward failed', e.message);
         if (e.status && e.status < 500 && e.status !== 401 && e.status !== 403) return sendJson(res, 422, { error: 'rejected', detail: e.message });
