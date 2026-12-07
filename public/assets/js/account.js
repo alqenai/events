@@ -34,11 +34,11 @@
     payLabel: (b) => (!b.depositPaid ? t('ادفع التأمين ', 'Pay deposit ') + A.kd(b.deposit) : t('ادفع الباقي ', 'Pay balance ') + A.kd(b.balance)),
     canPay: (b) => !!b.payUrl && (b.balance > 0 || !b.depositPaid) && !A.past(b) && A.state(b).i >= 0,
     // the dashboard answers in Arabic; English pages show their own text
-    enError: (code, status) => ({ not_found: 'We couldn’t find a booking for this number.', too_many: 'Too many attempts. Please try again in an hour.', phone: 'Enter an 8-digit Kuwaiti mobile number.', code: 'Enter the full code.', input: 'Please check your details and try again.', off: 'The service is not available right now. Please try again shortly.', login: status === 401 ? 'Wrong code or details. Please try again.' : '' }[code] || (status === 409 ? 'This email already has an account. Sign in or reset your password.' : '')),
+    enError: (code, status) => ({ not_found: 'We couldn’t find a booking for this number.', too_many: 'Too many attempts. Please try again in an hour.', phone: 'Enter an 8-digit Kuwaiti mobile number.', code: 'Enter the full code.', input: 'Please check your details and try again.', off: 'The service is not available right now. Please try again shortly.', login: status === 401 ? 'Wrong code or details. Please try again.' : '', login_failed: 'Wrong email or password.', exists: 'You already have an account. Sign in with WhatsApp or your email and password, or reset your password.', upstream_error: 'We couldn’t check your details right now. Please try again shortly.' }[code] || (status === 409 ? 'This email already has an account. Sign in or reset your password.' : '')),
     async api(path, body) {
       const r = await fetch('/api/account/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
       const d = await r.json().catch(() => ({}));
-      if (r.status === 401 && path !== 'verify') { location.href = (EN ? '/en' : '') + '/login?next=' + encodeURIComponent(location.pathname + location.search); throw new Error('login'); }
+      if (r.status === 401 && ['me', 'booking', 'odoo'].includes(path)) { location.href = (EN ? '/en' : '') + '/login?next=' + encodeURIComponent(location.pathname + location.search); throw new Error('login'); }
       if (!r.ok) { const e = new Error((EN ? A.enError(d.error, r.status) : d.message) || t('صار خطأ، جرب مرة ثانية.', 'Something went wrong. Please try again.')); e.status = r.status; e.code = d.error; throw e; }
       return d;
     },

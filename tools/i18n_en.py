@@ -419,4 +419,6 @@ T = [
 ("يكون معك <b>'+girls(n)+'</b> للتنسيق والترتيب وتقديم الخدمة.", "You get <b>'+girls(n)+'</b> to organise and run the service."),
 ('</button> و<button', '</button> and the <button'),
 ("','أسود']", "','Black']"), ("','عاجي']", "','Ivory']"), ("','ذهبي']", "','Gold']"), ("','وردي']", "','Pink']"), ("','زيتي']", "','Sage']"), ("','سماوي']", "','Sky blue']"), ("','عنابي']", "','Burgundy']"),
+('ادخل بالواتساب', 'Sign in with WhatsApp'),
+('نسيت كلمة السر', 'Forgot password'),
 ]
