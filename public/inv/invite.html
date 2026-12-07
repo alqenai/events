@@ -42,7 +42,8 @@ function ics(){
 function render(){
   const e=G.event,g=G.guest,over=Date.now()>G.start;
   let h='';
-  if(G.card.image) h+=`<img class="card-img" src="${esc(G.card.image.replace(/^https?:\/\/[^/]+/,''))}" alt="بطاقة الدعوة">`;
+  if(G.pass&&G.card.pass) h+=`<img class="card-img" src="/c/g${esc(t)}.png" alt="بطاقة الدخول">`;
+  else if(G.card.image) h+=`<img class="card-img" src="${esc(G.card.image.replace(/^https?:\/\/[^/]+/,''))}" alt="بطاقة الدعوة">`;
   h+=`<div class="box" style="margin-top:18px;text-align:center"><p class="muted" style="margin:0">أهلاً</p><h1 style="font-size:30px;margin:2px 0 4px">${esc(g.name)}</h1>
    <p style="margin:0">يسعدنا حضوركم ${esc(e.title)}</p><p class="muted" style="margin:4px 0 0;font-size:14px">الدعوة لـ ${people(g.allowed)}</p>${over?'':'<div class="cd" id="cd"></div>'}</div>`;
   // reply

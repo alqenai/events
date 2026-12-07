@@ -19,6 +19,7 @@
 <script src="/assets/js/site.js"></script>
 <script src="/assets/js/account.js"></script>
 <script src="/assets/js/inv.js"></script>
+<script src="/assets/js/vendor/qrcode.js"></script>
 <script src="/assets/js/invcard.js"></script>
 <script>
 const {esc,ar,people}=IV;
@@ -65,7 +66,7 @@ function render(){
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
   app.innerHTML=h;fillIcons(app);
-  if(tab==='card'&&draft.mode!=='upload') drawCard();
+  if(tab==='card'){if(draft.mode!=='upload')drawCard();else qDrag();}
 }
 /* progress bar while invitations go out (Ali, 7 Dec): one message about every 10 seconds, paused at quiet hours */
 /* how long n messages take, rounded up with room to spare (Ali: tell them before they confirm) */
@@ -176,11 +177,15 @@ function card(){
   if(draft.mode==='upload'){
     h+=`<div class="design" style="grid-template-columns:1fr 360px"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (4:5). الملف PDF؟ صوره كصورة أول.</span></label>
      <p class="muted" style="font-size:13.5px">بيانات المناسبة (التاريخ، المكان، الوقت) تطلع بصفحة الدعوة والتذكيرات من الحجز.</p>
-     ${ed&&V.card.image&&V.card.mode==='upload'?`<button class="btn g" id="approve" type="button" ${V.card.approved?'disabled':''}>${V.card.approved?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
-     <div class="prev">${V.card.image&&V.card.mode==='upload'?`<img src="${esc(photoSrc(V.card.image))}" alt="البطاقة">`:'<div class="drop" style="aspect-ratio:4/5;display:grid;place-items:center">المعاينة</div>'}</div></div>`;
+     ${V.card.image&&V.card.mode==='upload'?passUp(ed):''}
+     ${ed&&V.card.image&&V.card.mode==='upload'?`<button class="btn g" id="approve" type="button" ${V.card.approved&&!qrDirty()?'disabled':''}>${V.card.approved&&!qrDirty()?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
+     <div class="prev">${V.card.image&&V.card.mode==='upload'?`${pvTabs()}${pvMode==='pass'?`<div class="qpos" id="qpos"><img src="${esc(photoSrc(V.card.passSrc||V.card.image))}" alt="بطاقة الدخول"><div class="qbox" id="qbox" style="${qStyle()}"><span>QR</span></div></div><p class="muted" style="font-size:12.5px;text-align:center;margin:8px 0 0">${ed?'اسحب المربع على المكان الفاضي':''}</p>`:`<img src="${esc(photoSrc(V.card.image))}" alt="البطاقة">`}`:'<div class="drop" style="aspect-ratio:4/5;display:grid;place-items:center">المعاينة</div>'}</div></div>`;
     return h;
   }
-  h+=`<div class="gal">${Object.entries(T).map(([k,t])=>`<button type="button" data-tpl="${k}" class="${draft.template===k?'on':''}"><canvas data-mini="${k}"></canvas>${t.name}${t.base?' <small class="gold">(الأساسي)</small>':''}</button>`).join('')}</div>`;
+  const theme=f.photoPlace==='theme';
+  h+=`<div class="fld"><label>الخلفية</label><div class="chips"><button type="button" data-bgm="tpl" class="${theme?'':'on'}">قوالبنا</button><button type="button" data-bgm="theme" class="${theme?'on':''}">ارفع تصميمك</button></div></div>`;
+  if(theme) h+=`<div class="theme-up">${ed?`<label class="drop" style="display:flex;gap:14px;align-items:center;text-align:right;cursor:pointer"><input type="file" id="uptheme" accept="image/jpeg,image/png,image/webp" hidden>${draft.photo?`<img src="${esc(photoSrc(draft.photo))}" alt="" style="width:64px;border-radius:8px">`:'<span class="ic"><span data-i="plus"></span></span>'}<span><b>${draft.photo?'غير التصميم':'ارفع تصميمك'}</b><br><span class="muted" style="font-size:13px">صورة بدون كتابة، طولية (1080×1350 أو أكبر). نكتب الأسماء والتاريخ فوقها باللون اللي تختاره.</span></span></label>`:''}</div>`;
+  else h+=`<div class="gal">${Object.entries(T).map(([k,t])=>`<button type="button" data-tpl="${k}" class="${draft.template===k?'on':''}"><canvas data-mini="${k}"></canvas>${t.name}${t.base?' <small class="gold">(الأساسي)</small>':''}</button>`).join('')}</div>`;
   const wed=['wedding','milka','engage'].includes(f.kind);
   h+=`<div class="design"><div><h4>النصوص</h4>
    <div class="fld"><label>نوع المناسبة</label>${chips('kind',[['other','مناسبة'],['wedding','زفاف'],['milka','ملكة'],['engage','خطوبة'],['grad','تخرج'],['birthday','ميلاد']])}</div>
@@ -189,24 +194,45 @@ function card(){
    <div class="fld"><label>الداعين</label><input class="in" data-in="inviters" maxlength="60" value="${esc(f.inviters||'')}" placeholder="مثال: عائلة العلي وعائلة الصالح"></div>
    <div class="fld"><label>العبارة</label>${chips('opening',[['love','بكل الحب'],['honor','يتشرفون'],['god','بمشيئة الله'],['custom','أكتبها بنفسي']])}${f.opening==='custom'?`<input class="in" data-in="openingCustom" maxlength="120" value="${esc(f.openingCustom||'')}" style="margin-top:8px">`:''}</div>
    <div class="fld"><label>آية أو بيت شعر (اختياري)</label><input class="in" data-in="verse" maxlength="120" value="${esc(f.verse||'')}" placeholder="وَخَلَقْنَاكُمْ أَزْوَاجًا"></div></div>
-   <div class="prev"><canvas id="cv"></canvas>
+   <div class="prev">${pvTabs()}<canvas id="cv"></canvas>${pvMode==='pass'?'<p class="muted" style="font-size:12.5px;text-align:center;margin:8px 0 0">كل ضيف مؤكد توصله البطاقة بالباركود حقه</p>':''}
    ${ed?`<button class="btn g" id="approve" type="button" style="width:100%;margin-top:14px" ${V.card.approved&&!dirty()?'disabled':''}>${V.card.approved&&!dirty()?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
    <div><h4>الشكل</h4>
    <div class="fld"><label>اللون</label><div class="sw">${Object.entries(INVCARD.PAL).map(([k,p])=>`<button type="button" data-f="color" data-v="${k}" class="${(f.color||T[draft.template].pal)===k?'on':''}" style="background:${p.bg}" title="${k}"></button>`).join('')}</div></div>
    <div class="fld"><label>الخط</label>${chips('font',[['messiri','المسيري'],['readex','ريدكس'],['cinzel','Cinzel']])}</div>
-   <div class="fld"><label>صورة (اختياري)</label>${chips('photoPlace',[['none','بدون'],['top','دائرة فوق'],['middle','بالوسط'],['bg','خلفية كاملة']])}
-   ${f.photoPlace&&f.photoPlace!=='none'&&ed?`<label class="btn o sm" style="margin-top:8px;cursor:pointer">${draft.photo?'غير الصورة':'ارفع صورة'}<input type="file" id="upphoto" accept="image/*" hidden></label>`:''}</div>
+   ${theme?'':`<div class="fld"><label>صورة (اختياري)</label>${chips('photoPlace',[['none','بدون'],['top','دائرة فوق'],['middle','بالوسط'],['bg','خلفية كاملة']])}
+   ${f.photoPlace&&f.photoPlace!=='none'&&ed?`<label class="btn o sm" style="margin-top:8px;cursor:pointer">${draft.photo?'غير الصورة':'ارفع صورة'}<input type="file" id="upphoto" accept="image/*" hidden></label>`:''}</div>`}
    <label class="tg">اسم الداعين على البطاقة<input type="checkbox" data-t="showInviters" ${f.showInviters!==false?'checked':''}></label>
    <label class="tg">"مناسبة خاصة بدون تصوير"<input type="checkbox" data-t="showNoPhoto" ${f.showNoPhoto?'checked':''}></label></div></div>`;
   return h;
+}
+/* entry pass = the card + each guest's QR (Ali, 7 Dec): preview both, and for an uploaded card, where the QR goes */
+let pvMode='card',draftQr=null;
+const pvTabs=()=>`<div class="chips pv-t"><button type="button" data-pvm="card" class="${pvMode==='card'?'on':''}">الدعوة</button><button type="button" data-pvm="pass" class="${pvMode==='pass'?'on':''}">بطاقة الدخول</button></div>`;
+const curQr=()=>draftQr||V.card.qr||{x:.5,y:.85,s:.22};
+const qrDirty=()=>!!draftQr&&JSON.stringify(draftQr)!==JSON.stringify(V.card.qr||null);
+const qStyle=()=>{const q=curQr();return `left:${(q.x-q.s/2)*100}%;top:calc(${q.y*100}% - ${q.s*50}cqw);width:${q.s*100}%;`;};
+function passUp(ed){
+  return `<div class="pass-up"><h4>بطاقة الدخول</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">الضيوف المؤكدين توصلهم نفس البطاقة وعليها باركود الدخول حقهم.</p>
+   ${ed?`<label class="drop" style="display:flex;gap:14px;align-items:center;text-align:right;cursor:pointer;padding:14px"><input type="file" id="uppass" accept="image/jpeg,image/png,image/webp" hidden>${V.card.passSrc?`<img src="${esc(photoSrc(V.card.passSrc))}" alt="" style="width:56px;border-radius:6px">`:'<span class="ic"><span data-i="plus"></span></span>'}<span><b>${V.card.passSrc?'غير نسخة بطاقة الدخول':'ارفع نسخة بطاقة الدخول (اختياري)'}</b><br><span class="muted" style="font-size:12.5px">نفس التصميم مع مربع فاضي للباركود. إذا ما عندك، نحط الباركود على نفس البطاقة.</span></span></label>`:''}
+   <div class="note" style="font-size:13px;margin:10px 0;display:block">خل مكان مربع فاضي ولونه فاتح، لا يقل عن <b>220×220</b> من بطاقة عرضها 1080 (تقريباً خُمس العرض)، وأحسن مكان تحت بالنص. بعدها اسحب المربع على المكان الفاضي من المعاينة.</div>
+   ${ed?`<label class="fld" style="display:block"><span class="muted" style="font-size:13px">حجم الباركود</span><input type="range" id="qsize" min="12" max="40" value="${Math.round(curQr().s*100)}" style="width:100%;accent-color:var(--gold)"></label>`:''}</div>`;
+}
+async function passBase(){
+  let cv=document.createElement('canvas');
+  if(draft.mode==='upload'||V.card.mode==='upload'){await INVCARD.drawUpload(cv,photoSrc(V.card.passSrc||V.card.image),{code:''},curQr());}
+  else await INVCARD.draw(cv,Object.assign(cardData(),{pass:{code:'',label:'بطاقة الدخول'}}));
+  const q=cv._qr;let data=cv.toDataURL('image/png');
+  if(data.length>5500000){const k=Math.sqrt(5000000/data.length),c2=document.createElement('canvas');c2.width=Math.round(cv.width*k);c2.height=Math.round(cv.height*k);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);data=c2.toDataURL('image/png');}
+  return {q,data};
 }
 const dirty=()=>JSON.stringify({m:draft.mode,t:draft.template,f:draft.fields})!==JSON.stringify({m:V.card.mode,t:V.card.template,f:V.card.fields});
 const cardData=(tpl)=>({template:tpl||draft.template,fields:tpl?Object.assign({},draft.fields,{color:''}):draft.fields,photo:photoSrc(draft.photo),event:{title:V.event.title,dateAr:V.event.dateAr,timeAr:V.event.timeAr,venue:V.event.venue}});
 let drawT=0;
 function drawCard(){
   clearTimeout(drawT);drawT=setTimeout(async()=>{
-    const cv=document.getElementById('cv');if(cv) await INVCARD.draw(cv,cardData());
+    const cv=document.getElementById('cv');if(cv) await INVCARD.draw(cv,pvMode==='pass'?Object.assign(cardData(),{pass:{code:'CEV-SAMPLE-QR-1234567890',label:'بطاقة الدخول'}}):cardData());
     for(const c of document.querySelectorAll('canvas[data-mini]')){ if(!c._d){c._d=1;await INVCARD.draw(c,cardData(c.dataset.mini));} }
+    qDrag();
   },120);
 }
 async function approveCard(){
@@ -220,9 +246,23 @@ async function approveCard(){
       const cv=document.createElement('canvas');await INVCARD.draw(cv,cardData());
       await IV.api('host',{id,action:'cardImage',data:{kind:'card',data:cv.toDataURL('image/jpeg',0.9)}});
     }
+    const pb=await passBase();
+    await IV.api('host',{id,action:'cardImage',data:{kind:'pass',data:pb.data}});
+    await IV.api('host',{id,action:'card',data:{qr:pb.q}});
     V=await IV.api('host',{id,action:'approveCard'});
-    draft.mode=V.card.mode;IV.toast('البطاقة معتمدة ✓');render();
+    draft.mode=V.card.mode;draftQr=null;IV.toast('البطاقة معتمدة ✓');render();
   }catch(e){IV.toast(e.message,true);render();}
+}
+
+/* drag the QR square on an uploaded card (mouse or finger) */
+function qDrag(){
+  const box=document.getElementById('qbox'),wrap=document.getElementById('qpos');if(!box||!wrap||!V.editable||box._d)return;box._d=1;
+  box.addEventListener('pointerdown',(e)=>{e.preventDefault();box.setPointerCapture(e.pointerId);
+    const r=wrap.getBoundingClientRect(),move=(ev)=>{const q=Object.assign({},curQr());
+      q.x=Math.min(1-q.s/2,Math.max(q.s/2,(ev.clientX-r.left)/r.width));const hh=q.s*r.width/r.height/2;q.y=Math.min(1-hh,Math.max(hh,(ev.clientY-r.top)/r.height));
+      q.x=Math.round(q.x*1000)/1000;q.y=Math.round(q.y*1000)/1000;draftQr=q;box.setAttribute('style',qStyle());};
+    const up=()=>{box.removeEventListener('pointermove',move);box.removeEventListener('pointerup',up);const a=document.getElementById('approve');if(a&&qrDirty()){a.disabled=false;a.innerHTML='اعتمد البطاقة <span data-i="check"></span>';fillIcons(a);}};
+    box.addEventListener('pointermove',move);box.addEventListener('pointerup',up);});
 }
 
 /* ---------- schedule ---------- */
@@ -366,6 +406,8 @@ app.addEventListener('click',async(e)=>{
   if(d.late){act('schedule',{lateMode:d.late},'انحفظ ✓');return;}
   if(d.copy){navigator.clipboard.writeText(d.copy).then(()=>IV.toast('انسخ ✓'));return;}
   if(d.mode){draft.mode=d.mode;render();return;}
+  if(d.pvm){pvMode=d.pvm;render();return;}
+  if(d.bgm){if(d.bgm==='theme'){draft.fields.photoPlace='theme';draft.template='simple';}else{draft.fields.photoPlace='none';if(draft.template==='simple')draft.template='rings';}render();return;}
   if(d.tpl){draft.template=d.tpl;draft.fields.color='';render();return;}
   if(d.f){draft.fields[d.f]=d.v;render();return;}
   if(t.id==='approve'){approveCard();return;}
@@ -406,6 +448,9 @@ app.addEventListener('change',async(e)=>{
       lastUnsure=r.unsure;if(r.unsure.length&&m)m.textContent+=' · تأكد من أرقام: '+r.unsure.join('، ');}
     catch(err){if(m)m.textContent='';IV.toast(err.message,true);}return;}
   if(t.id==='csv'&&t.files[0]){try{const txt=await IV.readFile(t.files[0]);document.getElementById('bulk').value=txt;preview();}catch(err){IV.toast(err.message,true);}t.value='';return;}
+  if(t.id==='qsize'){const q=Object.assign({},curQr());q.s=+t.value/100;draftQr=q;const b=document.getElementById('qbox');if(b)b.setAttribute('style',qStyle());const a=document.getElementById('approve');if(a){a.disabled=false;a.innerHTML='اعتمد البطاقة <span data-i="check"></span>';fillIcons(a);}return;}
+  if(t.id==='uppass'&&t.files[0]){IV.toast('جاري الرفع…');try{const data=await INVCARD.shrink(t.files[0],1600);V=await IV.api('host',{id,action:'cardImage',data:{kind:'passSrc',data}});pvMode='pass';IV.toast('انرفعت ✓');render();}catch(err){IV.toast(err.message,true);}t.value='';return;}
+  if(t.id==='uptheme'&&t.files[0]){IV.toast('جاري الرفع…');try{const data=await INVCARD.shrink(t.files[0],1600);await IV.api('host',{id,action:'card',data:{mode:'design'}});V=await IV.api('host',{id,action:'cardImage',data:{kind:'photo',data}});draft.photo=V.card.photo;draft.fields.photoPlace='theme';IV.toast('انرفع ✓');render();}catch(err){IV.toast(err.message,true);}t.value='';return;}
   if((t.id==='upcard'||t.id==='upphoto')&&t.files[0]){
     IV.toast('جاري الرفع…');
     try{const data=await INVCARD.shrink(t.files[0],t.id==='upcard'?1600:1200);

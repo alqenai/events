@@ -44,7 +44,19 @@
     const r = Math.max(w / im.width, h / im.height), iw = im.width * r, ih = im.height * r;
     ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
   }
-  // d = { template, fields, photo (url), event: { title, dateAr, timeAr, venue } }
+  // the guest's QR on a white rounded square (entry pass); needs vendor/qrcode.js on the page
+  function qrBox(ctx, code, cx, y, size) {
+    const pad = size * 0.07, r = size * 0.08, x = cx - size / 2, cw = ctx.canvas.width, ch = ctx.canvas.height;
+    ctx.canvas._qr = { x: cx / cw, y: (y + size / 2) / ch, s: size / cw };
+    ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, size, size, r) : ctx.rect(x, y, size, size); ctx.fill();
+    if (window.qrcode && code) {
+      const q = window.qrcode(0, 'M'); q.addData(String(code)); q.make();
+      const n = q.getModuleCount(), m = (size - pad * 2) / n; ctx.fillStyle = '#0E0E0E';
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) ctx.fillRect(x + pad + j * m, y + pad + i * m, Math.ceil(m), Math.ceil(m));
+    }
+    ctx.restore();
+  }
+  // d = { template, fields, photo (url), event: { title, dateAr, timeAr, venue }, pass: { code, label } (entry pass version) }
   async function draw(canvas, d) {
     await fonts();
     canvas.width = W; canvas.height = H;
@@ -57,6 +69,7 @@
     ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     // background
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+    if (photo && f.photoPlace === 'theme') cover(ctx, photo, 0, 0, W, H);
     if (photo && f.photoPlace === 'bg') {
       cover(ctx, photo, 0, 0, W, H);
       ctx.fillStyle = 'rgba(14,14,14,.55)'; ctx.fillRect(0, 0, W, H);
@@ -93,6 +106,7 @@
     add('t', ev.dateAr, 44, pal.ink, 600, "'El Messiri'", 10);
     add('t', [ev.venue, ev.timeAr].filter(Boolean).join(' · '), 32, pal.soft, 300, null, 6);
     if (f.showNoPhoto) add('t', 'مناسبة خاصة بدون تصوير', 26, pal.soft, 300, null, 36);
+    if (d.pass) { items.push({ k: 'qr', h: 300, gap: 18 }); add('t', d.pass.label || 'بطاقة الدخول', 28, pal.ink, 400, null, 0); }
     const maxW = W - 260;
     let total = 0;
     items.forEach((it) => {
@@ -109,7 +123,8 @@
         ctx.strokeStyle = pal.line; ctx.lineWidth = 4; ctx.beginPath();
         if (it.k === 'photo') ctx.arc(W / 2, y + it.h / 2, it.h / 2, 0, Math.PI * 2); else ctx.rect(W / 2 - 300, y, 600, it.h);
         ctx.stroke();
-      } else if (it.k === 'line') { ctx.fillStyle = pal.line; ctx.fillRect(W / 2 - 80, y, 160, 2); }
+      } else if (it.k === 'qr') qrBox(ctx, d.pass.code, W / 2, y, it.h);
+      else if (it.k === 'line') { ctx.fillStyle = pal.line; ctx.fillRect(W / 2 - 80, y, 160, 2); }
       else {
         ctx.font = `${it.weight} ${it.size}px ${it.fam}`; ctx.fillStyle = it.color;
         it.lines.forEach((l, i) => {
@@ -136,5 +151,13 @@
       r.readAsDataURL(file);
     });
   }
-  window.INVCARD = { draw, shrink, TPL, PAL, KIND, OPEN, W, H };
+  // an uploaded card, with the guest's QR on it for the entry pass: q = { x, y, s } as parts of the card width/height (centre, size)
+  async function drawUpload(canvas, src, pass, q) {
+    const im = await img(src); if (!im) return canvas;
+    const w = W, h = Math.round(W * im.height / im.width); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d'); ctx.drawImage(im, 0, 0, w, h);
+    if (pass) { q = q || { x: 0.5, y: 0.8, s: 0.28 }; const size = q.s * w; qrBox(ctx, pass.code, q.x * w, q.y * h - size / 2, size); }
+    return canvas;
+  }
+  window.INVCARD = { draw, drawUpload, shrink, TPL, PAL, KIND, OPEN, W, H };
 })();
