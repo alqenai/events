@@ -132,7 +132,7 @@
       cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
     } else {
       const l = on(d0);
-      cb.innerHTML = l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
+      cb.innerHTML = l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.ref ? '<span dir="ltr" style="font-family:monospace;letter-spacing:1px">#' + esc(a.ref) + '</span> ' : ''}${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
         : `<div class="empty">ما عندك مواعيد في هذا اليوم.<br><button class="btn g sm" id="ad1" style="margin-top:12px">+ أضف موعد</button></div>`;
       const ad1 = $('#ad1', cb); if (ad1) ad1.onclick = () => go('add', { date: d0 });
     }
@@ -154,17 +154,20 @@
     const live = a.status === 'on' && a.date + a.time >= today() + nowHM();
     const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : a.sendAt > Date.now() ? 'الدعوة تنرسل ' + tstamp(a.sendAt) : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
       ${p.prop && p.prop.state === 'wait' ? `<div class="prop">اقترح: <b>${D.arDate(p.prop.date)} الساعة ${D.arTime(p.prop.time)}</b>${p.prop.note ? '<br>ملاحظته: ' + esc(p.prop.note) : ''}<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${esc(p.id)}">أوافق</button><button class="btn ow sm" data-no="${esc(p.id)}">ما أوافق</button></div></div>` : ''}</div>`; }).join('');
-    const m = modal(`<p class="sm muted">${a.kind === 'me' ? '<span class="st me">◆ التزامي</span> تذكير لي' : 'موعد مع ' + a.people.length + (a.people.length > 1 ? ' أشخاص' : ' شخص')}${a.series ? ' · موعد متكرر' : ''}${a.status === 'cancelled' ? ' · <span class="st no">ملغي</span>' : ''}</p>
+    const m = modal(`<p class="sm muted">${a.kind === 'me' ? '<span class="st me">◆ التزامي</span> تذكير لي' : 'موعد مع ' + a.people.length + (a.people.length > 1 ? ' أشخاص' : ' شخص')}${a.series ? ' · موعد متكرر' : ''}${a.status === 'cancelled' ? ' · <span class="st no">ملغي</span>' : ''}${a.ref ? ' · رقم الموعد <b dir="ltr" style="font-family:monospace;letter-spacing:2px;color:var(--gold)">' + esc(a.ref) + '</b>' : ''}</p>
       <h2>${esc(a.title)}</h2><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${mapA(a)}${a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : ''}</p>${a.gnote ? `<div style="margin:8px 0;padding:10px 14px;background:#fdf3dc;border-inline-start:4px solid var(--gold);border-radius:10px"><b class="sm" style="color:#8a6a2c">📌 ملاحظات للمدعوين</b><div style="white-space:pre-line">${esc(a.gnote)}</div></div>` : ''}
       <p class="sm muted">التذكير: ${(a.rem || []).map(remName).join(' و ') || '—'}${a.kind === 'with' ? (a.remindMe ? ' · يذكرني أنا بعد' : '') : ''}</p>
       ${a.card ? `<img src="${esc(a.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:12px;border:1px solid var(--sand);margin-bottom:10px">` : ''}
       ${ppl ? `<h3 style="margin-top:6px">الحضور</h3>${ppl}` : ''}
       ${live ? `<div id="tm" class="hide box" style="margin:12px 0 0;padding:14px"><div class="g2"><label class="f">التاريخ<input type="date" id="nd" value="${a.date}" min="${today()}"></label><label class="f">الوقت<input type="time" id="nt" value="${a.time}"></label></div><button class="btn g sm" id="svt">احفظ الوقت الجديد${a.kind === 'with' ? ' وبلّغهم' : ''}</button></div>
       <div class="row" style="margin-top:14px"><button class="btn ow sm" id="ch">تغيير الوقت</button>${a.sendAt > Date.now() ? '<button class="btn g sm" id="snow">أرسل الدعوة الحين</button>' : '<button class="btn ow sm" id="rn">ذكّر الحين</button>'}<button class="btn red sm" id="cx">إلغاء الموعد</button>${a.series ? '<button class="btn red sm" id="cxa">إلغاء كل التكرارات الجاية</button>' : ''}</div>` : ''}
+      <div class="row" style="margin-top:10px"><button class="btn ow sm" id="rm" style="color:#b3261e">🗑 احذف الموعد</button></div>
       <p class="err" id="er"></p><div id="lg"></div>`);
     const run = async (fn, btn, keep) => { $('#er', m).textContent = ''; busy(btn, true); try { S.me = await fn(); if (!keep) m.remove(); go(S.view); if (keep) detail(id); } catch (e) { $('#er', m).textContent = e.message; } finally { busy(btn, false); } };
     $$('[data-ok]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.ok, ok: true }), b, true); }; });
     $$('[data-no]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.no, ok: false }), b, true); }; });
+    /* «احذف» (Ali 8 Dec): gone from the calendar for good, even an old one; a coming one is cancelled first */
+    $('#rm', m).onclick = () => { if (confirm(live && a.kind === 'with' ? 'نحذف الموعد؟ بنبلغ الأشخاص إنه انلغى، وما راح تشوفه في رزنامتك بعدها.' : live ? 'نحذف الموعد؟ ينلغى وما راح تشوفه في رزنامتك بعدها.' : 'نحذف هذا الموعد من رزنامتك نهائياً؟')) run(() => act('remove', { id }), $('#rm', m)); };
     if (live) {
       $('#ch', m).onclick = () => $('#tm', m).classList.toggle('hide');
       $('#svt', m).onclick = () => run(() => act('time', { id, date: $('#nd', m).value, time: $('#nt', m).value }), $('#svt', m));
@@ -463,7 +466,7 @@
   }
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
-  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص' };
+  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح' };
   function pts(vw) {
     const a = S.me.account, cfg = S.me.cfg, packs = a.packs || [], base = packs.length ? packs[0].kd / packs[0].pts : 0;
     const wait = (a.orders || []).filter((o) => o.state === 'wait' && o.payUrl);
@@ -474,7 +477,7 @@
       <div class="packs">${packs.map((k) => { const off = base ? Math.round((1 - k.kd / k.pts / base) * 100) : 0; return `<div class="pack"><b>${k.pts.toLocaleString('en')}</b><span class="sm muted">نقطة</span>
         <div class="kd">${k.kd} د.ك</div><span class="sm muted">${off > 0 ? 'وفّر ' + off + '%' : '&nbsp;'}</span><span class="sm muted">تقريباً ${Math.floor(k.pts / (cfg.cost.with || 10)).toLocaleString('en')} موعد</span>
         <button class="btn g sm" data-b="${k.pts}">اشتر</button></div>`; }).join('')}</div><p class="err" id="er"></p></div>
-      <div class="box"><h2 style="margin-bottom:8px">سجل النقاط</h2><div class="ledger">${(a.ledger || []).slice(0, 30).map((l) => `<div><span>${LED[l.what] || l.what}${l.ref && (l.what === 'given' || l.what === 'bought') ? ' · ' + esc(l.ref) : ''} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="sm muted">ما في حركات بعد.</p>'}</div></div>`;
+      <div class="box"><h2 style="margin-bottom:8px">سجل النقاط</h2><div class="ledger">${(a.ledger || []).slice(0, 30).map((l) => `<div><span>${LED[l.what] || l.what}${l.ref && (l.what === 'given' || l.what === 'bought' || l.what === 'refer') ? ' · ' + esc(l.ref) : ''} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="sm muted">ما في حركات بعد.</p>'}</div></div>`;
     $$('[data-b]', vw).forEach((b) => { b.onclick = async () => {
       $('#er', vw).textContent = ''; busy(b, true);
       try { const r = await act('buy', { pts: +b.dataset.b }); if (!r.payUrl) throw new Error('ما قدرنا نجهز رابط الدفع، جرب بعد شوي.'); location.href = r.payUrl; }
