@@ -320,6 +320,7 @@
       <label class="chk"><input type="checkbox" id="iw" ${s.img.week ? 'checked' : ''}>ملخص الأسبوع كل أحد</label>
       <label class="chk"><input type="checkbox" id="im" ${s.img.month ? 'checked' : ''}>ملخص الشهر أول كل شهر</label>
       <p class="sm muted" style="margin:10px 0 6px">شكل صورة الأسبوع</p><div class="seg" id="ly">${['A', 'B', 'C'].map((k) => `<button data-k="${k}" class="${s.layout === k ? 'on' : ''}">${{ A: 'صفوف', B: 'أعمدة', C: 'بطاقات' }[k]}</button>`).join('')}</div>
+      <div id="lyw" style="margin:12px 0 4px"><p class="sm muted" style="margin-bottom:6px">مثال على الشكل:</p><canvas class="prev" id="lyp" style="display:block;width:100%;max-width:300px;height:auto;border:1px solid #e6dfd2;border-radius:12px"></canvas></div>
       <label class="chk"><input type="checkbox" id="hm" ${s.hideMine ? 'checked' : ''}>أخفي التزاماتي الخاصة من الصور (لو بشاركها)</label></div>
       <div class="box"><h2 style="margin-bottom:12px">المواعيد مع الأشخاص</h2>
       <p class="sm muted" style="margin-bottom:6px">التذكير الافتراضي</p><div class="chips" id="dr">${REM.map(([m, t]) => `<button type="button" data-m="${m}" class="${s.rem.includes(m) ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -330,7 +331,29 @@
     const st = { type: a.type }, get = bindProfile(vw, st);
     $('#s1', vw).onclick = async () => { busy($('#s1', vw), true); $('#er1', vw).textContent = ''; try { S.me = await act('profile', get()); main(); go('set'); toast('انحفظ ✅'); } catch (e) { $('#er1', vw).textContent = e.message; } finally { busy($('#s1', vw), false); } };
     let lay = s.layout, rem = s.rem.slice();
-    $$('#ly button', vw).forEach((b) => { b.onclick = () => { lay = b.dataset.k; $$('#ly button', vw).forEach((x) => x.classList.toggle('on', x === b)); }; });
+    // live example of the chosen week picture (Ali 8 Dec): own appointments this week, or a sample week when there are few
+    let lyN = 0;
+    const lyDraw = async () => {
+      const n = ++lyN, from = weekStart(today()), to = D.addDays(from, 6);
+      let list = all().filter((x) => x.date >= from && x.date <= to);
+      if (list.length < 3) {
+        const d = (i) => D.addDays(from, i);
+        list = [
+          { kind: 'me', title: 'النادي', date: d(0), time: '07:00', status: 'on', people: [] },
+          { kind: 'with', title: 'اجتماع العمل', date: d(1), time: '10:30', status: 'on', people: [{ state: 'yes' }, { state: 'yes' }] },
+          { kind: 'with', title: 'موعد الطبيب', date: d(2), time: '17:00', status: 'on', people: [{ state: 'wait' }] },
+          { kind: 'with', title: 'غداء مع الأهل', date: d(4), time: '13:00', status: 'on', guest: true, people: [] },
+          { kind: 'me', title: 'دراسة', date: d(5), time: '20:00', status: 'on', people: [] },
+          { kind: 'with', title: 'زيارة', date: d(6), time: '19:00', status: 'on', people: [{ state: 'no' }] },
+        ];
+      }
+      const c = await D.report('week', list, { from, layout: lay, hideMine: $('#hm', vw).checked, owner: a });
+      if (n !== lyN) return;
+      const cv = $('#lyp', vw); if (!cv) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
+    };
+    lyDraw().catch(() => { const w = $('#lyw', vw); if (w) w.classList.add('hide'); });
+    $('#hm', vw).addEventListener('change', () => { lyDraw().catch(() => {}); });
+    $$('#ly button', vw).forEach((b) => { b.onclick = () => { lay = b.dataset.k; $$('#ly button', vw).forEach((x) => x.classList.toggle('on', x === b)); lyDraw().catch(() => {}); }; });
     $$('#dr button', vw).forEach((b) => { b.onclick = () => { const m = +b.dataset.m; rem = rem.includes(m) ? rem.filter((x) => x !== m) : rem.concat([m]).slice(-2); $$('#dr button', vw).forEach((x) => x.classList.toggle('on', rem.includes(+x.dataset.m))); }; });
     $('#s2', vw).onclick = async () => {
       busy($('#s2', vw), true); $('#er2', vw).textContent = '';
