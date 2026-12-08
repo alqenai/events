@@ -61,6 +61,25 @@
 .sv2 .art.ic2:after{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:50%}
 .sv2 .art.ic2 svg{width:56px;height:56px;stroke-width:1.4}
 .sv2 .s.k .art.ic2{background:rgba(184,146,78,.08)}.sv2 .s.i .art.ic2{background:#fff}
+.sv2 .s.ot3{grid-column:1/-1;background:#fff;border:1.5px solid var(--black);min-height:0}
+.sv2 .s.ot3 h2 .cz{font-size:20px;color:var(--gold);letter-spacing:.12em;margin-inline-start:6px}
+.sv2 .s.ot3 ul{grid-template-columns:1fr 1fr;max-width:70%}
+.sv2 .freeb,.otf .freeb{display:inline-block;background:var(--black);color:var(--gold);font-family:'Readex Pro';letter-spacing:0;font-size:14px;font-weight:500;border-radius:999px;padding:2px 14px;margin-inline-start:8px;vertical-align:2px}
+.sv2 .art.ic2 img{width:76px;height:76px}
+@media (max-width:900px){.sv2 .s.ot3 ul{grid-template-columns:1fr;max-width:none}}
+/* On Time: all its options (Ali, 8 Dec 2026) */
+.otf{background:var(--ivory)}
+.otf .tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#6F675C}
+.otf h2{font-size:clamp(32px,4.4vw,46px);margin:10px 0 12px}.otf h2 b{color:var(--gold);font-weight:700}
+.otf .lead{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 30px}
+.otf .fx{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.otf .fx div{background:#fff;border:1px solid var(--sand);border-radius:16px;padding:18px;display:flex;gap:12px;align-items:flex-start}
+.otf .fx .ic{flex:none;width:46px;height:46px}.otf .fx .ic>span{width:22px;height:22px}
+.otf .fx b{display:block;font-size:16.5px;margin-bottom:2px}.otf .fx small{display:block;color:var(--muted);font-size:14.5px;line-height:1.6}
+.otf .who{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}.otf .who span{background:#fff;border:1px solid var(--sand);border-radius:999px;padding:6px 16px;font-size:15px}
+.otf .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}
+@media (max-width:1060px){.otf .fx{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.otf .fx{grid-template-columns:1fr}}
 .sv2 .both{text-align:center;margin:26px 0 0;color:#6F675C;font-size:16px}
 .sv2 .both a{color:var(--gold);font-weight:500}
 .eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:#6F675C}.eyebrow b{font-family:'Cinzel';color:var(--gold);letter-spacing:2px;font-weight:400}
@@ -165,7 +184,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <script src="/assets/js/icons.js"></script>
 
 <section class="sv2"><div class="wrap">
- <div class="hd"><h1>Two services for your occasion</h1><p>Covering your guests' phone cameras, and e-invitations on WhatsApp. Book one of them or both together.</p></div>
+ <div class="hd"><h1>Our services for you and your occasion</h1><p>Covering your guests’ phone cameras, WhatsApp e-invitations, and “On Time” to organise your appointments and reminders for free.</p></div>
  <div class="two">
   <div class="s k"><div class="no">01</div><h2>Phone camera covering for occasions</h2><p class="d">We cover your guests' phone cameras at the door, and our team stays with your event to the end.</p>
    <ul><li><i data-i="camoff"></i>Front and back cameras covered</li><li><i data-i="whats"></i>WhatsApp and calls work as usual</li><li><i data-i="hanger"></i>A team dressed in your theme colour</li><li><i data-i="list"></i>An exclusion list for guests you choose</li></ul>
@@ -175,6 +194,11 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
    <ul><li><i data-i="mail"></i>Your own card design or our templates</li><li><i data-i="check"></i>RSVP and automatic reminders</li><li><i data-i="qr"></i>QR entry pass we scan at the door</li><li><i data-i="doc"></i>Upload numbers from Excel or your phone contacts</li></ul>
    <div class="art ic2"><span data-i="qr"></span></div>
    <div class="ft"><span class="pr">From<b>45 KD</b></span><a class="btn o" href="/en/e-invitations">Details</a><a class="btn g" href="/en/book?service=invites">Book invitations <span data-i="arrow"></span></a></div></div>
+
+ <div class="s ot3"><div class="no">03 <span class="freeb">Free</span></div><h2>On Time <span class="cz">On Time</span></h2><p class="d">Your appointments and reminders on WhatsApp: we remind you, send people their appointments to accept or decline in one tap, and tell you their answers.</p>
+   <ul><li><i data-i="clock"></i>Reminders for you at the time you choose</li><li><i data-i="users"></i>An appointment with one person or up to 5</li><li><i data-i="check"></i>Accept or decline in one tap</li><li><i data-i="calendar"></i>A morning brief and a picture of your week</li></ul>
+   <div class="art ic2"><img src="/assets/img/on-time-icon.svg" alt=""></div>
+   <div class="ft"><span class="pr">No fees at all<b>Free</b></span><a class="btn o" href="/en/on-time">Details</a><a class="btn g" href="/on-time/app">Start free <span data-i="arrow"></span></a></div></div>
  </div>
  <p class="both">Want both services? <a href="/en/book?service=both">Book them together in one booking →</a></p>
 </div></section>
@@ -294,6 +318,29 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <div><i>3</i><span><b>We send &amp; follow up</b>invitations 12 days before, plus reminders</span></div>
 <div><i>4</i><span><b>Event day</b>our team scans entry passes at the door</span></div>
 </div>
+</div></section>
+
+<section class="otf" id="on-time"><div class="wrap">
+<span class="tg"><img src="/assets/img/on-time-icon.svg" alt="" width="44" height="44">03 · Third service · On Time <span class="freeb">Free</span></span>
+<h2>Your appointments on <b>WhatsApp</b>, and people confirm in one tap</h2>
+<p class="lead">We remind you of your appointments and send people theirs in your name or your company’s; they accept or decline and you hear right away. It is free, and 100 gift points are yours when we switch points on.</p>
+<div class="fx">
+<div><span class="ic"><span data-i="clock"></span></span><span><b>My reminders</b><small>We remind you on WhatsApp once or twice before your appointment, at the time you choose.</small></span></div>
+<div><span class="ic"><span data-i="users"></span></span><span><b>Meet</b><small>We send the person a WhatsApp invitation; they accept or decline in one tap, and we tell you.</small></span></div>
+<div><span class="ic"><span data-i="team"></span></span><span><b>Group appointment</b><small>Up to 5 people in one appointment; each answers on their own and you see every answer.</small></span></div>
+<div><span class="ic"><span data-i="chat"></span></span><span><b>Reply nudge</b><small>Just once after 24 hours, never a nuisance.</small></span></div>
+<div><span class="ic"><span data-i="calendar"></span></span><span><b>Suggest another time</b><small>The invitee suggests another day and time; you accept or refuse in one tap.</small></span></div>
+<div><span class="ic"><span data-i="info"></span></span><span><b>Conflict alert</b><small>If they have another appointment at that time we tell you and suggest free times, with no details of their appointments.</small></span></div>
+<div><span class="ic"><span data-i="star"></span></span><span><b>Morning brief</b><small>Every morning, one message with your day’s appointments and people’s answers.</small></span></div>
+<div><span class="ic"><span data-i="doc"></span></span><span><b>A picture of your day, week and month</b><small>Three layouts to choose from, with your own commitments in their own colour.</small></span></div>
+<div><span class="ic"><span data-i="dash"></span></span><span><b>Personal or company account</b><small>Your company logo or your photo on the appointment card and the reports.</small></span></div>
+<div><span class="ic"><span data-i="refund"></span></span><span><b>Repeating appointments</b><small>Like Sunday and Tuesday for 8 weeks, in one go.</small></span></div>
+<div><span class="ic"><span data-i="list"></span></span><span><b>Message archive</b><small>Every message sent and every reply, with an Excel download.</small></span></div>
+<div><span class="ic"><span data-i="shield"></span></span><span><b>Stop button and quiet hours</b><small>A stop button in every message, and nothing goes to people from 11 pm to 7 am.</small></span></div>
+</div>
+
+<div class="who"><b style="align-self:center;margin-inline-end:6px">Who uses this service?</b><span>Clinics</span><span>Salons</span><span>Trainers and gyms</span><span>Tutors and lessons</span><span>Offices and consultants</span><span>And your own plans</span></div>
+<div class="cta"><a class="btn g" href="/on-time/app">Start free <span data-i="arrow"></span></a><a class="btn o" href="/en/on-time">Details</a></div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">

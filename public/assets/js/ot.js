@@ -1,0 +1,360 @@
+// «على الموعد · On Time»: the app at /on-time/app (Ali, 8 Dec 2026, approved mockups 02-04, 09, 12-15).
+// Sign in with a WhatsApp code -> first time: personal or company account -> calendar (month / week / day), new
+// appointment (a reminder for me, or an appointment with up to N people), people, messages archive, reports, settings.
+// The server is the dashboard (server/ontime.js) through /api/ot/*. Free at launch; points are shown as counted.
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const D = OTD, app = $('#app');
+  const kwNow = () => new Date(Date.now() + 3 * 3600000);
+  const today = () => kwNow().toISOString().slice(0, 10);
+  const nowHM = () => kwNow().toISOString().slice(11, 16);
+  const S = { me: null, view: 'cal', cal: 'month', day: today(), rep: 'week', msgs: null, people: null, who: '' };
+  const REM = [[0, 'وقت الموعد'], [15, 'قبل 15 دقيقة'], [30, 'قبل 30 دقيقة'], [60, 'قبل ساعة'], [120, 'قبل ساعتين'], [180, 'قبل 3 ساعات'], [1440, 'قبل يوم'], [2880, 'قبل يومين']];
+  const remName = (m) => (REM.find((r) => r[0] === m) || [0, m >= 1440 ? 'قبل ' + Math.round(m / 1440) + ' يوم' : m >= 60 ? 'قبل ' + Math.round(m / 60 * 10) / 10 + ' ساعة' : 'قبل ' + m + ' دقيقة'])[1];
+  const STATE = { yes: ['ok', 'أكد الموعد'], no: ['no', 'اعتذر'], wait: ['wait', 'بانتظار الرد'], prop: ['wait', 'اقترح وقت ثاني'], stop: ['stop', 'أوقف الرسائل'] };
+
+  async function api(method, path, body) {
+    const r = await fetch('/api/ot/' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || 'صار خطأ، جرب مرة ثانية.'); e.status = r.status; e.code = j.error; throw e; }
+    return j;
+  }
+  const act = (action, data) => api('POST', 'app', { action, data });
+  function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.style.opacity = on ? 0.6 : ''; }
+  const icons = (root) => window.fillIcons && window.fillIcons(root || app);
+  const lock = '<div class="lock"><img src="/assets/img/on-time-icon.svg" alt=""><i></i><div><b>على الموعد</b><small>ON TIME</small></div></div>';
+  /* a picture made smaller in the browser (logo / photo) */
+  function shrink(file, max) {
+    return new Promise((ok, no) => {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return no(new Error('اختر صورة JPG أو PNG.'));
+      const i = new Image(), u = URL.createObjectURL(file);
+      i.onload = () => { const r = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * r); c.height = Math.round(i.height * r); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88)); };
+      i.onerror = () => no(new Error('ما قدرنا نقرا الصورة.'));
+      i.src = u;
+    });
+  }
+
+  /* ---------- sign in ---------- */
+  function login(phone) {
+    app.innerHTML = `<div class="box" style="max-width:480px;margin:20px auto">${lock}
+      <h1 style="margin:20px 0 6px">ادخل بالواتساب</h1><p class="muted">اكتب رقمك ونرسل لك رمز من 6 أرقام على الواتساب. <span class="free">مجاناً</span></p>
+      <div id="s1"><label class="f">رقم الواتساب<input id="ph" inputmode="numeric" maxlength="12" placeholder="9XXXXXXX" dir="ltr" value="${esc(phone || '')}"></label>
+      <button class="btn g" id="go" style="width:100%">أرسل الرمز <span data-i="arrow"></span></button></div>
+      <div id="s2" class="hide"><label class="f">الرمز اللي وصلك على الواتساب<input id="cd" class="code6" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>
+      <button class="btn g" id="ok" style="width:100%">دخول</button><p class="sm muted" style="margin-top:10px"><a href="#" id="bk">غيّر الرقم</a></p></div>
+      <p class="err" id="er"></p>
+      <p class="sm muted">بالدخول توافق إن رسائل المواعيد اللي تضيفها تنرسل باسمك من رقم كفراتي إيفنتس الرسمي، وبقوالب ثابتة فيها زر لإيقاف الرسائل.</p></div>`;
+    icons();
+    let num = '';
+    $('#go').onclick = async () => {
+      $('#er').textContent = ''; busy($('#go'), true);
+      try { const r = await api('POST', 'start', { phone: $('#ph').value }); num = r.phone; $('#s1').classList.add('hide'); $('#s2').classList.remove('hide'); $('#cd').focus(); }
+      catch (e) { $('#er').textContent = e.message; } finally { busy($('#go'), false); }
+    };
+    $('#ph').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
+    $('#cd').oninput = () => { if ($('#cd').value.replace(/\D/g, '').length === 6) $('#ok').click(); };
+    $('#bk').onclick = (e) => { e.preventDefault(); $('#s2').classList.add('hide'); $('#s1').classList.remove('hide'); };
+    $('#ok').onclick = async () => {
+      $('#er').textContent = ''; busy($('#ok'), true);
+      try { await api('POST', 'verify', { phone: num, code: $('#cd').value }); await load(); }
+      catch (e) { $('#er').textContent = e.message; } finally { busy($('#ok'), false); }
+    };
+  }
+
+  /* ---------- the account: personal or company (sign-up and settings) ---------- */
+  function profileForm(a, cfg, isNew) {
+    a = a || { type: '' };
+    const fields = (cfg.fields || []).map((f) => `<option${a.field === f ? ' selected' : ''}>${esc(f)}</option>`).join('');
+    return `<div class="typ" id="typ"><button type="button" data-t="personal" class="${a.type === 'personal' ? 'on' : ''}"><div class="ic"><span data-i="users"></span></div><b>حساب شخصي</b><small>مواعيدك الخاصة ومواعيدك مع الأهل والربع. صورتك اختيارية.</small></button>
+      <button type="button" data-t="company" class="${a.type === 'company' ? 'on' : ''}"><div class="ic"><span data-i="dash"></span></div><b>حساب شركة</b><small>عيادة، صالون، مدرب، مكتب… شعارك يطلع على بطاقة الموعد والتقارير.</small></button></div>
+      <div id="pf" class="${a.type ? '' : 'hide'}">
+      <div class="g2"><label class="f"><span id="nmL">${a.type === 'company' ? 'اسم الشركة' : 'الاسم'}</span><input id="nm" maxlength="60" value="${esc(a.name || '')}"></label>
+      <label class="f">وصف قصير<input id="ds" maxlength="120" value="${esc(a.desc || '')}" placeholder="مثال: طب أسنان وتجميل"></label></div>
+      <div class="g2 co ${a.type === 'company' ? '' : 'hide'}"><label class="f">المجال<select id="fd"><option value="">اختر</option>${fields}</select></label>
+      <label class="f">العنوان<input id="ad" maxlength="160" value="${esc(a.address || '')}"></label></div>
+      <div class="picup"><div class="pv ${a.type === 'company' ? '' : 'c'}" id="pv">${a.pic ? `<img src="${esc(a.pic)}" alt="">` : '+'}</div><div><b id="pL">${a.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)'}</b>
+      <p class="sm muted" style="margin:2px 0 6px">تطلع على بطاقة الموعد اللي توصل بالواتساب وعلى صور تقاريرك.</p><label class="btn ow sm" style="cursor:pointer">اختر صورة<input type="file" id="pic" accept="image/jpeg,image/png,image/webp" hidden></label>${a.pic && !isNew ? ' <button class="btn ow sm" type="button" id="dp">إزالة</button>' : ''}</div></div></div>`;
+  }
+  function bindProfile(root, st) {
+    $$('#typ button', root).forEach((b) => { b.onclick = () => {
+      st.type = b.dataset.t; $$('#typ button', root).forEach((x) => x.classList.toggle('on', x === b));
+      $('#pf', root).classList.remove('hide'); $('.co', root).classList.toggle('hide', st.type !== 'company');
+      $('#nmL', root).textContent = st.type === 'company' ? 'اسم الشركة' : 'الاسم'; $('#pL', root).textContent = st.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)';
+      $('#pv', root).classList.toggle('c', st.type !== 'company');
+    }; });
+    $('#pic', root).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { st.pic = await shrink(f, 700); $('#pv', root).innerHTML = `<img src="${st.pic}" alt="">`; st.dropPic = false; } catch (er) { alert(er.message); } };
+    const dp = $('#dp', root); if (dp) dp.onclick = () => { st.dropPic = true; st.pic = ''; $('#pv', root).textContent = '+'; };
+    return () => ({ type: st.type, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
+  }
+  function signup(cfg) {
+    app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في على الموعد</h1>
+      <p class="muted">اختر نوع حسابك. الخدمة <span class="free">مجاناً</span> وعندك هدية <b>100 نقطة</b> لما نفعّل نظام النقاط.</p>
+      ${profileForm(null, cfg, true)}<p class="err" id="er"></p><button class="btn g" id="sv">ابدأ <span data-i="arrow"></span></button></div>`;
+    icons();
+    const st = { type: '' }, get = bindProfile(app, st);
+    $('#sv').onclick = async () => {
+      if (!st.type) { $('#er').textContent = 'اختر حساب شخصي أو حساب شركة.'; return; }
+      busy($('#sv'), true); $('#er').textContent = '';
+      try { S.me = await act('signup', get()); main(); } catch (e) { $('#er').textContent = e.message; } finally { busy($('#sv'), false); }
+    };
+  }
+
+  /* ---------- the app ---------- */
+  async function load() {
+    try {
+      S.me = await api('GET', 'app');
+      if (!S.me.account) return signup(S.me.cfg);
+      const v = new URLSearchParams(location.search).get('v');
+      if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; }
+      main();
+    } catch (e) { if (e.status === 401) login(); else app.innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
+  }
+  const all = () => (S.me.appts || []).concat((S.me.invited || []).map((x) => Object.assign({ kind: 'with', status: 'on', guest: true, people: [] }, x)));
+  function cls(a) { if (a.status === 'cancelled') return 'cx ' + (a.kind === 'me' ? 'me' : 'wait'); if (a.guest) return 'gst'; if (a.kind === 'me') return 'me'; const c = D.chip(a); return c.fg === '#2f8a4c' ? 'ok' : c.fg === '#b77a0a' ? 'wait' : 'no'; }
+  function badge(a) { const c = D.chip(a); const k = a.guest ? 'gst' : a.kind === 'me' ? 'me' : cls(a).replace('cx ', ''); return `<span class="st ${k}">${esc(c.t)}</span>`; }
+  function main() {
+    const a = S.me.account;
+    app.innerHTML = `<div class="top"><div class="who">${a.pic ? `<img class="${a.type === 'company' ? 's' : 'c'}" src="${esc(a.pic)}" alt="">` : '<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}
+      <div><h1 style="font-size:24px">${esc(a.name)}</h1><span class="sm muted">${a.type === 'company' ? 'حساب شركة' : 'حساب شخصي'} · <span dir="ltr">${esc('+' + a.phone)}</span></span></div></div>
+      <div class="row"><span class="free" title="النقاط محسوبة، والخدمة مجانية حالياً">${S.me.cfg.free ? 'مجاناً' : ''} · ${a.points.balance} نقطة</span><button class="btn g sm" id="nw">+ موعد جديد</button></div></div>
+      <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['set', 'dash', 'الإعدادات']]
+        .map(([k, i, t]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''} ${k === 'add' ? 'add' : ''}"><span data-i="${i}"></span>${t}</button>`).join('')}</div><div id="vw"></div>`;
+    $$('#tb button').forEach((b) => { b.onclick = () => go(b.dataset.v); });
+    $('#nw').onclick = () => go('add');
+    icons(); go(S.view);
+  }
+  function go(v, extra) { S.view = v; $$('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const vw = $('#vw'); vw.innerHTML = ''; ({ cal, add, ppl, msg, rep, set })[v](vw, extra); icons(vw); }
+
+  /* ---------- calendar ---------- */
+  function cal(vw) {
+    const d0 = S.day, y = +d0.slice(0, 4), m = +d0.slice(5, 7) - 1;
+    const title = S.cal === 'month' ? D.MONTHS[m] + ' ' + y : S.cal === 'week' ? D.arDate(weekStart(d0)) + ' - ' + D.arDate(D.addDays(weekStart(d0), 6)) : D.arDate(d0);
+    vw.innerHTML = `<div class="cal-h"><div class="seg" id="cv">${[['month', 'شهر'], ['week', 'أسبوع'], ['day', 'يوم']].map(([k, t]) => `<button data-k="${k}" class="${S.cal === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="nav"><button id="nx" aria-label="التالي">›</button><h2>${esc(title)}</h2><button id="pv" aria-label="السابق">‹</button></div><button class="btn ow sm" id="td">اليوم</button></div><div id="cb"></div>
+      <div class="legend"><span class="st me">◆ التزامي</span><span class="st ok">مؤكد</span><span class="st wait">بانتظار الرد</span><span class="st no">اعتذر</span><span class="st gst">من غيري (قبلته)</span></div>`;
+    $$('#cv button', vw).forEach((b) => { b.onclick = () => { S.cal = b.dataset.k; go('cal'); }; });
+    const step = (n) => { S.day = S.cal === 'month' ? new Date(Date.UTC(y, m + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.cal === 'week' ? 7 : 1)); go('cal'); };
+    $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1); $('#td', vw).onclick = () => { S.day = today(); go('cal'); };
+    const cb = $('#cb', vw), list = all(), on = (d) => list.filter((a) => a.date === d).sort((p, q) => (p.time < q.time ? -1 : 1));
+    const evH = (a) => `<span class="ev ${cls(a)}" data-id="${esc(a.id)}">${D.arTime(a.time)} ${esc(a.title)}</span>`;
+    if (S.cal === 'month') {
+      const first = new Date(Date.UTC(y, m, 1)), st = first.getUTCDay(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      let h = D.DAYS.map((d) => `<div class="h">${d}</div>`).join('');
+      for (let i = 0; i < st; i++) h += '<div></div>';
+      for (let d = 1; d <= n; d++) { const day = d0.slice(0, 8) + String(d).padStart(2, '0'), l = on(day); h += `<div class="d ${day === today() ? 't' : ''}" data-day="${day}"><span class="n">${d}</span>${l.slice(0, 3).map(evH).join('')}${l.length > 3 ? `<span class="sm muted">+${l.length - 3}</span>` : ''}</div>`; }
+      cb.innerHTML = `<div class="mgrid">${h}</div>`;
+    } else if (S.cal === 'week') {
+      const ws = weekStart(d0);
+      cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
+    } else {
+      const l = on(d0);
+      cb.innerHTML = l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
+        : `<div class="empty">ما عندك مواعيد في هذا اليوم.<br><button class="btn g sm" id="ad1" style="margin-top:12px">+ أضف موعد</button></div>`;
+      const ad1 = $('#ad1', cb); if (ad1) ad1.onclick = () => go('add', { date: d0 });
+    }
+    $$('[data-id]', cb).forEach((e) => { e.onclick = (ev) => { ev.stopPropagation(); detail(e.dataset.id); }; });
+    $$('[data-day]', cb).forEach((e) => { e.onclick = () => { S.day = e.dataset.day; S.cal = 'day'; go('cal'); }; });
+  }
+  const weekStart = (d) => D.addDays(d, -new Date(d + 'T00:00:00Z').getUTCDay());
+
+  /* ---------- one appointment ---------- */
+  function modal(html) {
+    const m = document.createElement('div'); m.className = 'mod'; m.innerHTML = `<div class="in"><button class="x" aria-label="إغلاق">×</button>${html}</div>`;
+    document.body.appendChild(m); m.onclick = (e) => { if (e.target === m) m.remove(); }; $('.x', m).onclick = () => m.remove(); icons(m); return m;
+  }
+  async function detail(id) {
+    const a = all().find((x) => x.id === id); if (!a) return;
+    if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">من غيري</span> موعد قبلته من <b>${esc(a.from)}</b></p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + esc(a.place) : ''}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
+    const live = a.status === 'on' && a.date + a.time >= today() + nowHM();
+    const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
+      ${p.prop && p.prop.state === 'wait' ? `<div class="prop">اقترح: <b>${D.arDate(p.prop.date)} الساعة ${D.arTime(p.prop.time)}</b>${p.prop.note ? '<br>ملاحظته: ' + esc(p.prop.note) : ''}<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${esc(p.id)}">أوافق</button><button class="btn ow sm" data-no="${esc(p.id)}">ما أوافق</button></div></div>` : ''}</div>`; }).join('');
+    const m = modal(`<p class="sm muted">${a.kind === 'me' ? '<span class="st me">◆ التزامي</span> تذكير لي' : 'موعد مع ' + a.people.length + (a.people.length > 1 ? ' أشخاص' : ' شخص')}${a.series ? ' · موعد متكرر' : ''}${a.status === 'cancelled' ? ' · <span class="st no">ملغي</span>' : ''}</p>
+      <h2>${esc(a.title)}</h2><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + (a.map ? `<a href="${esc(a.map)}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(a.place)}</a>` : esc(a.place)) : ''}${a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : ''}</p>
+      <p class="sm muted">التذكير: ${(a.rem || []).map(remName).join(' و ') || '—'}${a.kind === 'with' ? (a.remindMe ? ' · يذكرني أنا بعد' : '') : ''}</p>
+      ${a.card ? `<img src="${esc(a.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:12px;border:1px solid var(--sand);margin-bottom:10px">` : ''}
+      ${ppl ? `<h3 style="margin-top:6px">الحضور</h3>${ppl}` : ''}
+      ${live ? `<div id="tm" class="hide box" style="margin:12px 0 0;padding:14px"><div class="g2"><label class="f">التاريخ<input type="date" id="nd" value="${a.date}" min="${today()}"></label><label class="f">الوقت<input type="time" id="nt" value="${a.time}"></label></div><button class="btn g sm" id="svt">احفظ الوقت الجديد${a.kind === 'with' ? ' وبلّغهم' : ''}</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn ow sm" id="ch">تغيير الوقت</button><button class="btn ow sm" id="rn">ذكّر الحين</button><button class="btn red sm" id="cx">إلغاء الموعد</button>${a.series ? '<button class="btn red sm" id="cxa">إلغاء كل التكرارات الجاية</button>' : ''}</div>` : ''}
+      <p class="err" id="er"></p><div id="lg"></div>`);
+    const run = async (fn, btn, keep) => { $('#er', m).textContent = ''; busy(btn, true); try { S.me = await fn(); if (!keep) m.remove(); go(S.view); if (keep) detail(id); } catch (e) { $('#er', m).textContent = e.message; } finally { busy(btn, false); } };
+    $$('[data-ok]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.ok, ok: true }), b, true); }; });
+    $$('[data-no]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.no, ok: false }), b, true); }; });
+    if (live) {
+      $('#ch', m).onclick = () => $('#tm', m).classList.toggle('hide');
+      $('#svt', m).onclick = () => run(() => act('time', { id, date: $('#nd', m).value, time: $('#nt', m).value }), $('#svt', m));
+      $('#rn', m).onclick = () => run(async () => { const r = await act('remind', { id }); $('#er', m).className = 'okm'; return r; }, $('#rn', m), true);
+      $('#cx', m).onclick = () => { if (confirm(a.kind === 'with' ? 'نلغي الموعد ونبلغ الأشخاص؟' : 'نلغي هذا الموعد؟')) run(() => act('cancel', { id }), $('#cx', m)); };
+      const cxa = $('#cxa', m); if (cxa) cxa.onclick = () => { if (confirm('نلغي هذا الموعد وكل تكراراته الجاية؟')) run(() => act('cancel', { id, all: true }), cxa); };
+    }
+    if (a.kind === 'with') { try { const r = await act('messages', {}); const l = r.msgs.filter((x) => x.appt === id); if (l.length) $('#lg', m).innerHTML = '<h3 style="margin:14px 0 8px">سجل الرسائل</h3><div class="msgs">' + l.slice().reverse().map(bubble).join('') + '</div>'; } catch (e) { /* no log */ } }
+  }
+  const tstamp = (t) => { const d = new Date(t + 3 * 3600000).toISOString(); return D.arDate(d.slice(0, 10)) + ' ' + D.arTime(d.slice(11, 16)); };
+  const KIND = { invite: 'الدعوة', nudge: 'تذكير بالرد', rem: 'تذكير', me: 'تذكير لك', status: 'رد وصلك', prop: 'اقتراح وقت', busy: 'تنبيه انشغال', change: 'تغيير الوقت', cancel: 'إلغاء', daily: 'ملخص الصبح', week: 'ملخص الأسبوع', month: 'ملخص الشهر', reply: 'رد', answer: 'ردنا' };
+  function bubble(x) {
+    const tick = x.dir === 'in' ? '' : x.status === 'read' ? ' · ✓✓ قرأها' : x.status === 'delivered' ? ' · ✓✓ وصلت' : x.status === 'failed' ? ' · ما وصلت' : ' · ✓ انرسلت';
+    return `<div class="m ${x.dir === 'in' ? 'in' : 'out'}"><div class="b">${esc(x.text || '')}${(x.buttons || []).length ? '<div class="btns">' + x.buttons.map((b) => `<span>${esc(b)}</span>`).join('') + '</div>' : ''}</div><small>${x.dir === 'in' ? esc(x.name) + ' · ' : 'إلى ' + esc(x.name) + ' · '}${KIND[x.kind] || ''} · ${tstamp(x.at)}${tick}</small></div>`;
+  }
+
+  /* ---------- new appointment ---------- */
+  function add(vw, pre) {
+    const cfg = S.me.cfg, set = S.me.account.set, F = { kind: 'with', rem: (set.rem || [60]).slice(0, 2), days: [], people: [{ name: '', phone: '' }] };
+    vw.innerHTML = `<div class="box"><div class="typ" id="kd"><button type="button" data-k="me"><div class="ic"><span data-i="clock"></span></div><b>تذكير لي</b><small>«تذكيراتي»: نذكرك بالواتساب مرة أو مرتين بالوقت اللي تختاره.</small></button>
+      <button type="button" data-k="with" class="on"><div class="ic"><span data-i="users"></span></div><b>موعد مع شخص</b><small>«موعد مع»: نرسل له دعوة يقبلها أو يعتذر، ونذكره، ونبلغك بالرد. إلى ${cfg.groupMax} أشخاص.</small></button></div>
+      <label class="f">عنوان الموعد<input id="tt" maxlength="80" placeholder="مثال: جلسة متابعة"></label>
+      <div class="g3"><label class="f">التاريخ<input type="date" id="dt" min="${today()}" value="${(pre && pre.date) || today()}"></label><label class="f">الوقت<input type="time" id="tm" value="${D.addDays ? '17:00' : ''}"></label>
+      <label class="f">المدة<select id="du"><option value="30">30 دقيقة</option><option value="60" selected>ساعة</option><option value="90">ساعة ونص</option><option value="120">ساعتين</option><option value="180">3 ساعات</option></select></label></div>
+      <div class="g2"><label class="f">المكان (اختياري)<input id="pl" maxlength="120" placeholder="مثال: عيادة النخبة، السالمية"></label><label class="f">رابط الخريطة (اختياري)<input id="mp" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label></div>
+      <label class="f">ملاحظة لك (ما تنرسل)<input id="nt" maxlength="200"></label>
+      <div id="pw"><h3 style="margin:8px 0">الأشخاص <span class="sm muted">(إلى ${cfg.groupMax})</span></h3><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
+      <div id="cf"></div>
+      <label class="chk"><input type="checkbox" id="rm" checked>ذكرني أنا بعد بنفس أوقات التذكير</label>
+      <label class="chk hide" id="snw"><input type="checkbox" id="sn">اعرض أسماء المدعوين لبعض (موعد جماعي)</label></div>
+      <h3 style="margin:14px 0 8px">التذكير <span class="sm muted">(اختر مرة أو مرتين)</span></h3><div class="chips" id="rc">${REM.map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}<button type="button" id="rcu">وقت ثاني…</button></div>
+      <div id="rcw" class="hide row" style="margin-top:8px"><input type="number" id="rcn" min="1" max="10080" style="width:120px" placeholder="كم"><select id="rcs" style="width:130px"><option value="1">دقيقة قبل</option><option value="60">ساعة قبل</option><option value="1440">يوم قبل</option></select><button class="btn ow sm" id="rca" type="button">أضف</button></div>
+      <h3 style="margin:16px 0 8px">التكرار <span class="sm muted">(اختياري، مثل: الأحد والثلاثاء لمدة 8 أسابيع)</span></h3>
+      <div class="chips" id="rp">${D.DAYS.map((d, i) => `<button type="button" data-d="${i}">${d}</button>`).join('')}</div>
+      <div id="rpw" class="hide" style="margin-top:8px"><label class="f" style="max-width:220px">لمدة<select id="wk">${[1, 2, 3, 4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 4 ? ' selected' : ''}>${n} ${n > 2 ? 'أسابيع' : n === 2 ? 'أسبوعين' : 'أسبوع'}</option>`).join('')}</select></label></div>
+      <div id="cw"><h3 style="margin:16px 0 8px">بطاقة الموعد <span class="sm muted">(تطلع مع الدعوة بالواتساب)</span></h3><canvas class="prev" id="cv"></canvas></div>
+      <p class="sm muted" style="margin-top:12px">تنرسل الرسائل بقوالب ثابتة من رقم كفراتي إيفنتس الرسمي، وفيها زر «إيقاف الرسائل». ما نرسل للأشخاص من ${esc(cfg.quietFrom)} إلى ${esc(cfg.quietTo)}، ونذكّر اللي ما رد مرة وحدة بس.</p>
+      <p class="err" id="er"></p><button class="btn g" id="sv">احفظ الموعد <span data-i="arrow"></span></button>
+      <span class="sm muted" id="cost" style="margin-inline-start:10px"></span></div>`;
+    const kd = (k) => { F.kind = k; $$('#kd button', vw).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); $('#pw', vw).classList.toggle('hide', k !== 'with'); $('#cw', vw).classList.toggle('hide', k !== 'with'); cost(); draw(); };
+    $$('#kd button', vw).forEach((b) => { b.onclick = () => kd(b.dataset.k); });
+    const rows = () => {
+      $('#pr', vw).innerHTML = F.people.map((p, i) => `<div class="prow"><input data-n="${i}" placeholder="الاسم" maxlength="50" value="${esc(p.name)}"><input data-p="${i}" placeholder="رقم الواتساب" inputmode="tel" dir="ltr" value="${esc(p.phone)}"><button type="button" data-x="${i}" aria-label="حذف">×</button></div>`).join('');
+      $$('[data-n]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.n].name = e.value; }; });
+      $$('[data-p]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.p].phone = e.value; }; e.onchange = check; });
+      $$('[data-x]', vw).forEach((e) => { e.onclick = () => { F.people.splice(+e.dataset.x, 1); if (!F.people.length) F.people.push({ name: '', phone: '' }); rows(); check(); }; });
+      $('#ap', vw).classList.toggle('hide', F.people.length >= cfg.groupMax); $('#snw', vw).classList.toggle('hide', F.people.length < 2); cost();
+    };
+    $('#ap', vw).onclick = () => { if (F.people.length < cfg.groupMax) { F.people.push({ name: '', phone: '' }); rows(); } };
+    rows();
+    const remDraw = () => { $$('#rc [data-m]', vw).forEach((b) => b.classList.toggle('on', F.rem.includes(+b.dataset.m))); const ex = F.rem.filter((m) => !REM.some((r) => r[0] === m)); $('#rcu', vw).textContent = ex.length ? remName(ex[0]) + ' ✓' : 'وقت ثاني…'; $('#rcu', vw).classList.toggle('on', ex.length > 0); };
+    $$('#rc [data-m]', vw).forEach((b) => { b.onclick = () => { const m = +b.dataset.m; F.rem = F.rem.includes(m) ? F.rem.filter((x) => x !== m) : F.rem.concat([m]).slice(-2); remDraw(); cost(); }; });
+    $('#rcu', vw).onclick = () => $('#rcw', vw).classList.toggle('hide');
+    $('#rca', vw).onclick = () => { const m = Math.round(+$('#rcn', vw).value * +$('#rcs', vw).value); if (m > 0 && m <= 10080) { F.rem = F.rem.filter((x) => REM.some((r) => r[0] === x)).concat([m]).slice(-2); remDraw(); $('#rcw', vw).classList.add('hide'); } };
+    remDraw();
+    $$('#rp [data-d]', vw).forEach((b) => { b.onclick = () => { const d = +b.dataset.d; F.days = F.days.includes(d) ? F.days.filter((x) => x !== d) : F.days.concat([d]); b.classList.toggle('on'); $('#rpw', vw).classList.toggle('hide', !F.days.length); cost(); }; });
+    $('#wk', vw).onchange = cost;
+    function count() { if (!F.days.length) return 1; let n = 0; const d0 = $('#dt', vw).value, w = +$('#wk', vw).value; for (let i = 0; i < w * 7; i++) if (F.days.includes(new Date(D.addDays(d0, i) + 'T00:00:00Z').getUTCDay())) n++; return Math.max(1, n); }
+    function cost() { const n = count(), per = F.kind === 'with' ? cfg.cost.with : cfg.cost.me; $('#cost', vw).textContent = (n > 1 ? n + ' مواعيد · ' : '') + (n * per) + ' نقطة' + (cfg.free ? ' (مجاناً حالياً)' : ''); }
+    cost();
+    let ct = 0;
+    async function check() {
+      clearTimeout(ct); ct = setTimeout(async () => {
+        if (F.kind !== 'with' || !$('#tm', vw)) return;
+        const ppl = F.people.filter((p) => p.phone.replace(/\D/g, '').length >= 8);
+        if (!ppl.length || !$('#tm', vw).value) { $('#cf', vw).innerHTML = ''; return; }
+        try {
+          const r = await act('check', { date: $('#dt', vw).value, time: $('#tm', vw).value, dur: $('#du', vw).value, people: ppl.map((p) => ({ name: p.name || '-', phone: p.phone })) });
+          $('#cf', vw).innerHTML = (r.busy || []).map((b) => `<div class="warn">⚠️ <b>${esc(b.name)}</b> عنده ارتباط في هذا الوقت، واحتمال يعتذر. إذا غيرت الوقت يكون أحسن.${b.free.length ? `<div class="slots"><span class="sm">أوقات فاضية عنده ذاك اليوم:</span>${b.free.map((t) => `<button type="button" class="btn ow sm" data-t="${t}">${D.arTime(t)}</button>`).join('')}</div>` : ''}</div>`).join('');
+          $$('#cf [data-t]', vw).forEach((b) => { b.onclick = () => { $('#tm', vw).value = b.dataset.t; check(); draw(); }; });
+        } catch (e) { $('#cf', vw).innerHTML = ''; }
+      }, 400);
+    }
+    let dt = 0;
+    function draw() { clearTimeout(dt); dt = setTimeout(async () => { if (F.kind !== 'with' || !$('#cv', vw)) return; const c = await D.card(val(), S.me.account); const cv = $('#cv', vw); if (!cv) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }, 250); }
+    ['#tt', '#dt', '#tm', '#pl'].forEach((s) => { $(s, vw).addEventListener('input', draw); });
+    ['#dt', '#tm', '#du'].forEach((s) => { $(s, vw).addEventListener('change', () => { check(); cost(); }); });
+    const val = () => ({ kind: F.kind, title: $('#tt', vw).value.trim() || 'عنوان الموعد', date: $('#dt', vw).value, time: $('#tm', vw).value || '17:00', place: $('#pl', vw).value.trim() });
+    kd('with');
+    $('#sv', vw).onclick = async () => {
+      $('#er', vw).textContent = ''; const btn = $('#sv', vw); busy(btn, true);
+      try {
+        const data = { kind: F.kind, title: $('#tt', vw).value, date: $('#dt', vw).value, time: $('#tm', vw).value, dur: +$('#du', vw).value, place: $('#pl', vw).value, map: $('#mp', vw).value, note: $('#nt', vw).value,
+          rem: F.rem, remindMe: $('#rm', vw).checked, showNames: $('#sn', vw).checked, repeat: F.days.length ? { days: F.days, weeks: +$('#wk', vw).value } : null };
+        if (F.kind === 'with') { data.people = F.people.filter((p) => p.name.trim() || p.phone.trim()); if (data.title.trim()) data.card = (await D.card(data, S.me.account)).toDataURL('image/jpeg', 0.86); }
+        const r = await act('add', data);
+        S.me = r; S.day = data.date; S.cal = 'day'; go('cal');
+        const n = (r.made || []).length;
+        toast(F.kind === 'with' ? 'انحفظ الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.' : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
+      } catch (e) { $('#er', vw).textContent = e.message; } finally { busy(btn, false); }
+    };
+  }
+  function toast(t) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0E0E0E;color:#fff;padding:12px 20px;border-radius:999px;z-index:90;font-size:15px;max-width:92%'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); }
+
+  /* ---------- people ---------- */
+  async function ppl(vw) {
+    vw.innerHTML = '<div class="box"><h2 style="margin-bottom:10px">الأشخاص</h2><p class="muted sm">كل اللي دزيت لهم مواعيد، ونسبة الحضور.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
+    try {
+      const r = await act('people', {});
+      $('#pl', vw).outerHTML = r.people.length ? `<div style="overflow:auto"><table class="tbl"><tr><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${r.people.map((p) => `<tr><td><b>${esc(p.name)}</b></td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td>${p.stop ? '<span class="st stop">أوقف الرسائل</span>' : ''}</td></tr>`).join('')}</table></div>`
+        : '<div class="empty">ما دزيت مواعيد لأحد بعد.</div>';
+    } catch (e) { $('#pl', vw).textContent = e.message; }
+  }
+
+  /* ---------- the messages archive ---------- */
+  async function msg(vw) {
+    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الرسائل</h2><div class="row"><select id="fw" style="width:auto"><option value="">كل الأشخاص</option></select><select id="fk" style="width:auto"><option value="">الكل</option><option value="out">المرسلة</option><option value="in">الردود</option><option value="failed">ما وصلت</option></select><button class="btn ow sm" id="xl">تحميل Excel</button></div></div><p class="sm muted">كل رسالة انرسلت باسمك وكل رد، نحتفظ فيها 12 شهر.</p><div id="ml" class="msgs empty">جاري التحميل…</div></div>';
+    try {
+      const r = await act('messages', {}); const L = r.msgs;
+      const who = Array.from(new Map(L.filter((x) => x.who !== 'me' || x.dir === 'in').map((x) => [x.phone, x.name])).entries());
+      $('#fw', vw).innerHTML += who.map(([p, n]) => `<option value="${esc(p)}">${esc(n)}</option>`).join('');
+      const draw = () => {
+        const w = $('#fw', vw).value, k = $('#fk', vw).value;
+        const l = L.filter((x) => (!w || x.phone === w) && (!k || (k === 'failed' ? x.status === 'failed' : x.dir === k)));
+        $('#ml', vw).className = 'msgs'; $('#ml', vw).innerHTML = l.length ? l.slice(0, 400).reverse().map((x) => (x.title ? `<p class="sm muted" style="text-align:center;margin:12px 0 4px">${esc(x.title)}</p>` : '') + bubble(x)).join('') : '<div class="empty">ما في رسائل.</div>';
+      };
+      $('#fw', vw).onchange = draw; $('#fk', vw).onchange = draw; draw();
+      $('#xl', vw).onclick = () => {
+        const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+        const rows = [['الوقت', 'الاتجاه', 'الموعد', 'الاسم', 'الرقم', 'النوع', 'النص', 'الحالة']].concat(L.map((x) => [tstamp(x.at), x.dir === 'in' ? 'رد' : 'مرسلة', x.title, x.name, '+' + x.phone, KIND[x.kind] || x.kind, x.text, x.status]));
+        const blob = new Blob(['﻿' + rows.map((r) => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'on-time-messages.csv'; a.click();
+      };
+    } catch (e) { $('#ml', vw).textContent = e.message; }
+  }
+
+  /* ---------- report pictures ---------- */
+  async function rep(vw) {
+    const set = S.me.account.set;
+    vw.innerHTML = `<div class="box"><div class="row" style="justify-content:space-between"><h2>تقاريري</h2><div class="seg" id="rk">${[['day', 'اليوم'], ['week', 'الأسبوع'], ['month', 'الشهر']].map(([k, t]) => `<button data-k="${k}" class="${S.rep === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      <div class="row" style="margin:12px 0"><div class="nav cal-h" style="margin:0"><div class="nav"><button id="nx">›</button><button id="pv">‹</button></div></div><span id="lay" class="${S.rep === 'week' ? '' : 'hide'}"><span class="sm muted">شكل الأسبوع:</span> <span class="seg" id="ly">${['A', 'B', 'C'].map((k) => `<button data-k="${k}" class="${(S.layout || set.layout) === k ? 'on' : ''}">${{ A: 'صفوف', B: 'أعمدة', C: 'بطاقات' }[k]}</button>`).join('')}</span></span>
+      <button class="btn g sm" id="dl">تحميل الصورة</button></div><canvas class="prev" id="rc" style="max-width:540px;margin:0 auto"></canvas>
+      <p class="sm muted" style="text-align:center">نرسل لك ملخص الصبح الساعة ${esc(set.briefAt)}${set.img.week ? '، وملخص الأسبوع كل أحد' : ''}${set.img.month ? '، وملخص الشهر أول كل شهر' : ''}. تغيرها من الإعدادات.</p></div>`;
+    $$('#rk button', vw).forEach((b) => { b.onclick = () => { S.rep = b.dataset.k; go('rep'); }; });
+    $$('#ly button', vw).forEach((b) => { b.onclick = () => { S.layout = b.dataset.k; go('rep'); }; });
+    const base = () => (S.rep === 'day' ? S.day : S.rep === 'week' ? weekStart(S.day) : S.day.slice(0, 8) + '01');
+    const step = (n) => { S.day = S.rep === 'month' ? new Date(Date.UTC(+S.day.slice(0, 4), +S.day.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.rep === 'week' ? 7 : 1)); go('rep'); };
+    $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1);
+    const c = await D.report(S.rep, all(), { from: base(), layout: S.layout || set.layout, hideMine: set.hideMine, owner: S.me.account });
+    const cv = $('#rc', vw); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
+    $('#dl', vw).onclick = () => { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'on-time-' + S.rep + '-' + base() + '.png'; a.click(); };
+  }
+
+  /* ---------- settings ---------- */
+  function set(vw) {
+    const a = S.me.account, s = a.set;
+    vw.innerHTML = `<div class="box"><h2 style="margin-bottom:12px">حسابي</h2>${profileForm(a, S.me.cfg)}<p class="err" id="er1"></p><button class="btn g sm" id="s1">احفظ الحساب</button></div>
+      <div class="box"><h2 style="margin-bottom:12px">الملخص والتقارير</h2>
+      <label class="chk"><input type="checkbox" id="bf" ${s.brief ? 'checked' : ''}><span><b>ملخص الصبح</b><br><span class="sm muted">رسالة كل صبح فيها مواعيد اليوم (إذا عندك مواعيد).</span></span></label>
+      <label class="f" style="max-width:200px">الساعة<input type="time" id="ba" value="${esc(s.briefAt)}"></label>
+      <label class="chk"><input type="checkbox" id="iw" ${s.img.week ? 'checked' : ''}>ملخص الأسبوع كل أحد</label>
+      <label class="chk"><input type="checkbox" id="im" ${s.img.month ? 'checked' : ''}>ملخص الشهر أول كل شهر</label>
+      <p class="sm muted" style="margin:10px 0 6px">شكل صورة الأسبوع</p><div class="seg" id="ly">${['A', 'B', 'C'].map((k) => `<button data-k="${k}" class="${s.layout === k ? 'on' : ''}">${{ A: 'صفوف', B: 'أعمدة', C: 'بطاقات' }[k]}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="hm" ${s.hideMine ? 'checked' : ''}>أخفي التزاماتي الخاصة من الصور (لو بشاركها)</label></div>
+      <div class="box"><h2 style="margin-bottom:12px">المواعيد مع الأشخاص</h2>
+      <p class="sm muted" style="margin-bottom:6px">التذكير الافتراضي</p><div class="chips" id="dr">${REM.map(([m, t]) => `<button type="button" data-m="${m}" class="${s.rem.includes(m) ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="ng" ${s.nudge ? 'checked' : ''}>ذكّر اللي ما رد بعد ${S.me.cfg.nudgeHours} ساعة (مرة وحدة)</label>
+      <label class="chk"><input type="checkbox" id="bz" ${s.busy ? 'checked' : ''}><span>خل اللي يدزون لي مواعيد يعرفون إني مشغول بهذاك الوقت<br><span class="sm muted">بدون أي تفاصيل عن مواعيدك.</span></span></label>
+      <p class="sm muted">ما نرسل للأشخاص من ${esc(S.me.cfg.quietFrom)} إلى ${esc(S.me.cfg.quietTo)}.</p><p class="err" id="er2"></p><button class="btn g sm" id="s2">احفظ الإعدادات</button></div>
+      <div class="box"><h2 style="margin-bottom:6px">نقاطي</h2><p><span class="free">${a.points.balance} نقطة</span> <span class="sm muted">${S.me.cfg.free ? 'الخدمة مجانية حالياً، والنقاط محسوبة بس ما تنخصم منك.' : ''}</span></p>
+      <p class="sm muted">موعد مع أشخاص ${S.me.cfg.cost.with} نقاط · تذكير لي ${S.me.cfg.cost.me} نقاط · ملخص ${S.me.cfg.cost.report} نقاط</p>
+      <div class="ledger">${(a.ledger || []).slice(0, 12).map((l) => `<div><span>${{ gift: 'هدية التسجيل', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص' }[l.what] || l.what} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('')}</div></div>
+      <button class="btn ow sm" id="lo">تسجيل الخروج</button>`;
+    const st = { type: a.type }, get = bindProfile(vw, st);
+    $('#s1', vw).onclick = async () => { busy($('#s1', vw), true); $('#er1', vw).textContent = ''; try { S.me = await act('profile', get()); main(); go('set'); toast('انحفظ ✅'); } catch (e) { $('#er1', vw).textContent = e.message; } finally { busy($('#s1', vw), false); } };
+    let lay = s.layout, rem = s.rem.slice();
+    $$('#ly button', vw).forEach((b) => { b.onclick = () => { lay = b.dataset.k; $$('#ly button', vw).forEach((x) => x.classList.toggle('on', x === b)); }; });
+    $$('#dr button', vw).forEach((b) => { b.onclick = () => { const m = +b.dataset.m; rem = rem.includes(m) ? rem.filter((x) => x !== m) : rem.concat([m]).slice(-2); $$('#dr button', vw).forEach((x) => x.classList.toggle('on', rem.includes(+x.dataset.m))); }; });
+    $('#s2', vw).onclick = async () => {
+      busy($('#s2', vw), true); $('#er2', vw).textContent = '';
+      try { S.me = await act('settings', { brief: $('#bf', vw).checked, briefAt: $('#ba', vw).value, img: { day: true, week: $('#iw', vw).checked, month: $('#im', vw).checked }, layout: lay, hideMine: $('#hm', vw).checked, rem, nudge: $('#ng', vw).checked, busy: $('#bz', vw).checked }); toast('انحفظ ✅'); }
+      catch (e) { $('#er2', vw).textContent = e.message; } finally { busy($('#s2', vw), false); }
+    };
+    $('#lo', vw).onclick = async () => { await api('POST', 'logout').catch(() => {}); S.me = null; login(); };
+  }
+
+  load();
+})();

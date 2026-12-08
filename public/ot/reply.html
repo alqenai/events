@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موعد · على الموعد · On Time</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/ot.css">
+</head>
+<body data-page="ontime" data-nofooter data-nowa>
+<script src="/assets/js/icons.js"></script>
+<main class="ot"><div class="wrap" style="max-width:620px" id="app"><div class="empty">جاري التحميل…</div></div></main>
+<script src="/assets/js/site.js"></script>
+<script src="/assets/js/otdraw.js"></script>
+<script>
+/* the invitee's page (no sign-in): accept, decline, suggest another time, stop messages (Ali, 8 Dec 2026) */
+(function(){
+  const $=(s,r)=>(r||document).querySelector(s), app=$('#app'), D=OTD;
+  const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const t=(location.pathname.match(/\/r\/([A-Za-z0-9_-]+)/)||[])[1]||'';
+  const ST={yes:['ok','أكدت الموعد ✅'],no:['no','اعتذرت عن الموعد'],wait:['wait','ما رديت بعد'],prop:['wait','اقترحت وقت ثاني، ننتظر رد صاحب الموعد'],stop:['stop','أوقفت الرسائل من صاحب الموعد']};
+  async function api(body){const r=await fetch('/api/ot/r'+(body?'':'?t='+encodeURIComponent(t)),{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(Object.assign({t},body)):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'صار خطأ، جرب مرة ثانية.');return j;}
+  let G=null;
+  async function load(){try{G=await api();draw();}catch(e){app.innerHTML=`<div class="box empty"><h3>${esc(e.message)}</h3><p class="muted">تأكد من الرابط اللي وصلك على الواتساب.</p></div>`;}}
+  function draw(note){
+    const f=G.from,s=ST[G.me.state]||['wait',''],open=G.status==='on'&&!G.past&&G.me.state!=='stop';
+    const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+    app.innerHTML=`<div class="box">
+      <div class="who" style="margin-bottom:14px">${f.pic?`<img class="${f.type==='company'?'s':'c'}" src="${esc(f.pic)}" alt="">`:'<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}<div><b style="font-size:18px">${esc(f.name)}</b><br><span class="sm muted">${esc(f.desc||f.field||'')}</span></div></div>
+      ${G.card?`<img src="${esc(G.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:14px;border:1px solid var(--sand)">`:''}
+      <p class="sm muted" style="margin:14px 0 0">مرحبا ${esc(G.me.name)}، عندك دعوة لموعد</p><h1>${esc(G.title)}</h1>
+      <p>🗓 ${D.arDate(G.date)} · ⏰ ${D.arTime(G.time)}${G.place?'<br>📍 '+(G.map?`<a href="${esc(G.map)}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(G.place)}</a>`:esc(G.place)):''}</p>
+      ${G.count>1?`<p class="sm muted">موعد جماعي مع ${G.count} أشخاص${G.others&&G.others.length?': '+G.others.map((o)=>esc(o.name)).join('، '):''}</p>`:''}
+      ${G.conflict&&G.me.state!=='no'?'<div class="warn">⚠️ ملاحظة: في تقويمك على الموعد موعد ثاني في نفس الوقت.</div>':''}
+      ${G.status!=='on'?'<div class="warn">هذا الموعد ملغي.</div>':G.past?'<div class="warn">هذا الموعد خلص.</div>':''}
+      <p><span class="st ${s[0]}">${s[1]}</span></p>${note||''}
+      ${open?`<div class="row" style="margin-top:14px"><button class="btn g" id="y">أقبل الموعد</button><button class="btn ow" id="n">أعتذر عن الموعد</button><button class="btn ow" id="p">أقترح وقت ثاني</button></div>
+      <div id="pw" class="hide box" style="margin-top:12px;padding:16px"><div class="g2"><label class="f">اليوم<input type="date" id="pd" min="${today}" value="${G.date}"></label><label class="f">الوقت<input type="time" id="pt" value="${G.time}"></label></div><label class="f">ملاحظة (اختياري)<input id="pn" maxlength="120"></label><button class="btn g sm" id="ps">أرسل الاقتراح</button></div>`:''}
+      <p class="err" id="er"></p>
+      ${G.me.state!=='stop'?'<p class="sm muted" style="margin-top:18px"><a href="#" id="st" style="text-decoration:underline">إيقاف الرسائل من صاحب هذا الموعد</a></p>':''}
+      </div><p class="sm muted" style="text-align:center">على الموعد · On Time من كفراتي إيفنتس. <a href="/on-time" style="color:var(--gold)">نظّم مواعيدك مجاناً ←</a></p>`;
+    const run=async(body,btn)=>{$('#er').textContent='';if(btn)btn.disabled=true;try{const r=await api(body);G=await api();
+      let n='';if(r.other){n=`<div class="warn">عندك في نفس الوقت «${esc(r.other.title)}» الساعة ${D.arTime(r.other.time)}. شنو تبي تسوي فيه؟<div class="row" style="margin-top:8px"><a class="btn ow sm" href="/on-time/app">غيّر وقته</a><button class="btn ow sm" data-c="cancel">ألغِ القديم</button><button class="btn ow sm" data-c="keep">خلّ الاثنين</button></div></div>`;}
+      draw(n);if(r.other)document.querySelectorAll('[data-c]').forEach((b)=>{b.onclick=async()=>{try{await api({act:'conflict',other:r.other.id,choice:b.dataset.c});draw('<p class="okm">تم ✅</p>');}catch(e){$('#er').textContent=e.message;}};});
+    }catch(e){$('#er').textContent=e.message;if(btn)btn.disabled=false;}};
+    if(open){$('#y').onclick=()=>run({act:'yes'},$('#y'));$('#n').onclick=()=>run({act:'no'},$('#n'));$('#p').onclick=()=>$('#pw').classList.toggle('hide');
+      $('#ps').onclick=()=>run({act:'propose',date:$('#pd').value,time:$('#pt').value,note:$('#pn').value},$('#ps'));}
+    const stp=$('#st');if(stp)stp.onclick=(e)=>{e.preventDefault();if(confirm('ما بيوصلك أي موعد أو تذكير من صاحب هذا الموعد. متأكد؟'))run({act:'stop'});};
+  }
+  load();
+})();
+</script>
+</body>
+</html>

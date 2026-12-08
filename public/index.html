@@ -61,6 +61,25 @@
 .sv2 .art.ic2:after{content:"";position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:50%}
 .sv2 .art.ic2 svg{width:56px;height:56px;stroke-width:1.4}
 .sv2 .s.k .art.ic2{background:rgba(184,146,78,.08)}.sv2 .s.i .art.ic2{background:#fff}
+.sv2 .s.ot3{grid-column:1/-1;background:#fff;border:1.5px solid var(--black);min-height:0}
+.sv2 .s.ot3 h2 .cz{font-size:20px;color:var(--gold);letter-spacing:.12em;margin-inline-start:6px}
+.sv2 .s.ot3 ul{grid-template-columns:1fr 1fr;max-width:70%}
+.sv2 .freeb,.otf .freeb{display:inline-block;background:var(--black);color:var(--gold);font-family:'Readex Pro';letter-spacing:0;font-size:14px;font-weight:500;border-radius:999px;padding:2px 14px;margin-inline-start:8px;vertical-align:2px}
+.sv2 .art.ic2 img{width:76px;height:76px}
+@media (max-width:900px){.sv2 .s.ot3 ul{grid-template-columns:1fr;max-width:none}}
+/* On Time: all its options (Ali, 8 Dec 2026) */
+.otf{background:var(--ivory)}
+.otf .tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#6F675C}
+.otf h2{font-size:clamp(32px,4.4vw,46px);margin:10px 0 12px}.otf h2 b{color:var(--gold);font-weight:700}
+.otf .lead{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 30px}
+.otf .fx{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.otf .fx div{background:#fff;border:1px solid var(--sand);border-radius:16px;padding:18px;display:flex;gap:12px;align-items:flex-start}
+.otf .fx .ic{flex:none;width:46px;height:46px}.otf .fx .ic>span{width:22px;height:22px}
+.otf .fx b{display:block;font-size:16.5px;margin-bottom:2px}.otf .fx small{display:block;color:var(--muted);font-size:14.5px;line-height:1.6}
+.otf .who{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}.otf .who span{background:#fff;border:1px solid var(--sand);border-radius:999px;padding:6px 16px;font-size:15px}
+.otf .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}
+@media (max-width:1060px){.otf .fx{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.otf .fx{grid-template-columns:1fr}}
 .sv2 .both{text-align:center;margin:26px 0 0;color:#6F675C;font-size:16px}
 .sv2 .both a{color:var(--gold);font-weight:500}
 .eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:#6F675C}.eyebrow b{font-family:'Cinzel';color:var(--gold);letter-spacing:2px;font-weight:400}
@@ -165,7 +184,7 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <script src="/assets/js/icons.js"></script>
 
 <section class="sv2"><div class="wrap">
- <div class="hd"><h1>خدمتين لمناسبتك</h1><p>تغطية كاميرات هواتف الضيوف، ودعوات إلكترونية بالواتساب. احجز وحدة منهم أو الثنتين مع بعض.</p></div>
+ <div class="hd"><h1>خدماتنا لك ولمناسبتك</h1><p>تغطية كاميرات هواتف الضيوف، ودعوات إلكترونية بالواتساب، و«على الموعد» لتنظيم مواعيدك وتذكيراتك مجاناً.</p></div>
  <div class="two">
   <div class="s k"><div class="no">01</div><h2>تغطية كاميرات الهواتف للمناسبات</h2><p class="d">نغطي كاميرات هواتف ضيوفك عند الدخول، وفريقنا يرافق مناسبتك إلى النهاية.</p>
    <ul><li><i data-i="camoff"></i>الكاميرا الأمامية والخلفية مغطاة</li><li><i data-i="whats"></i>واتساب والاتصالات تشتغل عادي</li><li><i data-i="hanger"></i>فريق موظفات بلون ثيم مناسبتك</li><li><i data-i="list"></i>قائمة استثناء لضيوف تختارهم</li></ul>
@@ -175,6 +194,11 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
    <ul><li><i data-i="mail"></i>البطاقة بتصميمك أو قوالبنا</li><li><i data-i="check"></i>تأكيد حضور وتذكيرات تلقائية</li><li><i data-i="qr"></i>بطاقة دخول QR نمسحها على الباب</li><li><i data-i="doc"></i>ارفع الأرقام من إكسل أو أسماء هاتفك</li></ul>
    <div class="art ic2"><span data-i="qr"></span></div>
    <div class="ft"><span class="pr">تبدأ من<b>45 د.ك</b></span><a class="btn o" href="/e-invitations">التفاصيل</a><a class="btn g" href="/book?service=invites">احجز الدعوات <span data-i="arrow"></span></a></div></div>
+
+ <div class="s ot3"><div class="no">03 <span class="freeb">مجاناً</span></div><h2>على الموعد <span class="cz">On Time</span></h2><p class="d">مواعيدك وتذكيراتك بالواتساب: نذكرك أنت، ونرسل للناس مواعيدهم يقبلونها أو يعتذرون بضغطة، ونبلغك بردودهم.</p>
+   <ul><li><i data-i="clock"></i>تذكيرات لك بالوقت اللي تختاره</li><li><i data-i="users"></i>موعد مع شخص أو إلى 5 أشخاص</li><li><i data-i="check"></i>أقبل الموعد أو أعتذر بضغطة</li><li><i data-i="calendar"></i>ملخص كل صبح وصورة أسبوعك</li></ul>
+   <div class="art ic2"><img src="/assets/img/on-time-icon.svg" alt=""></div>
+   <div class="ft"><span class="pr">بدون أي رسوم<b>مجاناً</b></span><a class="btn o" href="/on-time">التفاصيل</a><a class="btn g" href="/on-time/app">ابدأ مجاناً <span data-i="arrow"></span></a></div></div>
  </div>
  <p class="both">تبي الخدمتين؟ <a href="/book?service=both">احجزهم مع بعض بحجز واحد ←</a></p>
 </div></section>
@@ -294,6 +318,29 @@ svg.arr{position:absolute;overflow:visible;z-index:4;top:0;left:0}
 <div><i>3</i><span><b>نرسل ونتابع</b>الدعوة قبل المناسبة بـ 12 يوم، والتذكيرات</span></div>
 <div><i>4</i><span><b>يوم المناسبة</b>فريقنا يمسح بطاقات الدخول على الباب</span></div>
 </div>
+</div></section>
+
+<section class="otf" id="on-time"><div class="wrap">
+<span class="tg"><img src="/assets/img/on-time-icon.svg" alt="" width="44" height="44">03 · الخدمة الثالثة · على الموعد <span class="freeb">مجاناً</span></span>
+<h2>مواعيدك على <b>الواتساب</b>، والناس يأكدون بضغطة</h2>
+<p class="lead">نذكرك بمواعيدك، ونرسل للناس مواعيدهم باسمك أو باسم شركتك، يقبلونها أو يعتذرون، ونبلغك أول بأول. الخدمة مجانية، وعندك 100 نقطة هدية لما نفعّل نظام النقاط.</p>
+<div class="fx">
+<div><span class="ic"><span data-i="clock"></span></span><span><b>تذكيراتي</b><small>نذكرك بالواتساب مرة أو مرتين قبل موعدك، بالوقت اللي تختاره.</small></span></div>
+<div><span class="ic"><span data-i="users"></span></span><span><b>موعد مع</b><small>نرسل للشخص دعوة بالواتساب، يقبل الموعد أو يعتذر بضغطة، ونبلغك بالرد.</small></span></div>
+<div><span class="ic"><span data-i="team"></span></span><span><b>موعد جماعي</b><small>إلى 5 أشخاص بالموعد الواحد، وكل واحد يرد لحاله وتشوف ردودهم كلهم.</small></span></div>
+<div><span class="ic"><span data-i="chat"></span></span><span><b>تذكير اللي ما رد</b><small>مرة وحدة بس بعد 24 ساعة، بدون إزعاج.</small></span></div>
+<div><span class="ic"><span data-i="calendar"></span></span><span><b>اقتراح وقت ثاني</b><small>المدعو يقترح يوم ووقت ثاني، وانت توافق أو ترفض بضغطة.</small></span></div>
+<div><span class="ic"><span data-i="info"></span></span><span><b>تنبيه التعارض</b><small>إذا عنده موعد ثاني بنفس الوقت نبلغك ونقترح أوقات فاضية، بدون أي تفاصيل عن مواعيده.</small></span></div>
+<div><span class="ic"><span data-i="star"></span></span><span><b>ملخص الصبح</b><small>كل صبح رسالة فيها مواعيد يومك وردود الناس.</small></span></div>
+<div><span class="ic"><span data-i="doc"></span></span><span><b>صورة يومك وأسبوعك وشهرك</b><small>بثلاث أشكال تختار منها، والتزاماتك الخاصة بلون مميز.</small></span></div>
+<div><span class="ic"><span data-i="dash"></span></span><span><b>حساب شخصي أو حساب شركة</b><small>شعار شركتك أو صورتك على بطاقة الموعد وعلى التقارير.</small></span></div>
+<div><span class="ic"><span data-i="refund"></span></span><span><b>مواعيد متكررة</b><small>مثل الأحد والثلاثاء لمدة 8 أسابيع، بضغطة وحدة.</small></span></div>
+<div><span class="ic"><span data-i="list"></span></span><span><b>أرشيف الرسائل</b><small>كل رسالة انرسلت وكل رد، مع تحميل Excel.</small></span></div>
+<div><span class="ic"><span data-i="shield"></span></span><span><b>إيقاف الرسائل وساعات الهدوء</b><small>زر إيقاف في كل رسالة، وما نرسل للناس من 11 بالليل إلى 7 الصبح.</small></span></div>
+</div>
+
+<div class="who"><b style="align-self:center;margin-inline-end:6px">من يستخدم هذه الخدمة؟</b><span>العيادات</span><span>الصالونات</span><span>المدربين والنوادي</span><span>المدرسين والدروس</span><span>المكاتب والاستشارات</span><span>ومواعيدك الشخصية</span></div>
+<div class="cta"><a class="btn g" href="/on-time/app">ابدأ مجاناً <span data-i="arrow"></span></a><a class="btn o" href="/on-time">التفاصيل</a></div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
