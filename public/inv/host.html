@@ -181,7 +181,7 @@ function card(){
   h+=`<div class="mode"><button type="button" data-mode="design" class="${draft.mode!=='upload'?'on':''}"><span class="ic"><span data-i="star"></span></span><span><b>صمم على الموقع</b>اختر قالب وعدل النصوص والألوان، أو خل قالبنا الأساسي</span></button>
    <button type="button" data-mode="upload" class="${draft.mode==='upload'?'on':''}"><span class="ic"><span data-i="doc"></span></span><span><b>عندي تصميم جاهز</b>ارفع البطاقة صورة (JPG أو PNG) وتنرسل مثل ما هي</span></button></div>`;
   if(draft.mode==='upload'){
-    h+=`<div class="design" style="grid-template-columns:1fr 360px"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (4:5). الملف PDF؟ صوره كصورة أول.</span></label>
+    h+=`<div class="design up"><div><label class="drop">${ed?'<input type="file" id="upcard" accept="image/jpeg,image/png,image/webp" hidden>':''}<span class="ic" style="margin:0 auto 10px"><span data-i="plus"></span></span><b>اضغط وارفع البطاقة</b><br><span class="muted" style="font-size:13px">JPG أو PNG، الأفضل طولية (4:5). الملف PDF؟ صوره كصورة أول.</span></label>
      <p class="muted" style="font-size:13.5px">بيانات المناسبة (التاريخ، المكان، الوقت) تطلع بصفحة الدعوة والتذكيرات من الحجز.</p>
      ${V.card.image&&V.card.mode==='upload'?passUp(ed):''}
      ${ed&&V.card.image&&V.card.mode==='upload'?`<button class="btn g" id="approve" type="button" ${V.card.approved&&!qrDirty()?'disabled':''}>${V.card.approved&&!qrDirty()?'معتمدة ✓':'اعتمد البطاقة'} <span data-i="check"></span></button>`:''}</div>
