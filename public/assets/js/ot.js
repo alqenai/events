@@ -161,10 +161,13 @@
       ${ppl ? `<h3 style="margin-top:6px">الحضور</h3>${ppl}` : ''}
       ${live ? `<div id="tm" class="hide box" style="margin:12px 0 0;padding:14px"><div class="g2"><label class="f">التاريخ<input type="date" id="nd" value="${a.date}" min="${today()}"></label><label class="f">الوقت<input type="time" id="nt" value="${a.time}"></label></div><button class="btn g sm" id="svt">احفظ الوقت الجديد${a.kind === 'with' ? ' وبلّغهم' : ''}</button></div>
       <div class="row" style="margin-top:14px"><button class="btn ow sm" id="ch">تغيير الوقت</button>${a.sendAt > Date.now() ? '<button class="btn g sm" id="snow">أرسل الدعوة الحين</button>' : '<button class="btn ow sm" id="rn">ذكّر الحين</button>'}<button class="btn red sm" id="cx">إلغاء الموعد</button>${a.series ? '<button class="btn red sm" id="cxa">إلغاء كل التكرارات الجاية</button>' : ''}</div>` : ''}
+      <div class="row" style="margin-top:10px"><button class="btn ow sm" id="rm" style="color:#b3261e">🗑 احذف الموعد</button></div>
       <p class="err" id="er"></p><div id="lg"></div>`);
     const run = async (fn, btn, keep) => { $('#er', m).textContent = ''; busy(btn, true); try { S.me = await fn(); if (!keep) m.remove(); go(S.view); if (keep) detail(id); } catch (e) { $('#er', m).textContent = e.message; } finally { busy(btn, false); } };
     $$('[data-ok]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.ok, ok: true }), b, true); }; });
     $$('[data-no]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.no, ok: false }), b, true); }; });
+    /* «احذف» (Ali 8 Dec): gone from the calendar for good, even an old one; a coming one is cancelled first */
+    $('#rm', m).onclick = () => { if (confirm(live && a.kind === 'with' ? 'نحذف الموعد؟ بنبلغ الأشخاص إنه انلغى، وما راح تشوفه في رزنامتك بعدها.' : live ? 'نحذف الموعد؟ ينلغى وما راح تشوفه في رزنامتك بعدها.' : 'نحذف هذا الموعد من رزنامتك نهائياً؟')) run(() => act('remove', { id }), $('#rm', m)); };
     if (live) {
       $('#ch', m).onclick = () => $('#tm', m).classList.toggle('hide');
       $('#svt', m).onclick = () => run(() => act('time', { id, date: $('#nd', m).value, time: $('#nt', m).value }), $('#svt', m));
