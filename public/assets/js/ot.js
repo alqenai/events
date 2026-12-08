@@ -11,6 +11,7 @@
   const nowHM = () => kwNow().toISOString().slice(11, 16);
   const S = { me: null, view: 'cal', cal: 'month', day: today(), rep: 'week', msgs: null, people: null, who: '' };
   const REM = [[0, 'وقت الموعد'], [15, 'قبل 15 دقيقة'], [30, 'قبل 30 دقيقة'], [60, 'قبل ساعة'], [120, 'قبل ساعتين'], [180, 'قبل 3 ساعات'], [1440, 'قبل يوم'], [2880, 'قبل يومين']];
+  const LBL = [['دعوة', 'INVITATION'], ['موعد', 'APPOINTMENT'], ['اجتماع', 'MEETING'], ['تذكير', 'REMINDER']];
   const remName = (m) => (REM.find((r) => r[0] === m) || [0, m >= 1440 ? 'قبل ' + Math.round(m / 1440) + ' يوم' : m >= 60 ? 'قبل ' + Math.round(m / 60 * 10) / 10 + ' ساعة' : 'قبل ' + m + ' دقيقة'])[1];
   const STATE = { yes: ['ok', 'أكد الموعد'], no: ['no', 'اعتذر'], wait: ['wait', 'بانتظار الرد'], prop: ['wait', 'اقترح وقت ثاني'], stop: ['stop', 'أوقف الرسائل'] };
 
@@ -181,7 +182,7 @@
 
   /* ---------- new appointment ---------- */
   function add(vw, pre) {
-    const cfg = S.me.cfg, set = S.me.account.set, F = { kind: 'with', rem: (set.rem || [60]).slice(0, 2), days: [], people: [{ name: '', phone: '' }] };
+    const cfg = S.me.cfg, set = S.me.account.set, F = { kind: 'with', rem: (set.rem || [60]).slice(0, 2), days: [], people: [{ name: '', phone: '' }], label: { ar: 'دعوة', en: 'INVITATION' } };
     vw.innerHTML = `<div class="box"><div class="typ" id="kd"><button type="button" data-k="me"><div class="ic"><span data-i="clock"></span></div><b>تذكير لي</b><small>«تذكيراتي»: نذكرك بالواتساب مرة أو مرتين بالوقت اللي تختاره.</small></button>
       <button type="button" data-k="with" class="on"><div class="ic"><span data-i="users"></span></div><b>موعد مع شخص</b><small>«موعد مع»: نرسل له دعوة يقبلها أو يعتذر، ونذكره، ونبلغك بالرد. إلى ${cfg.groupMax} أشخاص.</small></button></div>
       <label class="f">عنوان الموعد<input id="tt" maxlength="80" placeholder="مثال: جلسة متابعة"></label>
@@ -203,15 +204,17 @@
       <h3 style="margin:16px 0 8px">التكرار <span class="sm muted">(اختياري، مثل: الأحد والثلاثاء لمدة 8 أسابيع)</span></h3>
       <div class="chips" id="rp"><button type="button" id="rp0" class="on">بدون تكرار</button>${D.DAYS.map((d, i) => `<button type="button" data-d="${i}">${d}</button>`).join('')}</div>
       <div id="rpw" class="hide" style="margin-top:8px"><label class="f" style="max-width:220px">لمدة<select id="wk">${[1, 2, 3, 4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 4 ? ' selected' : ''}>${n} ${n > 2 ? 'أسابيع' : n === 2 ? 'أسبوعين' : 'أسبوع'}</option>`).join('')}</select></label></div>
-      <div id="cw"><h3 style="margin:16px 0 8px">بطاقة الموعد <span class="sm muted">(تطلع مع الدعوة بالواتساب)</span></h3><canvas class="prev" id="cv"></canvas></div>
+      <div id="cw"><h3 style="margin:16px 0 8px">بطاقة الموعد <span class="sm muted">(تطلع مع الدعوة بالواتساب)</span></h3><p class="sm muted" style="margin-bottom:6px">الكلمة اللي فوق البطاقة:</p><div class="chips" id="lb" style="flex-wrap:wrap">${LBL.map(([a, e], i) => `<button type="button" data-l="${i}" class="${i ? '' : 'on'}">${a} · ${e}</button>`).join('')}<button type="button" data-l="c">كلمة ثانية…</button></div><div id="lbw" class="hide row" style="margin:8px 0"><input id="lba" maxlength="20" placeholder="بالعربي، مثال: حفل تخرج" style="max-width:200px"><input id="lbe" maxlength="20" dir="ltr" placeholder="English (optional)" style="max-width:200px"></div><p class="sm muted" style="margin:6px 0">كل شخص توصله بطاقة باسمه.</p><canvas class="prev" id="cv"></canvas></div>
       <p class="sm muted" style="margin-top:12px">تنرسل الرسائل بقوالب ثابتة من رقم كفراتي إيفنتس الرسمي، وفيها زر «إيقاف الرسائل». ما نرسل للأشخاص من ${esc(cfg.quietFrom)} إلى ${esc(cfg.quietTo)}، ونذكّر اللي ما رد مرة وحدة بس.</p>
-      <p class="err" id="er"></p><button class="btn g" id="sv">احفظ الموعد <span data-i="arrow"></span></button>
+      <p class="err" id="er"></p><button class="btn g" id="sv">اعتمد الموعد <span data-i="arrow"></span></button>
       <span class="sm muted" id="cost" style="margin-inline-start:10px"></span></div>`;
     const kd = (k) => { F.kind = k; $$('#kd button', vw).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); $('#pw', vw).classList.toggle('hide', k !== 'with'); $('#cw', vw).classList.toggle('hide', k !== 'with'); $('#gnw', vw).classList.toggle('hide', k !== 'with'); cost(); draw(); };
+    $$('#lb button', vw).forEach((b) => { b.onclick = () => { $$('#lb button', vw).forEach((x) => x.classList.toggle('on', x === b)); const c = b.dataset.l === 'c'; $('#lbw', vw).classList.toggle('hide', !c); if (c) { $('#lba', vw).focus(); F.label = { ar: $('#lba', vw).value.trim(), en: $('#lbe', vw).value.trim() }; } else { const [a, e] = LBL[+b.dataset.l]; F.label = { ar: a, en: e }; } draw(); }; });
+    ['#lba', '#lbe'].forEach((q) => { $(q, vw).oninput = () => { F.label = { ar: $('#lba', vw).value.trim(), en: $('#lbe', vw).value.trim() }; draw(); }; });
     $$('#kd button', vw).forEach((b) => { b.onclick = () => kd(b.dataset.k); });
     const rows = () => {
       $('#pr', vw).innerHTML = F.people.map((p, i) => `<div class="prow"><input data-n="${i}" placeholder="الاسم" maxlength="50" value="${esc(p.name)}"><input data-p="${i}" placeholder="رقم الواتساب" inputmode="tel" dir="ltr" value="${esc(p.phone)}"><button type="button" data-x="${i}" aria-label="حذف">×</button></div>`).join('');
-      $$('[data-n]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.n].name = e.value; }; });
+      $$('[data-n]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.n].name = e.value; draw(); }; });
       $$('[data-p]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.p].phone = e.value; }; e.onchange = check; });
       $$('[data-x]', vw).forEach((e) => { e.onclick = () => { F.people.splice(+e.dataset.x, 1); if (!F.people.length) F.people.push({ name: '', phone: '' }); rows(); check(); }; });
       $('#ap', vw).classList.toggle('hide', F.people.length >= cfg.groupMax); $('#snw', vw).classList.toggle('hide', F.people.length < 2); cost();
@@ -274,11 +277,11 @@
       }, 400);
     }
     let dt = 0;
-    function draw() { clearTimeout(dt); dt = setTimeout(async () => { if (F.kind !== 'with' || !$('#cv', vw)) return; const c = await D.card(val(), S.me.account); const cv = $('#cv', vw); if (!cv) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }, 250); }
+    function draw() { clearTimeout(dt); dt = setTimeout(async () => { if (F.kind !== 'with' || !$('#cv', vw)) return; const fp = F.people.find((p) => p.name.trim()); const c = await D.card(val(), S.me.account, { to: fp ? fp.name.trim() : '' }); const cv = $('#cv', vw); if (!cv) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }, 250); }
     // card follows the form live: typing, pickers (Safari fires only change), chips
     ['#tt', '#dt', '#tm', '#pl', '#mp'].forEach((s) => { ['input', 'change', 'keyup'].forEach((ev) => $(s, vw).addEventListener(ev, draw)); });
     ['#dt', '#tm', '#du'].forEach((s) => { $(s, vw).addEventListener('change', () => { check(); cost(); }); });
-    const val = () => ({ kind: F.kind, title: $('#tt', vw).value.trim() || 'عنوان الموعد', date: $('#dt', vw).value, time: $('#tm', vw).value || '17:00', place: $('#pl', vw).value.trim(), map: $('#mp', vw).value.trim() });
+    const val = () => ({ kind: F.kind, title: $('#tt', vw).value.trim() || 'عنوان الموعد', date: $('#dt', vw).value, time: $('#tm', vw).value || '17:00', place: $('#pl', vw).value.trim(), map: $('#mp', vw).value.trim(), label: F.label });
     kd('with');
     $('#sv', vw).onclick = async () => {
       $('#er', vw).textContent = ''; const btn = $('#sv', vw); busy(btn, true);
@@ -286,11 +289,11 @@
         const data = { kind: F.kind, title: $('#tt', vw).value, date: $('#dt', vw).value, time: $('#tm', vw).value, dur: +$('#du', vw).value, place: $('#pl', vw).value, map: $('#mp', vw).value, note: $('#nt', vw).value, gnote: F.kind === 'with' ? $('#gn', vw).value : '',
           rem: F.rem, remindMe: $('#rm', vw).checked, showNames: $('#sn', vw).checked, repeat: F.days.length ? { days: F.days, weeks: +$('#wk', vw).value } : null };
         if (F.kind === 'with' && F.send === 'at') { data.sendDate = $('#sd', vw).value; data.sendTime = $('#sh', vw).value; if (!data.sendDate || !data.sendTime) throw new Error('اختر يوم وساعة إرسال الدعوة.'); }
-        if (F.kind === 'with') { data.people = F.people.filter((p) => p.name.trim() || p.phone.trim()); if (data.title.trim()) data.card = (await D.card(data, S.me.account)).toDataURL('image/jpeg', 0.86); }
+        if (F.kind === 'with') { data.people = F.people.filter((p) => p.name.trim() || p.phone.trim()); data.label = F.label; if (data.title.trim()) { data.card = (await D.card(data, S.me.account)).toDataURL('image/jpeg', 0.86); data.cards = {}; for (const p of data.people) { const k = l8(p.phone); if (k.length === 8 && p.name.trim()) data.cards[k] = (await D.card(data, S.me.account, { to: p.name.trim() })).toDataURL('image/jpeg', 0.84); } } }
         const r = await act('add', data);
         S.me = r; S.day = data.date; S.cal = 'day'; go('cal');
         const n = (r.made || []).length;
-        toast(F.kind === 'with' ? (data.sendDate ? 'انحفظ الموعد ✅ الدعوة تنرسل ' + D.arDate(data.sendDate) + ' الساعة ' + D.arTime(data.sendTime) + '.' : 'انحفظ الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.') : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
+        toast(F.kind === 'with' ? (data.sendDate ? 'اعتمدنا الموعد ✅ الدعوة تنرسل ' + D.arDate(data.sendDate) + ' الساعة ' + D.arTime(data.sendTime) + '.' : 'اعتمدنا الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.') : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
       } catch (e) { $('#er', vw).textContent = e.message; } finally { busy(btn, false); }
     };
   }
