@@ -67,7 +67,7 @@ function render(){
    <div class="box"><b>${ar(s.inside)}</b><span>${s.inside?'دخلوا المناسبة':'احتياط: '+ar(s.reserve)}</span></div></div>`;
   if(!sc.started&&ed) h+=setup();
   h+=sendBox();
-  const tabs=[['guests','الضيوف والردود',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','الرسائل',0,'clock'],['door','يوم المناسبة',0,'qr'],['log','سجل الواتساب',0,'whats']];
+  const tabs=[['guests','قائمة الضيوف',pend,'list'],['family','الأهل',0,'users'],['card','البطاقة',0,'card'],['schedule','الرسائل',0,'clock'],['door','يوم المناسبة',0,'qr'],['log','سجل الواتساب',0,'whats']];
   h+=`<nav class="iv-tabs" aria-label="أقسام الدعوات">${tabs.map(([k,t,n,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"${tab===k?' aria-current="page"':''}><span class="ti"><span data-i="${i}"></span></span>${t}${n?`<span class="n">${ar(n)}</span>`:''}</button>`).join('')}</nav>`;
   h+=tab==='log'?`<div class="box" id="walog">${waLog()}</div>`:`<div class="box">${({guests,family,card,schedule,door})[tab]()}</div>`;
   if(!ed) h=`<div class="note warn">${V.demo?'حساب تجريبي: بيانات للعرض فقط، ما تقدر تعدل أو ترسل.':'انتهت المناسبة، الصفحة للعرض فقط.'}</div>`+h;
