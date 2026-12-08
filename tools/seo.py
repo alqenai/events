@@ -6,7 +6,7 @@ canonical, hreflang (ar / en / x-default), Open Graph, Twitter card and JSON-LD 
 Also writes public/sitemap.xml.
 
 Run after changing a page:  python3 tools/seo.py   (tools/build-en.py runs it too)
-Copy rules (Ali): say "مناسبة" (any occasion), never wedding/party words; neutral address; never show the per-cover price.
+Copy rules (Ali): visible copy says "مناسبة" (any occasion), never wedding/party words (the hidden keywords may say أعراس / wedding, Ali 8 Dec); neutral address; never show the per-cover price.
 """
 import html, json, os, re, sys
 from datetime import date
@@ -20,10 +20,10 @@ WHATSAPP = 'https://wa.me/96560003469'
 NAME_AR, NAME_EN = 'كفراتي إيفنتس', 'Cavaraty Events'
 
 KW_AR = ('تغطية كاميرات الهواتف, تغطية كاميرا الجوال, ستيكر كاميرا الموبايل, ملصقات تغطية الكاميرا, منع التصوير في المناسبات, '
-         'خصوصية المناسبات, تغطية الكاميرات في المناسبات, دعوات إلكترونية, دعوات واتساب, تأكيد الحضور, بطاقة دخول QR, '
+         'خصوصية المناسبات, تغطية الكاميرات في المناسبات, تغطية كاميرات الجوال في الأعراس, ستيكر الكاميرا للأعراس, منع التصوير في الأعراس, دعوات أعراس إلكترونية, دعوات إلكترونية, دعوات واتساب, تأكيد الحضور, بطاقة دخول QR, '
          'كفراتي إيفنتس, الكويت')
 KW_EN = ('phone camera covering, camera sticker, no photography event, event privacy Kuwait, phone camera cover stickers, '
-         'e-invitations Kuwait, WhatsApp invitations, RSVP, QR entry pass, Cavaraty Events, Kuwait')
+         'wedding phone camera covering Kuwait, wedding camera stickers, wedding e-invitations Kuwait, e-invitations Kuwait, WhatsApp invitations, RSVP, QR entry pass, Cavaraty Events, Kuwait')
 
 # page -> (title, description) per language. Pages not listed keep their own title and get noindex.
 PAGES = {
