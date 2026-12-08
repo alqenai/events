@@ -36,33 +36,12 @@
   }
 
   /* ---------- sign in ---------- */
-  function login(phone) {
-    app.innerHTML = `<div class="box" style="max-width:480px;margin:20px auto">${lock}
-      <h1 style="margin:20px 0 6px">ادخل بالواتساب</h1><p class="muted">اكتب رقمك ونرسل لك رمز من 6 أرقام على الواتساب. <span class="free">مجاناً</span></p>
-      <div id="s1"><label class="f">رقم الواتساب<input id="ph" inputmode="numeric" maxlength="12" placeholder="9XXXXXXX" dir="ltr" value="${esc(phone || '')}"></label>
-      <button class="btn g" id="go" style="width:100%">أرسل الرمز <span data-i="arrow"></span></button></div>
-      <div id="s2" class="hide"><label class="f">الرمز اللي وصلك على الواتساب<input id="cd" class="code6" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>
-      <button class="btn g" id="ok" style="width:100%">دخول</button><p class="sm muted" style="margin-top:10px"><a href="#" id="bk">غيّر الرقم</a></p></div>
-      <p class="err" id="er"></p>
-      <p class="sm muted">بالدخول توافق إن رسائل المواعيد اللي تضيفها تنرسل باسمك من رقم كفراتي إيفنتس الرسمي، وبقوالب ثابتة فيها زر لإيقاف الرسائل.</p></div>`;
-    icons();
-    let num = '';
-    $('#go').onclick = async () => {
-      $('#er').textContent = ''; busy($('#go'), true);
-      try { const r = await api('POST', 'start', { phone: $('#ph').value }); num = r.phone; $('#s1').classList.add('hide'); $('#s2').classList.remove('hide'); $('#cd').focus(); }
-      catch (e) { $('#er').textContent = e.message; } finally { busy($('#go'), false); }
-    };
-    $('#ph').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
-    $('#cd').oninput = () => { if ($('#cd').value.replace(/\D/g, '').length === 6) $('#ok').click(); };
-    $('#bk').onclick = (e) => { e.preventDefault(); $('#s2').classList.add('hide'); $('#s1').classList.remove('hide'); };
-    $('#ok').onclick = async () => {
-      $('#er').textContent = ''; busy($('#ok'), true);
-      try { await api('POST', 'verify', { phone: num, code: $('#cd').value }); await load(); }
-      catch (e) { $('#er').textContent = e.message; } finally { busy($('#ok'), false); }
-    };
+  /* one sign-in for the whole site (Ali, 8 Dec 2026): the events site's login page (WhatsApp code, or the
+     www.cavaraty.com e-mail and password, or sign-up), then back here; the server turns that sign-in into On Time's */
+  function login(msg) {
+    if (msg) { app.innerHTML = `<div class="box" style="max-width:560px;margin:10px auto">${lock}<p style="margin-top:16px">${esc(msg)}</p><a class="btn g" href="/login?next=/on-time/app">تسجيل الدخول برقم الواتساب</a></div>`; return; }
+    location.replace((location.pathname.startsWith('/en/') ? '/en' : '') + '/login?next=' + encodeURIComponent(location.pathname.replace(/^\/en/, '') + location.search));
   }
-
-  /* ---------- the account: personal or company (sign-up and settings) ---------- */
   function profileForm(a, cfg, isNew) {
     a = a || { type: '' };
     const fields = (cfg.fields || []).map((f) => `<option${a.field === f ? ' selected' : ''}>${esc(f)}</option>`).join('');
@@ -108,7 +87,7 @@
       const v = new URLSearchParams(location.search).get('v');
       if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; }
       main();
-    } catch (e) { if (e.status === 401) login(); else app.innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
+    } catch (e) { if (e.status === 401) login(); else if (e.status === 409) login(e.message); else app.innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
   }
   const all = () => (S.me.appts || []).concat((S.me.invited || []).map((x) => Object.assign({ kind: 'with', status: 'on', guest: true, people: [] }, x)));
   function cls(a) { if (a.status === 'cancelled') return 'cx ' + (a.kind === 'me' ? 'me' : 'wait'); if (a.guest) return 'gst'; if (a.kind === 'me') return 'me'; const c = D.chip(a); return c.fg === '#2f8a4c' ? 'ok' : c.fg === '#b77a0a' ? 'wait' : 'no'; }
@@ -358,7 +337,7 @@
       try { S.me = await act('settings', { brief: $('#bf', vw).checked, briefAt: $('#ba', vw).value, img: { day: true, week: $('#iw', vw).checked, month: $('#im', vw).checked }, layout: lay, hideMine: $('#hm', vw).checked, rem, nudge: $('#ng', vw).checked, busy: $('#bz', vw).checked }); toast('انحفظ ✅'); }
       catch (e) { $('#er2', vw).textContent = e.message; } finally { busy($('#s2', vw), false); }
     };
-    $('#lo', vw).onclick = async () => { await api('POST', 'logout').catch(() => {}); S.me = null; login(); };
+    $('#lo', vw).onclick = async () => { await api('POST', 'logout').catch(() => {}); await fetch('/api/account/logout', { method: 'POST' }).catch(() => {}); S.me = null; location.href = '/on-time'; };
   }
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
