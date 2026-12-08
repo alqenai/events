@@ -97,11 +97,11 @@
     const a = S.me.account;
     app.innerHTML = `<div class="top"><div class="who">${a.pic ? `<img class="${a.type === 'company' ? 's' : 'c'}" src="${esc(a.pic)}" alt="">` : '<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}
       <div><h1 style="font-size:24px">${esc(a.name)}</h1><span class="sm muted">${a.type === 'company' ? 'حساب شركة' : 'حساب شخصي'} · <span dir="ltr">${esc('+' + a.phone)}</span></span></div></div>
-      <div class="row"><button type="button" class="free ptsb" id="ptb" title="نقاطي">${S.me.cfg.free ? 'مجاناً · ' : ''}${a.points.balance} نقطة</button><button class="btn g sm" id="nw">+ موعد جديد</button></div></div>
+      <div class="row"><button type="button" class="free ptsb" id="ptb" title="نقاطي">${S.me.cfg.free ? 'مجاناً · ' : ''}${a.points.balance} نقطة</button></div></div>
       <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['pts', 'gift', 'نقاطي'], ['set', 'dash', 'الإعدادات']]
         .map(([k, i, t]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''} ${k === 'add' ? 'add' : ''}"><span data-i="${i}"></span>${t}</button>`).join('')}</div><div id="vw"></div>`;
     $$('#tb button').forEach((b) => { b.onclick = () => go(b.dataset.v); });
-    $('#nw').onclick = () => go('add');
+
     $('#ptb').onclick = () => go('pts');
     icons(); go(S.view);
   }
