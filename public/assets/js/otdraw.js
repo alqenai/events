@@ -99,13 +99,13 @@
     x.fillStyle = G; x.fillRect(W - 64 - 90, 214, 90, 3);
     x.textAlign = 'right'; x.fillStyle = G; x.font = '500 28px "Readex Pro"'; x.fillText('دعوة لموعد', W - 64, 262);
     x.fillStyle = K; x.font = '700 70px "El Messiri"';
-    const qrOn = /^https?:\/\/\S+$/i.test(String(a.map || '').trim()) && !!window.qrcode;
+    const qrOn = (/^https?:\/\/\S+$/i.test(String(a.map || '').trim()) || !!String(a.place || '').trim()) && !!window.qrcode;
     const tl = wrap(x, a.title, qrOn ? W - 520 : W - 160, 2); tl.forEach((l, i) => x.fillText(l, W - 64, 346 + i * 84));
     let Y = 346 + tl.length * 84 + 20;
     const row = (icon, t) => { x.fillStyle = G; x.font = '400 34px "Readex Pro"'; x.fillText(icon, W - 64, Y); x.fillStyle = K; x.font = '400 34px "Readex Pro"'; x.fillText(fit(x, t, qrOn ? W - 580 : W - 220), W - 120, Y); Y += 62; };
     row('🗓', arDate(a.date)); row('⏰', arTime(a.time).replace(' م', ' مساءً').replace(' ص', ' صباحاً')); if (a.place) row('📍', a.place);
     // Google Maps link -> QR on the card, scan to open the location (Ali, 8 Dec)
-    const mp = String(a.map || '').trim();
+    const mp = String(a.map || '').trim() || (a.place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.place) : '');   // no map link: a Maps search for the place (Ali 8 Dec)
     if (/^https?:\/\/\S+$/i.test(mp) && window.qrcode) {
       try {
         const q = window.qrcode(0, 'M'); q.addData(mp); q.make();
