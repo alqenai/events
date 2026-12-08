@@ -542,6 +542,7 @@ async function handleOt(req, res, url) {
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'r?t=' + t));
       if (tooMany(ip, 'otreply', 60)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثيرة، جرب بعد شوي.' });
       const out = { t, act: txt(body.act, 20) };
+      if (out.act === 'bday') { out.d = Number(body.d) || 0; out.m = Number(body.m) || 0; out.y = Number(body.y) || 0; }
       if (out.act === 'propose') { out.date = txt(body.date, 10); out.time = txt(body.time, 5); out.note = txt(body.note, 120); }
       if (out.act === 'conflict') { out.other = txt(body.other, 30); out.choice = txt(body.choice, 10); }
       return sendJson(res, 200, await dash('POST', D + 'r', out));
