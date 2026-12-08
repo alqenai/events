@@ -229,7 +229,9 @@ setInterval(() => { const now = Date.now(); for (const [k, l] of hits) { if (!l.
    make us send WhatsApp codes to thousands of numbers */
 const GLOBAL = { book: 60, otp: 150, photo: 200 };
 const siteBusy = (kind) => tooMany('*', 'all-' + kind, GLOBAL[kind]);
-const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 64);
+/* the visitor's address: the LAST X-Forwarded-For entry is the one our host's proxy added; the first one can be typed by
+   anyone, which let a script dodge the per-address limits (security check, Ali 9 Dec) */
+const ipOf = (req) => { const l = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean); return String(l[l.length - 1] || req.socket.remoteAddress || '').slice(0, 64); };
 /* a picture sent to be read: only JPG/PNG/WEBP, base64, at most ~6 MB, and the bytes must really be that picture */
 function photoOk(v) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
@@ -509,7 +511,7 @@ async function handleOt(req, res, url) {
       otSet(res, r.token);
       return sendJson(res, 200, { ok: true, account: !!r.account, name: r.name || '' });
     }
-    if (p === '/api/ot/logout') { const t = otToken(req); if (t) await dash('POST', D + 'logout', { token: t }).catch(() => {}); otSet(res, null); return sendJson(res, 200, { ok: true }); }
+    if (req.method === 'POST' && p === '/api/ot/logout') { const t = otToken(req); if (t) await dash('POST', D + 'logout', { token: t }).catch(() => {}); otSet(res, null); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/ot/app') {
       let t = otToken(req);
       /* signed in on the site (WhatsApp code or www.cavaraty.com e-mail): the same person in Mawidi (Ali, 8 Dec 2026) */
