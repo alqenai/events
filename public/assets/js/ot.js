@@ -466,7 +466,7 @@
   }
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
-  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص' };
+  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح' };
   function pts(vw) {
     const a = S.me.account, cfg = S.me.cfg, packs = a.packs || [], base = packs.length ? packs[0].kd / packs[0].pts : 0;
     const wait = (a.orders || []).filter((o) => o.state === 'wait' && o.payUrl);
@@ -477,7 +477,7 @@
       <div class="packs">${packs.map((k) => { const off = base ? Math.round((1 - k.kd / k.pts / base) * 100) : 0; return `<div class="pack"><b>${k.pts.toLocaleString('en')}</b><span class="sm muted">نقطة</span>
         <div class="kd">${k.kd} د.ك</div><span class="sm muted">${off > 0 ? 'وفّر ' + off + '%' : '&nbsp;'}</span><span class="sm muted">تقريباً ${Math.floor(k.pts / (cfg.cost.with || 10)).toLocaleString('en')} موعد</span>
         <button class="btn g sm" data-b="${k.pts}">اشتر</button></div>`; }).join('')}</div><p class="err" id="er"></p></div>
-      <div class="box"><h2 style="margin-bottom:8px">سجل النقاط</h2><div class="ledger">${(a.ledger || []).slice(0, 30).map((l) => `<div><span>${LED[l.what] || l.what}${l.ref && (l.what === 'given' || l.what === 'bought') ? ' · ' + esc(l.ref) : ''} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="sm muted">ما في حركات بعد.</p>'}</div></div>`;
+      <div class="box"><h2 style="margin-bottom:8px">سجل النقاط</h2><div class="ledger">${(a.ledger || []).slice(0, 30).map((l) => `<div><span>${LED[l.what] || l.what}${l.ref && (l.what === 'given' || l.what === 'bought' || l.what === 'refer') ? ' · ' + esc(l.ref) : ''} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="sm muted">ما في حركات بعد.</p>'}</div></div>`;
     $$('[data-b]', vw).forEach((b) => { b.onclick = async () => {
       $('#er', vw).textContent = ''; busy(b, true);
       try { const r = await act('buy', { pts: +b.dataset.b }); if (!r.payUrl) throw new Error('ما قدرنا نجهز رابط الدفع، جرب بعد شوي.'); location.href = r.payUrl; }
