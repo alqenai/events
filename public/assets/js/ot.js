@@ -120,25 +120,29 @@
     const step = (n) => { S.day = S.cal === 'month' ? new Date(Date.UTC(y, m + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.cal === 'week' ? 7 : 1)); go('cal'); };
     $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1); $('#td', vw).onclick = () => { S.day = today(); go('cal'); };
     const cb = $('#cb', vw), list = all(), on = (d) => list.filter((a) => a.date === d).sort((p, q) => (p.time < q.time ? -1 : 1));
+    const perH = (d, big) => perOn(d).map((x) => big
+      ? `<div class="it" data-per="${esc(x.id)}" style="background:${PC[x.color][1]};border:1px solid ${PC[x.color][0]}"><span class="tm" style="font-size:22px">${x.icon}</span><span class="tt"><b>${esc(x.name)}</b><span class="sm muted">اليوم ${dayNo(x, d)} من ${x.days} · ${D.arDate(x.from)} إلى ${D.arDate(x.to)}${x.place ? ' · 📍 ' + esc(x.place) : ''}</span></span></div>`
+      : `<span data-per="${esc(x.id)}" title="${esc(x.name)}" style="display:block;height:6px;border-radius:3px;margin:2px 0;background:${PC[x.color][0]}"></span>${d === x.from || new Date(d + 'T00:00:00Z').getUTCDay() === 0 ? `<span class="sm" data-per="${esc(x.id)}" style="display:block;font-size:10px;line-height:1.2;color:${PC[x.color][0]};white-space:nowrap;overflow:hidden">${x.icon} ${esc(x.name)}</span>` : ''}`).join('');
     const occH = (d, big) => occOn(d).map((o) => big ? `<div class="it" data-occ="${esc(o.id)}" style="background:#fbf0f3;border:1px dashed #d99aac"><span class="tm" style="font-size:22px">${o.icon}</span><span class="tt"><b style="color:#7d2e45">${esc(o.title)}</b><span class="sm" style="color:#a3445f">${o.ageText ? esc(o.ageText) + ' · ' : ''}طول اليوم</span></span>${o.link ? `<a class="btn sm" style="background:#a3445f;color:#fff;margin-inline-start:auto" href="${esc(o.link)}" target="_blank" rel="noopener">💬 هنّئ</a>` : ''}</div>` : `<span class="ev" data-occ="${esc(o.id)}" style="background:#fbf0f3;color:#a3445f;border-color:#efcbd6">${o.icon} ${esc(o.name || o.title)}</span>`).join('');
     const evH = (a) => `<span class="ev ${cls(a)}" data-id="${esc(a.id)}">${D.arTime(a.time)} ${esc(a.title)}</span>`;
     if (S.cal === 'month') {
       const first = new Date(Date.UTC(y, m, 1)), st = first.getUTCDay(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
       let h = D.DAYS.map((d) => `<div class="h">${d}</div>`).join('');
       for (let i = 0; i < st; i++) h += '<div></div>';
-      for (let d = 1; d <= n; d++) { const day = d0.slice(0, 8) + String(d).padStart(2, '0'), l = on(day); h += `<div class="d ${day === today() ? 't' : ''}" data-day="${day}"><span class="n">${d}</span>${occH(day)}${l.slice(0, 3).map(evH).join('')}${l.length > 3 ? `<span class="sm muted">+${l.length - 3}</span>` : ''}</div>`; }
+      for (let d = 1; d <= n; d++) { const day = d0.slice(0, 8) + String(d).padStart(2, '0'), l = on(day); h += `<div class="d ${day === today() ? 't' : ''}" data-day="${day}"><span class="n">${d}</span>${perH(day)}${occH(day)}${l.slice(0, 3).map(evH).join('')}${l.length > 3 ? `<span class="sm muted">+${l.length - 3}</span>` : ''}</div>`; }
       cb.innerHTML = `<div class="mgrid">${h}</div>`;
     } else if (S.cal === 'week') {
       const ws = weekStart(d0);
-      cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${occH(day)}${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
+      cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${perH(day)}${occH(day)}${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
     } else {
-      const l = on(d0), oh = occH(d0, true);
+      const l = on(d0), oh = perH(d0, true) + occH(d0, true);
       cb.innerHTML = (oh ? '<div class="dlist" style="margin-bottom:8px">' + oh + '</div>' : '') + (l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.ref ? '<span dir="ltr" style="font-family:monospace;letter-spacing:1px">#' + esc(a.ref) + '</span> ' : ''}${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
         : `<div class="empty">ما عندك مواعيد في هذا اليوم.<br><button class="btn g sm" id="ad1" style="margin-top:12px">+ أضف موعد</button></div>`);
       const ad1 = $('#ad1', cb); if (ad1) ad1.onclick = () => go('add', { date: d0 });
     }
     $$('[data-id]', cb).forEach((e) => { e.onclick = (ev) => { ev.stopPropagation(); detail(e.dataset.id); }; });
     $$('[data-day]', cb).forEach((e) => { e.onclick = () => { S.day = e.dataset.day; S.cal = 'day'; go('cal'); }; });
+    $$('[data-per]', cb).forEach((e) => { e.onclick = (ev) => { ev.stopPropagation(); perForm((S.me.per || []).find((x) => x.id === e.dataset.per)); }; });
     $$('[data-occ]', cb).forEach((e) => { e.onclick = (ev) => { if (ev.target.closest('a')) return; ev.stopPropagation(); go('occ'); }; });
   }
   const weekStart = (d) => D.addDays(d, -new Date(d + 'T00:00:00Z').getUTCDay());
@@ -191,7 +195,8 @@
   function add(vw, pre) {
     const cfg = S.me.cfg, set = S.me.account.set, F = { kind: 'with', rem: (set.rem || [60]).slice(0, 2), days: [], people: [{ name: '', phone: '' }], label: { ar: 'دعوة', en: 'INVITATION' } };
     vw.innerHTML = `<div class="box"><div class="typ" id="kd"><button type="button" data-k="me"><div class="ic"><span data-i="clock"></span></div><b>تذكير لي</b><small>«تذكيراتي»: نذكرك بالواتساب مرة أو مرتين بالوقت اللي تختاره.</small></button>
-      <button type="button" data-k="with" class="on"><div class="ic"><span data-i="users"></span></div><b>موعد مع شخص</b><small>«موعد مع»: نرسل له دعوة يقبلها أو يعتذر، ونذكره، ونبلغك بالرد. إلى ${cfg.groupMax} أشخاص.</small></button></div>
+      <button type="button" data-k="with" class="on"><div class="ic"><span data-i="users"></span></div><b>موعد مع شخص</b><small>«موعد مع»: نرسل له دعوة يقبلها أو يعتذر، ونذكره، ونبلغك بالرد. إلى ${cfg.groupMax} أشخاص.</small></button>
+      <button type="button" data-per="1"><div class="ic"><span data-i="calendar"></span></div><b>فترة</b><small>إجازة، سفر، دورة… من تاريخ إلى تاريخ. تطلع في رزنامتك ونذكرك قبلها.</small></button></div>
       <label class="f">عنوان الموعد<input id="tt" maxlength="80" placeholder="مثال: جلسة متابعة"></label>
       <div class="g3"><label class="f">التاريخ<input type="date" id="dt" min="${today()}" value="${(pre && pre.date) || today()}"></label><label class="f">الوقت<input type="time" id="tm" value="${D.addDays ? '17:00' : ''}"></label>
       <label class="f">المدة<select id="du"><option value="30">30 دقيقة</option><option value="60" selected>ساعة</option><option value="90">ساعة ونص</option><option value="120">ساعتين</option><option value="180">3 ساعات</option></select></label></div>
@@ -218,7 +223,7 @@
     const kd = (k) => { F.kind = k; $$('#kd button', vw).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); $('#pw', vw).classList.toggle('hide', k !== 'with'); $('#cw', vw).classList.toggle('hide', k !== 'with'); $('#gnw', vw).classList.toggle('hide', k !== 'with'); cost(); draw(); };
     $$('#lb button', vw).forEach((b) => { b.onclick = () => { $$('#lb button', vw).forEach((x) => x.classList.toggle('on', x === b)); const c = b.dataset.l === 'c'; $('#lbw', vw).classList.toggle('hide', !c); if (c) { $('#lba', vw).focus(); F.label = { ar: $('#lba', vw).value.trim(), en: $('#lbe', vw).value.trim() }; } else { const [a, e] = LBL[+b.dataset.l]; F.label = { ar: a, en: e }; } draw(); }; });
     ['#lba', '#lbe'].forEach((q) => { $(q, vw).oninput = () => { F.label = { ar: $('#lba', vw).value.trim(), en: $('#lbe', vw).value.trim() }; draw(); }; });
-    $$('#kd button', vw).forEach((b) => { b.onclick = () => kd(b.dataset.k); });
+    $$('#kd button', vw).forEach((b) => { b.onclick = () => (b.dataset.per ? perForm() : kd(b.dataset.k)); });
     const rows = () => {
       $('#pr', vw).innerHTML = F.people.map((p, i) => `<div class="prow"><input data-n="${i}" placeholder="الاسم" maxlength="50" value="${esc(p.name)}"><input data-p="${i}" placeholder="رقم الواتساب" inputmode="tel" dir="ltr" value="${esc(p.phone)}"><button type="button" data-x="${i}" aria-label="حذف">×</button></div>`).join('');
       $$('[data-n]', vw).forEach((e) => { e.oninput = () => { F.people[+e.dataset.n].name = e.value; draw(); }; });
@@ -469,6 +474,36 @@
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
   const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح', greet: 'بطاقة تهنئة' };
+  /* ---------- «فترة» (Ali, 8 Dec): days from a date to a date; thin coloured bars that may overlap ---------- */
+  const PC = [['#5b8fd0', '#e8f0fa'], ['#d08a2e', '#fbf0e1'], ['#4f9a73', '#e6f3ec'], ['#9a6cc0', '#f2eaf8'], ['#c9577a', '#fbeaf0'], ['#6f8796', '#edf1f4']];
+  const PK = [['leave', '🏖 إجازة'], ['travel', '✈️ سفر'], ['course', '📚 دورة'], ['umrah', '🕋 عمرة'], ['health', '🏥 علاج'], ['other', '✨ ثانية']];
+  const perOn = (d) => (S.me.per || []).filter((x) => x.from <= d && x.to >= d).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.id < b.id ? -1 : 1));
+  const dayNo = (x, d) => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(x.from + 'T00:00:00Z')) / 86400000) + 1;
+  function perForm(x) {
+    const nw = !x; x = x || { kind: 'leave', name: '', from: S.day >= today() ? S.day : today(), to: '', place: '', color: undefined };
+    let kind = x.kind, color = x.color;
+    const md = modal(`<h2>${nw ? 'فترة جديدة' : 'تعديل الفترة'}</h2>
+      <p class="sm muted">للعلم والتذكير بس: الفترة ما تمنع المواعيد، وتقدر تحط فترات فوق بعض.</p>
+      <label class="f">النوع</label><div class="chips" id="wk2" style="flex-wrap:wrap">${PK.map(([k, t]) => `<button type="button" data-k="${k}" class="${kind === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="f">اسم الفترة<input id="wn" maxlength="50" value="${esc(x.name)}" placeholder="مثال: إجازة الدوام، سفر لندن"></label>
+      <div class="g2"><label class="f">من<input type="date" id="wf" value="${esc(x.from)}"></label><label class="f">إلى<input type="date" id="wt" value="${esc(x.to)}"></label></div>
+      <label class="f">المكان (اختياري)<input id="wp" maxlength="80" value="${esc(x.place)}" placeholder="مثال: لندن"></label>
+      <label class="f">اللون</label><div class="row" id="wc" style="gap:8px">${PC.map((c, i) => `<button type="button" data-c="${i}" aria-label="لون ${i + 1}" style="width:30px;height:30px;border-radius:50%;background:${c[0]};border:3px solid ${color === i ? '#0E0E0E' : '#fff'};box-shadow:0 0 0 1px #ccc"></button>`).join('')}<span class="sm muted">${color === undefined ? 'ينختار تلقائي' : ''}</span></div>
+      <p class="sm muted" style="margin-top:10px">نذكرك قبلها بيوم الساعة 8 مساءً، ومعاه مواعيدك اللي خلالها. مجانية.</p>
+      <p class="err" id="we"></p><button class="btn g" id="ws" style="width:100%">اعتمد الفترة</button>
+      ${nw ? '' : '<button class="btn ow" id="wd" style="width:100%;margin-top:8px;color:#9b3a31">🗑 احذف الفترة</button>'}`);
+    $$('#wk2 button', md).forEach((b) => { b.onclick = () => { kind = b.dataset.k; $$('#wk2 button', md).forEach((y) => y.classList.toggle('on', y === b)); }; });
+    $$('#wc button', md).forEach((b) => { b.onclick = () => { color = +b.dataset.c; $$('#wc button', md).forEach((y) => { y.style.borderColor = y === b ? '#0E0E0E' : '#fff'; }); }; });
+    $('#wf', md).onchange = () => { if (!$('#wt', md).value || $('#wt', md).value < $('#wf', md).value) $('#wt', md).value = $('#wf', md).value; };
+    $('#ws', md).onclick = async () => {
+      const b = $('#ws', md); busy(b, true); $('#we', md).textContent = '';
+      const v = { id: x.id, kind, name: $('#wn', md).value.trim(), from: $('#wf', md).value, to: $('#wt', md).value || $('#wf', md).value, place: $('#wp', md).value.trim() };
+      if (color !== undefined) v.color = color;
+      try { S.me = await act('per', v); md.remove(); S.day = v.from; go('cal'); } catch (e) { $('#we', md).textContent = e.message; busy(b, false); }
+    };
+    const wd = $('#wd', md); if (wd) wd.onclick = async () => { if (!confirm('تحذف «' + x.name + '»؟')) return; busy(wd, true); try { S.me = await act('per', { id: x.id, del: true }); md.remove(); go('cal'); } catch (e) { $('#we', md).textContent = e.message; busy(wd, false); } };
+  }
+
   /* ---------- yearly occasions (Ali, 8 Dec): birthdays, anniversaries, others ---------- */
   const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
