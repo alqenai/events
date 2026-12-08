@@ -78,8 +78,8 @@
 .typ button.on{border-color:var(--gold);background:#fffaf0}
 .typ.t3{grid-template-columns:repeat(3,1fr)}
 .typ .ic{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;margin-bottom:8px}.typ .ic span{width:20px;height:20px}
-.picup{display:flex;align-items:center;gap:14px}.picup .pv{width:76px;height:76px;border-radius:16px;border:1.5px dashed var(--gold);display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--gold);font-size:30px}
-.picup .pv img{width:100%;height:100%;object-fit:cover}.picup .pv.c{border-radius:50%}
+.picup{display:flex;align-items:center;gap:14px}.picup .pv{width:76px;height:76px;min-width:76px;flex:0 0 76px;aspect-ratio:1;border-radius:16px;border:1.5px dashed var(--gold);display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--gold);font-size:30px}
+.picup .pv img{width:100%;height:100%;object-fit:cover;display:block}.picup .pv.c{border-radius:50%}
 canvas.prev{width:100%;height:auto;border-radius:14px;border:1px solid var(--sand);display:block}
 /* messages */
 .msgs .m{display:flex;flex-direction:column;max-width:78%;margin-bottom:10px}
@@ -109,3 +109,13 @@ canvas.prev{width:100%;height:auto;border-radius:14px;border:1px solid var(--san
 /* saved groups on the people page (Ali 8 Dec) */
 .grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .grp{border:1px solid #e6dccb;border-radius:12px;padding:14px;background:#fffdf9}
+
+/* the photo / logo crop step */
+.crop-bg{position:fixed;inset:0;background:rgba(14,14,14,.72);z-index:1000;display:grid;place-items:center;padding:20px}
+.crop{background:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:100%}
+.crop b{font-size:15px;text-align:center}
+.crop-v{position:relative;overflow:hidden;border-radius:18px;background:#f3efe7;touch-action:none;cursor:grab;flex:none}
+.crop-v.c{border-radius:50%}
+.crop-v::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--gold);pointer-events:none}
+.crop-v img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;transform-origin:0 0}
+.crop-z{display:flex;align-items:center;gap:10px;width:100%}.crop-z input{flex:1;accent-color:var(--gold)}.crop-z span{font-size:20px;color:var(--gold);width:18px;text-align:center}

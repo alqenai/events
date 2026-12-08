@@ -25,6 +25,44 @@
   function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.style.opacity = on ? 0.6 : ''; }
   const icons = (root) => window.fillIcons && window.fillIcons(root || app);
   const lock = '<div class="lock"><img src="/assets/img/on-time-icon.svg" alt=""><i></i><div><b>موعدي</b><small>MAWIDI</small></div></div>';
+  /* choose what shows inside the circle (photo) or the square (logo) before saving: drag to move, slider / pinch-free zoom (Ali, 8 Dec) */
+  function cropPic(file, round) {
+    return new Promise((ok, no) => {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return no(new Error('اختر صورة JPG أو PNG.'));
+      const im = new Image(), u = URL.createObjectURL(file);
+      im.onerror = () => no(new Error('ما قدرنا نقرا الصورة.'));
+      im.onload = () => {
+        const V = Math.min(300, window.innerWidth - 80), base = Math.max(V / im.width, V / im.height);
+        let z = 1, ox = 0, oy = 0;
+        const bg = document.createElement('div'); bg.className = 'crop-bg';
+        bg.innerHTML = `<div class="crop"><b>حرّك الصورة وكبّرها لين تطلع مثل ما تبي</b><div class="crop-v ${round ? 'c' : ''}" style="width:${V}px;height:${V}px"><img alt="" draggable="false"></div>
+          <div class="crop-z" dir="ltr"><span>−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="تكبير"><span>+</span></div>
+          <div class="row" style="justify-content:center;gap:10px"><button class="btn" type="button" data-ok>اعتمد الصورة</button><button class="btn ow" type="button" data-no>إلغاء</button></div></div>`;
+        document.body.appendChild(bg);
+        const img = bg.querySelector('img'), view = bg.querySelector('.crop-v'), rg = bg.querySelector('input');
+        img.src = u;
+        const clamp = () => { const w = im.width * base * z, h = im.height * base * z; ox = Math.min(0, Math.max(V - w, ox)); oy = Math.min(0, Math.max(V - h, oy)); };
+        const draw = () => { clamp(); img.style.width = im.width * base * z + 'px'; img.style.height = im.height * base * z + 'px'; img.style.transform = `translate(${ox}px,${oy}px)`; };
+        ox = (V - im.width * base) / 2; oy = (V - im.height * base) / 2; draw();
+        rg.oninput = () => { const nz = Number(rg.value), cx = V / 2 - ox, cy = V / 2 - oy; ox = V / 2 - cx * nz / z; oy = V / 2 - cy * nz / z; z = nz; draw(); };
+        let drag = null;
+        view.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, ox, oy }; view.setPointerCapture(e.pointerId); };
+        view.onpointermove = (e) => { if (!drag) return; ox = drag.ox + e.clientX - drag.x; oy = drag.oy + e.clientY - drag.y; draw(); };
+        view.onpointerup = view.onpointercancel = () => { drag = null; };
+        view.onwheel = (e) => { e.preventDefault(); rg.value = Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 0.92))); rg.oninput(); };
+        const end = () => { bg.remove(); URL.revokeObjectURL(u); };
+        bg.querySelector('[data-no]').onclick = () => { end(); no(new Error('')); };
+        bg.querySelector('[data-ok]').onclick = () => {
+          const S = 600, k = S / V, c = document.createElement('canvas'); c.width = S; c.height = S;
+          const x = c.getContext('2d'); const png = file.type === 'image/png' && !round;
+          if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); }
+          x.drawImage(im, ox * k, oy * k, im.width * base * z * k, im.height * base * z * k);
+          end(); ok(c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.9));
+        };
+      };
+      im.src = u;
+    });
+  }
   /* a picture made smaller in the browser (logo / photo) */
   function shrink(file, max) {
     return new Promise((ok, no) => {
@@ -64,7 +102,7 @@
       $('#nmL', root).textContent = st.type === 'company' ? 'اسم الشركة' : 'الاسم'; $('#pL', root).textContent = st.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)';
       $('#pv', root).classList.toggle('c', st.type !== 'company');
     }; });
-    $('#pic', root).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { st.pic = await shrink(f, 700); $('#pv', root).innerHTML = `<img src="${st.pic}" alt="">`; st.dropPic = false; } catch (er) { alert(er.message); } };
+    $('#pic', root).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; e.target.value = ''; try { st.pic = await cropPic(f, st.type !== 'company'); $('#pv', root).innerHTML = `<img src="${st.pic}" alt="">`; st.dropPic = false; } catch (er) { if (er.message) alert(er.message); } };
     const dp = $('#dp', root); if (dp) dp.onclick = () => { st.dropPic = true; st.pic = ''; $('#pv', root).textContent = '+'; };
     return () => ({ type: st.type, sex: st.type === 'personal' ? $('#sx', root).value : undefined, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
   }
