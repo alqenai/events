@@ -88,7 +88,7 @@
       S.me = await api('GET', 'app');
       if (!S.me.account) return signup(S.me.cfg);
       const v = new URLSearchParams(location.search).get('v');
-      if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; } else if (v === 'pts') S.view = 'pts';
+      if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; } else if (v === 'pts') S.view = 'pts'; else if (v === 'occ') S.view = 'occ';
       main();
     } catch (e) { if (e.status === 401) login(); else if (e.status === 409) login(e.message); else app.innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
   }
@@ -100,14 +100,14 @@
     app.innerHTML = `<div class="top"><div class="who">${a.pic ? `<img class="${a.type === 'company' ? 's' : 'c'}" src="${esc(a.pic)}" alt="">` : '<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}
       <div><h1 style="font-size:24px">${esc(a.name)}</h1><span class="sm muted">${a.type === 'company' ? 'حساب شركة' : 'حساب شخصي'} · <span dir="ltr">${esc('+' + a.phone)}</span></span></div></div>
       <div class="row"><button type="button" class="free ptsb" id="ptb" title="نقاطي">${S.me.cfg.free ? 'مجاناً · ' : ''}${a.points.balance} نقطة</button></div></div>
-      <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['pts', 'gift', 'نقاطي'], ['set', 'dash', 'الإعدادات']]
+      <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['occ', 'gift', 'المناسبات'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['pts', 'gift', 'نقاطي'], ['set', 'dash', 'الإعدادات']]
         .map(([k, i, t]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''} ${k === 'add' ? 'add' : ''}"><span data-i="${i}"></span>${t}</button>`).join('')}</div><div id="vw"></div>`;
     $$('#tb button').forEach((b) => { b.onclick = () => go(b.dataset.v); });
 
     $('#ptb').onclick = () => go('pts');
     icons(); go(S.view);
   }
-  function go(v, extra) { S.view = v; $$('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const vw = $('#vw'); vw.innerHTML = ''; ({ cal, add, ppl, msg, rep, pts, set })[v](vw, extra); icons(vw); }
+  function go(v, extra) { S.view = v; $$('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const vw = $('#vw'); vw.innerHTML = ''; ({ cal, add, ppl, occ, msg, rep, pts, set })[v](vw, extra); icons(vw); }
 
   /* ---------- calendar ---------- */
   function cal(vw) {
@@ -120,24 +120,26 @@
     const step = (n) => { S.day = S.cal === 'month' ? new Date(Date.UTC(y, m + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.cal === 'week' ? 7 : 1)); go('cal'); };
     $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1); $('#td', vw).onclick = () => { S.day = today(); go('cal'); };
     const cb = $('#cb', vw), list = all(), on = (d) => list.filter((a) => a.date === d).sort((p, q) => (p.time < q.time ? -1 : 1));
+    const occH = (d, big) => occOn(d).map((o) => big ? `<div class="it" data-occ="${esc(o.id)}" style="background:#fbf0f3;border:1px dashed #d99aac"><span class="tm" style="font-size:22px">${o.icon}</span><span class="tt"><b style="color:#7d2e45">${esc(o.title)}</b><span class="sm" style="color:#a3445f">${o.ageText ? esc(o.ageText) + ' · ' : ''}طول اليوم</span></span>${o.link ? `<a class="btn sm" style="background:#a3445f;color:#fff;margin-inline-start:auto" href="${esc(o.link)}" target="_blank" rel="noopener">💬 هنّئ</a>` : ''}</div>` : `<span class="ev" data-occ="${esc(o.id)}" style="background:#fbf0f3;color:#a3445f;border-color:#efcbd6">${o.icon} ${esc(o.name || o.title)}</span>`).join('');
     const evH = (a) => `<span class="ev ${cls(a)}" data-id="${esc(a.id)}">${D.arTime(a.time)} ${esc(a.title)}</span>`;
     if (S.cal === 'month') {
       const first = new Date(Date.UTC(y, m, 1)), st = first.getUTCDay(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
       let h = D.DAYS.map((d) => `<div class="h">${d}</div>`).join('');
       for (let i = 0; i < st; i++) h += '<div></div>';
-      for (let d = 1; d <= n; d++) { const day = d0.slice(0, 8) + String(d).padStart(2, '0'), l = on(day); h += `<div class="d ${day === today() ? 't' : ''}" data-day="${day}"><span class="n">${d}</span>${l.slice(0, 3).map(evH).join('')}${l.length > 3 ? `<span class="sm muted">+${l.length - 3}</span>` : ''}</div>`; }
+      for (let d = 1; d <= n; d++) { const day = d0.slice(0, 8) + String(d).padStart(2, '0'), l = on(day); h += `<div class="d ${day === today() ? 't' : ''}" data-day="${day}"><span class="n">${d}</span>${occH(day)}${l.slice(0, 3).map(evH).join('')}${l.length > 3 ? `<span class="sm muted">+${l.length - 3}</span>` : ''}</div>`; }
       cb.innerHTML = `<div class="mgrid">${h}</div>`;
     } else if (S.cal === 'week') {
       const ws = weekStart(d0);
-      cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
+      cb.innerHTML = '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const day = D.addDays(ws, i), l = on(day); return `<div class="c ${day === today() ? 't' : ''}" data-day="${day}"><h4>${D.DAYS[i]} ${+day.slice(8)}</h4>${occH(day)}${l.map(evH).join('') || '<p class="sm muted" style="text-align:center">—</p>'}</div>`; }).join('') + '</div>';
     } else {
-      const l = on(d0);
-      cb.innerHTML = l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.ref ? '<span dir="ltr" style="font-family:monospace;letter-spacing:1px">#' + esc(a.ref) + '</span> ' : ''}${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
-        : `<div class="empty">ما عندك مواعيد في هذا اليوم.<br><button class="btn g sm" id="ad1" style="margin-top:12px">+ أضف موعد</button></div>`;
+      const l = on(d0), oh = occH(d0, true);
+      cb.innerHTML = (oh ? '<div class="dlist" style="margin-bottom:8px">' + oh + '</div>' : '') + (l.length ? '<div class="dlist">' + l.map((a) => `<div class="it ${a.kind === 'me' ? 'me' : ''} ${a.guest ? 'gst' : ''}" data-id="${esc(a.id)}"><span class="tm">${D.arTime(a.time)}</span><span class="tt"><b>${esc(a.title)}</b><span class="sm muted">${a.ref ? '<span dir="ltr" style="font-family:monospace;letter-spacing:1px">#' + esc(a.ref) + '</span> ' : ''}${a.place ? '📍 ' + esc(a.place) : ''}${a.guest ? ' · من ' + esc(a.from) : (a.people || []).length ? ' · ' + a.people.length + ' أشخاص' : ''}</span></span>${badge(a)}</div>`).join('') + '</div>'
+        : `<div class="empty">ما عندك مواعيد في هذا اليوم.<br><button class="btn g sm" id="ad1" style="margin-top:12px">+ أضف موعد</button></div>`);
       const ad1 = $('#ad1', cb); if (ad1) ad1.onclick = () => go('add', { date: d0 });
     }
     $$('[data-id]', cb).forEach((e) => { e.onclick = (ev) => { ev.stopPropagation(); detail(e.dataset.id); }; });
     $$('[data-day]', cb).forEach((e) => { e.onclick = () => { S.day = e.dataset.day; S.cal = 'day'; go('cal'); }; });
+    $$('[data-occ]', cb).forEach((e) => { e.onclick = (ev) => { if (ev.target.closest('a')) return; ev.stopPropagation(); go('occ'); }; });
   }
   const weekStart = (d) => D.addDays(d, -new Date(d + 'T00:00:00Z').getUTCDay());
 
@@ -466,7 +468,59 @@
   }
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
-  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح' };
+  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح', greet: 'بطاقة تهنئة' };
+  /* ---------- yearly occasions (Ali, 8 Dec): birthdays, anniversaries, others ---------- */
+  const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  function occOn(day) {
+    const y = +day.slice(0, 4), m = +day.slice(5, 7), d = +day.slice(8, 10);
+    return (S.me.occ || []).filter((o) => o.m === m && (o.d === d || (o.m === 2 && o.d === 29 && d === 28 && !leap(y))))
+      .map((o) => { const n = o.y ? y - o.y : 0; return Object.assign({}, o, { ageText: n > 0 ? (o.kind === 'anniv' ? n + ' سنة زواج' : (o.kind === 'bday' ? 'يكمل ' : '') + n + ' سنة') : '' }); });
+  }
+  const OK = [['bday', '🎂 عيد ميلاد'], ['anniv', '💍 ذكرى زواج'], ['other', '✨ مناسبة ثانية']];
+  function occ(vw) {
+    const l = S.me.occ || [];
+    const left = (n) => n === 0 ? '<b>اليوم 🎉</b>' : n === 1 ? '<b>باچر</b>' : `<b style="font-family:Cinzel,serif;font-size:18px">${n}</b><br>يوم`;
+    vw.innerHTML = `<div class="box"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">المناسبات</h2><button class="btn g sm" id="oa">+ أضف مناسبة</button></div>
+      <p class="sm muted">أعياد الميلاد وذكرى الزواج وأي تاريخ يتكرر كل سنة. نذكرك قبلها بيوم ويومها، وتطلع في تقويمك. المناسبات خاصة فيك، وما نرسل للشخص شي إلا إذا أنت طلبت.</p>
+      ${l.length ? '<div class="dlist">' + l.map((o) => `<div class="it" style="background:${o.days <= 1 ? '#fbf0f3' : '#fff'}"><span class="tm" style="font-size:22px">${o.icon}</span><span class="tt"><b>${esc(o.title)}</b><span class="sm muted">${o.d} ${MON[o.m - 1]}${o.ageText ? ' · ' + esc(o.ageText) : ''}${o.phone ? ' · <span dir="ltr">+' + esc(o.phone) + '</span>' : ''} · <span dir="ltr" style="font-family:monospace;letter-spacing:1px">#${esc(o.ref)}</span></span>
+        <span class="row" style="gap:6px;margin-top:6px">${o.link ? `<a class="btn ow sm" href="${esc(o.link)}" target="_blank" rel="noopener">💬 هنّئ من واتسابك</a>` : ''}<button class="btn ow sm" data-ed="${esc(o.id)}">✎ تعديل</button><button class="btn ow sm" data-del="${esc(o.id)}" style="color:#9b3a31">🗑 احذف</button></span></span>
+        <span class="sm" style="text-align:center;color:#a3445f;min-width:46px">${left(o.days)}</span></div>`).join('') + '</div>'
+        : '<div class="empty">ما عندك مناسبات بعد.<br><span class="sm muted">أضف أعياد ميلاد الأهل والربع ونذكرك فيها كل سنة 🎂<br>أو قول للبوت في الواتساب: «عيد ميلاد مريم 12 مارس» أو «اسأل خالد عن عيد ميلاده».</span></div>'}</div>`;
+    $('#oa', vw).onclick = () => occForm();
+    $$('[data-ed]', vw).forEach((b) => { b.onclick = () => occForm(l.find((o) => o.id === b.dataset.ed)); });
+    $$('[data-del]', vw).forEach((b) => { b.onclick = async () => { const o = l.find((x) => x.id === b.dataset.del); if (!confirm('تحذف «' + o.title + '»؟')) return; busy(b, true); try { S.me = await act('occ', { id: o.id, del: true }); go('occ'); } catch (e) { alert(e.message); busy(b, false); } }; });
+  }
+  async function occForm(o) {
+    o = o || { kind: 'bday', name: '', phone: '', label: '', m: 0, d: 0, y: 0 };
+    const rem = o.rem || [{ d: -1, t: '20:00' }, { d: 0, t: '09:00' }], has = (d, t) => rem.some((r) => r.d === d && r.t === t);
+    const md = modal(`<h2>${o.id ? 'تعديل المناسبة' : 'مناسبة جديدة'}</h2>
+      <label class="f">النوع</label><div class="seg" id="ok">${OK.map(([k, t]) => `<button type="button" data-k="${k}" class="${o.kind === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="f ${o.kind === 'other' ? '' : 'hide'}" id="olw">اسم المناسبة<input id="ol" maxlength="40" value="${esc(o.label)}" placeholder="مثال: تخرج، ذكرى تأسيس الشركة"></label>
+      <div class="g2"><label class="f">الشخص<input id="on" maxlength="50" value="${esc(o.name)}" list="obk" placeholder="مثال: مريم العلي"><datalist id="obk"></datalist></label>
+      <label class="f">رقم الواتساب (اختياري)<input id="op" inputmode="tel" maxlength="15" value="${esc(o.phone ? o.phone.replace(/^965/, '') : '')}" placeholder="للتهنئة بضغطة"></label></div>
+      <div class="g2"><label class="f">اليوم<select id="od"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => `<option${o.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+      <label class="f">الشهر<select id="om"><option value="">الشهر</option>${MON.map((x, i) => `<option value="${i + 1}"${o.m === i + 1 ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
+      <label class="f">السنة (اختياري، للعمر)<input id="oy" inputmode="numeric" maxlength="4" value="${o.y || ''}" placeholder="مثال: 1996"></label>
+      <label class="f">التذكير</label>
+      <label class="chk"><input type="checkbox" id="r1"${has(-7, '20:00') ? ' checked' : ''}> قبلها بأسبوع · 8:00 مساءً</label>
+      <label class="chk"><input type="checkbox" id="r2"${has(-1, '20:00') ? ' checked' : ''}> قبلها بيوم · 8:00 مساءً</label>
+      <label class="chk"><input type="checkbox" id="r3"${has(0, '09:00') ? ' checked' : ''}> يومها · 9:00 صباحاً</label>
+      <p class="sm muted">التذكير مجاني. يومها يوصلك زرين: «هنّئ من رقمي» يفتح محادثته في واتسابك والتهنئة مكتوبة، و«بطاقة تهنئة» توصله باسمك (${(S.me.cfg.cost && S.me.cfg.cost.greet) || 5} نقاط).</p>
+      <p class="err" id="oe"></p><button class="btn g" id="os" style="width:100%">اعتمد المناسبة</button>`);
+    let kind = o.kind;
+    $$('#ok button', md).forEach((b) => { b.onclick = () => { kind = b.dataset.k; $$('#ok button', md).forEach((x) => x.classList.toggle('on', x === b)); $('#olw', md).classList.toggle('hide', kind !== 'other'); }; });
+    act('people', {}).then((r) => { $('#obk', md).innerHTML = (r.people || []).filter((p) => !p.hide).map((p) => `<option value="${esc(p.name)}">`).join(''); $('#on', md).onchange = () => { const p = (r.people || []).find((x) => x.name === $('#on', md).value); if (p && !$('#op', md).value) $('#op', md).value = p.phone.replace(/^965/, ''); }; }).catch(() => {});
+    $('#os', md).onclick = async () => {
+      const b = $('#os', md), r = [];
+      if ($('#r1', md).checked) r.push({ d: -7, t: '20:00' });
+      if ($('#r2', md).checked) r.push({ d: -1, t: '20:00' });
+      if ($('#r3', md).checked) r.push({ d: 0, t: '09:00' });
+      busy(b, true); $('#oe', md).textContent = '';
+      try { S.me = await act('occ', { id: o.id, kind, name: $('#on', md).value.trim(), label: $('#ol', md).value.trim(), phone: $('#op', md).value.trim(), d: +$('#od', md).value, m: +$('#om', md).value, y: +$('#oy', md).value || 0, rem: r }); md.remove(); go('occ'); }
+      catch (e) { $('#oe', md).textContent = e.message; busy(b, false); }
+    };
+  }
   function pts(vw) {
     const a = S.me.account, cfg = S.me.cfg, packs = a.packs || [], base = packs.length ? packs[0].kd / packs[0].pts : 0;
     const wait = (a.orders || []).filter((o) => o.state === 'wait' && o.payUrl);

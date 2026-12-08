@@ -30,7 +30,26 @@
   async function load(){try{G=await api();draw();}catch(e){app.innerHTML=`<div class="box empty"><h3>${esc(e.message)}</h3><p class="muted">تأكد من الرابط اللي وصلك على الواتساب.</p></div>`;}}
   function gcal(){const s=Date.parse(G.date+'T'+G.time+':00Z')-3*3600000,e=s+(Number(G.dur)||60)*60000,z=(m)=>new Date(m).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(G.title||'موعد')+'&dates='+z(s)+'/'+z(e)+(G.place?'&location='+encodeURIComponent(G.place):'')+'&details='+encodeURIComponent((G.from&&G.from.name?'موعد مع '+G.from.name+'\n':'')+location.origin+'/r/'+t);}
+  /* «X wants to know your birthday» (Ali, 8 Dec): day + month (+ year if they like), or no thanks */
+  const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function drawAsk(){
+    const f=G.from,head=`<div class="who" style="margin-bottom:14px">${f.pic?`<img class="${f.type==='company'?'s':'c'}" src="${esc(f.pic)}" alt="">`:'<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}<div><b style="font-size:18px">${esc(f.name)}</b><br><span class="sm muted">موعدي · MAWIDI</span></div></div>`;
+    if(G.state==='done'){app.innerHTML=`<div class="box">${head}<h1>شكراً ${esc(G.name)} 🎂</h1><p>وصل عيد ميلادك (${G.d} ${MON[G.m-1]}) لـ${esc(f.name)}، وبيتذكره كل سنة.</p></div>`;return;}
+    if(G.state==='no'){app.innerHTML=`<div class="box">${head}<h1>تمام 👍</h1><p>ما أرسلنا شي لـ${esc(f.name)}.</p></div>`;return;}
+    app.innerHTML=`<div class="box">${head}<p class="sm muted" style="margin:0">هلا ${esc(G.name)} 👋</p><h1>${esc(f.name)} يبي يعرف متى عيد ميلادك 🎂</h1>
+      <p class="muted">علشان يحفظه في رزنامته في «موعدي» ويذكره فيه كل سنة. نرسل له اليوم والشهر بس، والسنة إذا تبي.</p>
+      <div class="g2"><label class="f">اليوم<select id="bd"><option value="">اليوم</option>${Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label>
+      <label class="f">الشهر<select id="bm"><option value="">الشهر</option>${MON.map((x,i)=>`<option value="${i+1}">${x}</option>`).join('')}</select></label></div>
+      <label class="f">السنة (اختياري)<input id="by" inputmode="numeric" maxlength="4" placeholder="مثال: 1996"></label>
+      <p class="err" id="be" style="color:#9b3a31"></p>
+      <button class="btn g" id="bs" style="width:100%">أرسل التاريخ</button>
+      <button class="btn ow" id="bn" style="width:100%;margin-top:8px">ما أبي</button></div>`;
+    $('#bs').onclick=async()=>{const b=$('#bs');b.disabled=true;$('#be').textContent='';
+      try{const r=await api({act:'bday',d:+$('#bd').value,m:+$('#bm').value,y:+$('#by').value||0});G.state='done';G.m=r.m;G.d=r.d;drawAsk();}catch(e){$('#be').textContent=e.message;b.disabled=false;}};
+    $('#bn').onclick=async()=>{try{await api({act:'bdayno'});G.state='no';drawAsk();}catch(e){$('#be').textContent=e.message;}};
+  }
   function draw(note){
+    if(G.ask)return drawAsk();
     const f=G.from,s=ST[G.me.state]||['wait',''],open=G.status==='on'&&!G.past&&G.me.state!=='stop';
     const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
     app.innerHTML=`<div class="box">
