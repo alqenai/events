@@ -192,7 +192,7 @@
       <label class="f">ملاحظة لك (ما تنرسل)<input id="nt" maxlength="200"></label>
       <label class="f" id="gnw">ملاحظات للمدعوين (اختياري) <span class="sm muted">تطلع لهم في صفحة الدعوة بلون مميز، وما تنرسل بالواتساب</span><textarea id="gn" maxlength="400" rows="3" placeholder="مثال: تعال قبل الموعد بـ 10 دقايق. الموقف من الباب الخلفي."></textarea></label>
       <div id="pw"><h3 style="margin:8px 0">الأشخاص <span class="sm muted">(إلى ${cfg.groupMax})</span></h3>
-      <div id="pk" class="hide" style="margin-bottom:10px"><p class="sm muted" style="margin-bottom:6px">اختر من أشخاصك:</p><input id="pks" placeholder="ابحث بالاسم أو الرقم" style="max-width:280px;margin-bottom:8px"><div class="chips" id="pkl" style="flex-wrap:wrap"></div></div><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
+      <div id="pk" class="hide" style="margin-bottom:10px"><div id="pkgw" class="hide" style="margin-bottom:10px"><p class="sm muted" style="margin-bottom:6px">اختر مجموعة:</p><div class="chips" id="pkg" style="flex-wrap:wrap"></div></div><p class="sm muted" style="margin-bottom:6px">اختر من أشخاصك:</p><input id="pks" placeholder="ابحث بالاسم أو الرقم" style="max-width:280px;margin-bottom:8px"><div class="chips" id="pkl" style="flex-wrap:wrap"></div></div><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
       <div id="cf"></div>
       <label class="chk"><input type="checkbox" id="rm" checked>ذكرني أنا بعد بنفس أوقات التذكير</label>
       <label class="chk hide" id="snw"><input type="checkbox" id="sn">اعرض أسماء المدعوين لبعض (موعد جماعي)</label>
@@ -224,7 +224,7 @@
     $('#ap', vw).onclick = () => { if (F.people.length < cfg.groupMax) { F.people.push({ name: '', phone: '' }); rows(); } };
     rows();
     /* people already invited before: pick them (favourites first, hidden ones left out) (Ali 8 Dec) */
-    let book = [];
+    let book = [], groups = [];
     const l8 = (v) => String(v || '').replace(/\D/g, '').slice(-8);
     const pkDraw = () => {
       const q = $('#pks', vw).value.trim(), chosen = F.people.map((p) => l8(p.phone));
@@ -235,12 +235,26 @@
         if (i >= 0) { F.people.splice(i, 1); if (!F.people.length) F.people.push({ name: '', phone: '' }); }
         else {
           const e = F.people.findIndex((x) => !x.name.trim() && !x.phone.trim());
-          if (e >= 0) F.people[e] = { name: p.name, phone: k }; else if (F.people.length < cfg.groupMax) F.people.push({ name: p.name, phone: k }); else return toast('الحد ' + cfg.groupMax + ' أشخاص للموعد');
+          if (e >= 0) F.people[e] = { name: p.name, phone: k }; else if (F.people.length < cfg.groupMax) F.people.push({ name: p.name, phone: k }); else return toast('الحد ' + cfg.groupMax + ' شخص للموعد');
         }
         rows(); pkDraw(); check();
       }; });
+      $('#pkgw', vw).classList.toggle('hide', !groups.length);
+      $('#pkg', vw).innerHTML = groups.map((g) => { const on = g.people.length && g.people.every((p) => chosen.includes(l8(p.phone))); return `<button type="button" data-g="${g.id}" class="${on ? 'on' : ''}">👥 ${esc(g.name)} <span class="sm">(${g.people.length})</span></button>`; }).join('');
+      $$('#pkg [data-g]', vw).forEach((b) => { b.onclick = () => {
+        const g = groups.find((x) => x.id === b.dataset.g), ks = g.people.map((p) => l8(p.phone));
+        if (b.classList.contains('on')) F.people = F.people.filter((x) => !ks.includes(l8(x.phone)));
+        else {
+          F.people = F.people.filter((x) => x.name.trim() || x.phone.trim());
+          let cut = 0;
+          g.people.forEach((p) => { if (F.people.some((x) => l8(x.phone) === l8(p.phone))) return; if (F.people.length >= cfg.groupMax) { cut++; return; } F.people.push({ name: p.name, phone: l8(p.phone) }); });
+          if (cut) toast('الحد ' + cfg.groupMax + ' شخص للموعد، ما انضاف ' + cut);
+        }
+        if (!F.people.length) F.people.push({ name: '', phone: '' });
+        rows(); pkDraw(); check();
+      }; });
     };
-    act('people', {}).then((r) => { book = r.people || []; if (book.some((p) => !p.hide && !p.stop) && $('#pk', vw)) { $('#pk', vw).classList.remove('hide'); $('#pks', vw).oninput = pkDraw; pkDraw(); } }).catch(() => {});
+    act('people', {}).then((r) => { book = r.people || []; groups = (r.groups || []).filter((g) => g.people.length); if ((groups.length || book.some((p) => !p.hide && !p.stop)) && $('#pk', vw)) { $('#pk', vw).classList.remove('hide'); $('#pks', vw).oninput = pkDraw; pkDraw(); } }).catch(() => {});
     // only reminders that can still happen before the appointment (Ali 8 Dec); with repeat days later dates can use any
     const minsLeft = () => { const d = $('#dt', vw).value, t = $('#tm', vw).value; if (!d || !t || F.days.length) return Infinity; return (Date.parse(d + 'T' + t + ':00Z') - kwNow().getTime()) / 60000; };
     const remFit = () => {
@@ -301,8 +315,31 @@
 
   /* ---------- people ---------- */
   async function ppl(vw) {
-    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الأشخاص</h2><div class="row" style="gap:14px"><label class="chk" style="margin:0"><input type="checkbox" id="shh">أظهر المخفيين</label><button class="btn g sm" id="adp">+ إضافة شخص</button></div></div><p class="muted sm">كل اللي دزيت لهم مواعيد أو أضفتهم، ونسبة الحضور. ★ المفضلين يطلعون أول شي في «موعد جديد»، والمخفيين ما يطلعون فيه.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
-    let list = [];
+    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الأشخاص</h2><div class="row" style="gap:14px"><label class="chk" style="margin:0"><input type="checkbox" id="shh">أظهر المخفيين</label><button class="btn g sm" id="adp">+ إضافة شخص</button></div></div><p class="muted sm">كل اللي دزيت لهم مواعيد أو أضفتهم، ونسبة الحضور. ★ المفضلين يطلعون أول شي في «موعد جديد»، والمخفيين ما يطلعون فيه.</p><div id="pl" class="empty">جاري التحميل…</div></div><div class="box" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>المجموعات</h2><button class="btn g sm" id="adg">+ مجموعة جديدة</button></div><p class="muted sm">سوّ مجموعة (إلى ' + S.me.cfg.groupMax + ' شخص) وبعدين في «موعد جديد» اختر المجموعة كلها بضغطة وحدة.</p><div id="gl" class="empty">جاري التحميل…</div></div>';
+    let list = [], groups = [];
+    const gdraw = () => {
+      $('#gl', vw).outerHTML = `<div id="gl">${groups.length ? `<div class="grps">${groups.map((g) => `<div class="grp"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(g.name)}</b> <span class="sm muted">· ${g.people.length} ${g.people.length === 1 ? 'شخص' : 'أشخاص'}</span></div><div class="row" style="gap:6px"><button class="btn ow sm" data-ge="${g.id}">تعديل</button><button class="btn ow sm" data-gd="${g.id}">حذف</button></div></div><p class="sm muted" style="margin-top:6px">${g.people.map((p) => esc(p.name)).join('، ')}</p></div>`).join('')}</div>` : '<div class="empty">ما عندك مجموعات بعد.</div>'}</div>`;
+      $$('[data-ge]', vw).forEach((b) => { b.onclick = () => gform(groups.find((g) => g.id === b.dataset.ge)); });
+      $$('[data-gd]', vw).forEach((b) => { b.onclick = async () => { const g = groups.find((x) => x.id === b.dataset.gd); if (!confirm('تحذف مجموعة «' + g.name + '»؟ الأشخاص يبقون عندك.')) return; b.disabled = true; try { const r = await act('group', { id: g.id, del: true }); groups = r.groups; list = r.people; gdraw(); } catch (e) { toast(e.message); b.disabled = false; } }; });
+    };
+    const gform = (g) => {
+      const max = S.me.cfg.groupMax, l8 = (v) => String(v || '').replace(/\D/g, '').slice(-8);
+      const sel = new Map((g ? g.people : []).map((p) => [l8(p.phone), { name: p.name, phone: p.phone }]));
+      const m = modal(`<h3 style="margin-bottom:10px">${g ? 'تعديل المجموعة' : 'مجموعة جديدة'}</h3><label class="f">اسم المجموعة<input id="gnm" maxlength="40" placeholder="مثال: العائلة، فريق العمل" value="${g ? esc(g.name) : ''}"></label><p class="sm" style="margin:8px 0 6px">اختر الأشخاص <span class="sm muted" id="gct"></span></p><input id="gsq" placeholder="ابحث بالاسم أو الرقم" style="margin-bottom:8px"><div class="chips" id="gpk" style="flex-wrap:wrap;max-height:220px;overflow:auto"></div><p class="sm" style="margin:12px 0 6px">أو أضف رقم جديد:</p><div style="display:flex;gap:6px;align-items:center"><input id="gan" maxlength="50" placeholder="الاسم" style="flex:1;min-width:0;margin:0"><input id="gap" inputmode="tel" dir="ltr" placeholder="9XXXXXXX" style="flex:1;min-width:0;margin:0"><button class="btn ow sm" id="gad" type="button">أضف</button></div><p class="err" id="ger"></p><button class="btn g sm" id="gsv">احفظ المجموعة</button>`);
+      const pdraw = () => {
+        const q = $('#gsq', m).value.trim(), all = list.filter((p) => !p.hide || sel.has(l8(p.phone)));
+        sel.forEach((v, k) => { if (!all.some((p) => l8(p.phone) === k)) all.unshift(v); });
+        const l = all.filter((p) => !q || p.name.includes(q) || String(p.phone).includes(q.replace(/\D/g, '') || '§'));
+        $('#gpk', m).innerHTML = l.map((p) => `<button type="button" data-k="${l8(p.phone)}" class="${sel.has(l8(p.phone)) ? 'on' : ''}">${sel.has(l8(p.phone)) ? '✓ ' : ''}${esc(p.name)}</button>`).join('') || '<span class="sm muted">ما فيه أحد. أضف رقم جديد تحت.</span>';
+        $('#gct', m).textContent = '(' + sel.size + ' من ' + max + ')';
+        $$('#gpk [data-k]', m).forEach((b) => { b.onclick = () => { const k = b.dataset.k; if (sel.has(k)) sel.delete(k); else { if (sel.size >= max) return toast('المجموعة إلى ' + max + ' شخص'); const p = all.find((x) => l8(x.phone) === k); sel.set(k, { name: p.name, phone: p.phone }); } pdraw(); }; });
+      };
+      $('#gsq', m).oninput = pdraw;
+      $('#gad', m).onclick = () => { const n = $('#gan', m).value.trim(), ph = $('#gap', m).value.replace(/\D/g, ''), k = ph.slice(-8); $('#ger', m).textContent = ''; if (!n) return ($('#ger', m).textContent = 'اكتب الاسم.'); if (k.length < 8) return ($('#ger', m).textContent = 'اكتب رقم واتساب صحيح (8 أرقام).'); if (sel.size >= max && !sel.has(k)) return ($('#ger', m).textContent = 'المجموعة إلى ' + max + ' شخص.'); sel.set(k, { name: n, phone: ph }); $('#gan', m).value = ''; $('#gap', m).value = ''; pdraw(); };
+      $('#gsv', m).onclick = async () => { const btn = $('#gsv', m); busy(btn, true); $('#ger', m).textContent = ''; try { const r = await act('group', { id: g ? g.id : '', name: $('#gnm', m).value, people: Array.from(sel.values()) }); groups = r.groups; list = r.people; m.remove(); draw(); gdraw(); toast('انحفظت المجموعة ✅'); } catch (e) { $('#ger', m).textContent = e.message; } finally { busy(btn, false); } };
+      pdraw(); $('#gnm', m).focus();
+    };
+    $('#adg', vw).onclick = () => gform(null);
     const draw = () => {
       const sh = $('#shh', vw).checked, l = list.filter((p) => sh || !p.hide), hid = list.filter((p) => p.hide).length;
       $('#pl', vw).outerHTML = `<div id="pl">${list.length ? `<div style="overflow:auto"><table class="tbl"><tr><th></th><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${l.map((p) => `<tr style="${p.hide ? 'opacity:.5' : ''}"><td><button class="btn ow sm" data-fav="${esc(p.phone)}" title="${p.fav ? 'شيله من المفضلة' : 'خله مفضل'}" style="padding:4px 10px;color:var(--gold)">${p.fav ? '★' : '☆'}</button></td><td><b>${esc(p.name)}</b>${p.hide ? ' <span class="sm muted">(مخفي)</span>' : ''}</td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td style="white-space:nowrap">${p.stop ? '<span class="st stop">أوقف الرسائل</span> ' : ''}<button class="btn ow sm" data-ed="${esc(p.phone)}">تعديل</button> <button class="btn ow sm" data-hd="${esc(p.phone)}">${p.hide ? 'أظهره' : 'أخفيه'}</button></td></tr>`).join('')}</table></div>${!sh && hid ? `<p class="sm muted" style="margin-top:8px">${hid} مخفي.</p>` : ''}` : '<div class="empty">ما عندك أشخاص بعد. اضغط «+ إضافة شخص».</div>'}</div>`;
@@ -321,7 +358,7 @@
       $('#anm', m).focus();
       $('#asv', m).onclick = async () => { const btn = $('#asv', m); busy(btn, true); $('#aer', m).textContent = ''; try { list = (await act('person', { add: true, name: $('#anm', m).value, phone: $('#aph', m).value, fav: $('#afv', m).checked })).people; m.remove(); draw(); toast('انضاف ✅'); } catch (e) { $('#aer', m).textContent = e.message; } finally { busy(btn, false); } };
     };
-    try { list = (await act('people', {})).people; draw(); } catch (e) { $('#pl', vw).textContent = e.message; }
+    try { const r = await act('people', {}); list = r.people; groups = r.groups || []; draw(); gdraw(); } catch (e) { $('#pl', vw).textContent = e.message; }
   }
 
   /* ---------- the messages archive ---------- */
