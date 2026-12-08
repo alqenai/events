@@ -607,6 +607,8 @@ async function handleApi(req, res, url) {
   if (p.startsWith('/api/account/')) return handleAccount(req, res, p);
   if (p.startsWith('/api/inv/')) return handleInv(req, res, url);
   if (p.startsWith('/api/ot/')) return handleOt(req, res, url);
+  /* «رد عليه» on a Mawidi greeting card (Ali, 8 Dec): Meta refuses wa.me in template buttons, so the button comes here */
+  { const w = /^\/w\/(\d{8,15})$/.exec(p); if (w) { res.writeHead(302, { Location: 'https://wa.me/' + w[1], 'Cache-Control': 'no-store' }); return res.end(); } }
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
