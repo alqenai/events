@@ -55,9 +55,22 @@
     x.textAlign = 'right'; x.fillStyle = ink; x.font = '700 46px "El Messiri"'; x.fillText('على الموعد', W - 64 - 152, Y + 34);
     x.fillStyle = G; x.font = '500 24px "Cinzel"'; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('ON TIME', W - 64 - 152, Y + 80); x.direction = 'rtl';
   }
+  // footer: ON TIME mark + globe icon + the website in small letters, a bit bigger (Ali, 8 Dec)
   function foot(x, W, H, dark) {
-    x.fillStyle = dark ? '#8a8275' : '#9a9184'; x.font = '500 18px "Cinzel"'; x.direction = 'ltr'; x.textAlign = 'center';
-    x.fillText('ON TIME  ·  EVENTS.CAVARATY.COM', W / 2, H - 40); x.direction = 'rtl';
+    const col = dark ? '#8a8275' : '#7d7466', Y = H - 40;
+    x.save(); x.direction = 'ltr'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    const a = 'ON TIME', b = 'events.cavaraty.com', fa = '500 18px "Cinzel"', fb = '400 24px "Readex Pro"', R = 11, gap = 18;
+    x.font = fa; const wa = x.measureText(a).width; x.font = fb; const wb = x.measureText(b).width;
+    const tot = wa + gap + 4 + gap + R * 2 + 10 + wb; let X = W / 2 - tot / 2;
+    x.fillStyle = col; x.font = fa; x.fillText(a, X, Y + 1); X += wa + gap;
+    x.beginPath(); x.arc(X + 2, Y, 2, 0, Math.PI * 2); x.fill(); X += 4 + gap;
+    const cx = X + R; x.strokeStyle = G; x.lineWidth = 1.8;
+    x.beginPath(); x.arc(cx, Y, R, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.ellipse(cx, Y, R * 0.45, R, 0, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(cx - R, Y); x.lineTo(cx + R, Y); x.stroke();
+    x.beginPath(); x.moveTo(cx - R * 0.85, Y - R * 0.5); x.lineTo(cx + R * 0.85, Y - R * 0.5); x.moveTo(cx - R * 0.85, Y + R * 0.5); x.lineTo(cx + R * 0.85, Y + R * 0.5); x.stroke();
+    X += R * 2 + 10; x.fillStyle = dark ? '#cfc6b6' : '#4a443b'; x.font = fb; x.fillText(b, X, Y);
+    x.restore();
   }
   /* status of one appointment: chip colours and words */
   function chip(a) {
@@ -90,8 +103,7 @@
     let Y = 346 + tl.length * 84 + 20;
     const row = (icon, t) => { x.fillStyle = G; x.font = '400 34px "Readex Pro"'; x.fillText(icon, W - 64, Y); x.fillStyle = K; x.font = '400 34px "Readex Pro"'; x.fillText(fit(x, t, W - 220), W - 120, Y); Y += 62; };
     row('🗓', arDate(a.date)); row('⏰', arTime(a.time).replace(' م', ' مساءً').replace(' ص', ' صباحاً')); if (a.place) row('📍', a.place);
-    if (owner && owner.pic) { x.fillStyle = MU; x.font = '500 18px "Cinzel"'; x.direction = 'ltr'; x.textAlign = 'left'; x.fillText('ON TIME', 64, H - 66); x.direction = 'rtl'; }
-    else foot(x, W, H - 26);
+    foot(x, W, H - 26);
     return c;
   }
 
