@@ -65,6 +65,14 @@
 @media (max-width:640px){.otf .fx,.stp{grid-template-columns:1fr}}
 .otb{padding:70px 0}.otb .bw{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
 .otb p.l{font-size:18px;color:var(--muted);margin:0 0 20px}.otb .who span{font-size:15px;background:#fff}
+.otb .ph2{width:300px;max-width:300px;aspect-ratio:9/19.5;padding:9px;border-radius:46px;position:relative}
+.otb .ph2::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:12px;background:#0E0E0E;z-index:2}
+.otb .ph2 .scr{height:100%;border-radius:38px;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.otb .wh{background:#075E54;color:#fff;padding:46px 14px 10px;display:flex;align-items:center;gap:10px;font-size:13px}
+.otb .wh span.a{width:32px;height:32px;border-radius:50%;background:#0E0E0E;display:grid;place-items:center;flex:none}.otb .wh span.a img{width:22px;height:22px}
+.otb .wh b{display:block;font-size:14px}.otb .wh small{opacity:.8;font-size:11px}
+.otb .cv{flex:1;padding:12px 10px;display:flex;flex-direction:column;justify-content:flex-end}
+.otb .ib{display:flex;gap:6px;align-items:center;padding:8px 10px 18px}.otb .ib div{flex:1;background:#fff;border-radius:20px;padding:8px 12px;font-size:12px;color:#999}.otb .ib i{width:32px;height:32px;border-radius:50%;background:#00A884;flex:none}
 .ph2 .bb{background:#fff;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.6;margin:0 0 8px;max-width:88%;margin-inline-start:auto}
 .ph2 .bb.me{background:#D9FDD3;margin-inline-start:0;margin-inline-end:auto}.ph2 .bt{margin:-4px 0 8px}
 @media (max-width:1000px){.otb .bw{grid-template-columns:1fr}}
@@ -118,13 +126,13 @@
 <p class="l">The Mawidi assistant lives on the Cavaraty Events WhatsApp. Type your request or send a voice note and it handles the rest. Nothing is sent and no points are used before you tap «Confirm appointment».</p>
 <div class="who" style="justify-content:flex-start"><span>"Meeting with Ahmad tomorrow 5pm"</span><span>"Remind me Thursday 8am to visit the bank"</span><span>"Postpone K7M3 one hour"</span><span>"I'm on leave from the 20th to the 3rd"</span><span>"Maryam's birthday is 14 March"</span><span>"Ask Maryam for her birthday"</span><span>"Add Khaled to the work group"</span><span>"Send me my week report"</span><span>"My balance"</span><span>"What can you do?"</span></div>
 <div class="ctas" style="margin-top:22px"><a class="btn g" href="https://wa.me/96598855969" target="_blank" rel="noopener">Chat on WhatsApp <span data-i="arrow"></span></a></div></div>
-<div class="ph2"><div class="scr" style="direction:ltr">
+<div class="ph2"><div class="scr" style="direction:ltr"><div class="wh"><span class="a"><img src="/assets/img/on-time-icon-w.svg" alt=""></span><span><b>Cavaraty Events · Mawidi</b><small>Business account</small></span></div><div class="cv">
 <div class="bb me">Meeting with Ahmad tomorrow 5pm at the diwaniya</div>
 <div class="bb">Appointment summary 📅<br>With: Ahmad Alkandari<br>When: Wed 9/12 · 5:00 PM<br>Where: Diwaniya<br>Reminder: 1 hour before</div>
 <div class="bt"><div>Confirm appointment</div><div>Edit</div></div>
 <div class="bb me">🎤 I'm on leave from the 20th to the 3rd</div>
 <div class="bb">Done ✓ saved "Leave" 20/12 to 3/1; we'll remind you the day before.</div>
-</div></div>
+</div><div class="ib"><div>Message</div><i></i></div></div></div>
 </div></div></section>
 <section id="how" style="background:var(--ivory)"><div class="wrap">
 <div class="sh"><h2>How it works</h2><div class="div"><i></i><img src="/assets/img/rings.png" alt=""><i></i></div></div>
