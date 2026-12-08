@@ -7,10 +7,10 @@
 .ot .lock{display:flex;align-items:center;gap:14px}.ot .lock img{width:56px;height:56px}.ot .lock i{width:2px;height:44px;background:var(--gold)}
 .ot .lock b{display:block;font-family:'El Messiri';font-size:24px;line-height:1.1}.ot .lock small{font-family:'Cinzel';color:var(--gold);letter-spacing:.2em;font-size:12px}
 .ot .free{display:inline-flex;align-items:center;gap:6px;background:var(--black);color:var(--gold);border-radius:999px;padding:3px 14px;font-size:14px;font-weight:500}
-.ot label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);margin-bottom:12px}
-.ot input,.ot select,.ot textarea{border:1.5px solid var(--sand);border-radius:12px;padding:11px 13px;background:#fff;font-size:16px;width:100%;color:var(--black)}
-.ot input:focus,.ot select:focus,.ot textarea:focus{outline:none;border-color:var(--gold)}
-.ot input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:none}
+.ot label.f,.mod label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);margin-bottom:12px}
+.ot input,.ot select,.ot textarea,.mod input,.mod select,.mod textarea{border:1.5px solid var(--sand);border-radius:12px;padding:11px 13px;background:#fff;font-size:16px;width:100%;color:var(--black)}
+.ot input:focus,.ot select:focus,.ot textarea:focus,.mod input:focus,.mod textarea:focus{outline:none;border-color:var(--gold)}
+.ot input[type=checkbox],.mod input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:none}
 .ot .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ot .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ot .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ot .btn{padding:11px 24px;font-size:16px}.ot .btn.sm{padding:7px 16px;font-size:14px}
@@ -18,7 +18,7 @@
 .mod .btn.red,.ot .btn.red{color:#c0392b;border-color:#f1bdb6;background:#fff}
 .ot .err{color:#c0392b;font-size:14px;min-height:20px;margin:6px 0}
 .ot .okm{color:#2f8a4c;font-size:14px}
-.ot .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:8px 0;cursor:pointer}
+.ot .chk,.mod .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:8px 0;cursor:pointer}
 .ot .seg{display:inline-flex;border:1.5px solid var(--sand);border-radius:999px;padding:3px;background:#fff;gap:2px;flex-wrap:wrap}
 .ot .seg button{border:0;background:none;border-radius:999px;padding:7px 16px;cursor:pointer;font-size:15px;color:var(--muted)}
 .ot .seg button.on{background:var(--black);color:#fff}

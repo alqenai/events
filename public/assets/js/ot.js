@@ -298,11 +298,11 @@
 
   /* ---------- people ---------- */
   async function ppl(vw) {
-    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الأشخاص</h2><label class="chk" style="margin:0"><input type="checkbox" id="shh">أظهر المخفيين</label></div><p class="muted sm">كل اللي دزيت لهم مواعيد ونسبة الحضور. ★ المفضلين يطلعون أول شي في «موعد جديد»، والمخفيين ما يطلعون فيه.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
+    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الأشخاص</h2><div class="row" style="gap:14px"><label class="chk" style="margin:0"><input type="checkbox" id="shh">أظهر المخفيين</label><button class="btn g sm" id="adp">+ إضافة شخص</button></div></div><p class="muted sm">كل اللي دزيت لهم مواعيد أو أضفتهم، ونسبة الحضور. ★ المفضلين يطلعون أول شي في «موعد جديد»، والمخفيين ما يطلعون فيه.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
     let list = [];
     const draw = () => {
       const sh = $('#shh', vw).checked, l = list.filter((p) => sh || !p.hide), hid = list.filter((p) => p.hide).length;
-      $('#pl', vw).outerHTML = `<div id="pl">${list.length ? `<div style="overflow:auto"><table class="tbl"><tr><th></th><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${l.map((p) => `<tr style="${p.hide ? 'opacity:.5' : ''}"><td><button class="btn ow sm" data-fav="${esc(p.phone)}" title="${p.fav ? 'شيله من المفضلة' : 'خله مفضل'}" style="padding:4px 10px;color:var(--gold)">${p.fav ? '★' : '☆'}</button></td><td><b>${esc(p.name)}</b>${p.hide ? ' <span class="sm muted">(مخفي)</span>' : ''}</td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td style="white-space:nowrap">${p.stop ? '<span class="st stop">أوقف الرسائل</span> ' : ''}<button class="btn ow sm" data-ed="${esc(p.phone)}">تعديل</button> <button class="btn ow sm" data-hd="${esc(p.phone)}">${p.hide ? 'أظهره' : 'أخفيه'}</button></td></tr>`).join('')}</table></div>${!sh && hid ? `<p class="sm muted" style="margin-top:8px">${hid} مخفي.</p>` : ''}` : '<div class="empty">ما دزيت مواعيد لأحد بعد.</div>'}</div>`;
+      $('#pl', vw).outerHTML = `<div id="pl">${list.length ? `<div style="overflow:auto"><table class="tbl"><tr><th></th><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${l.map((p) => `<tr style="${p.hide ? 'opacity:.5' : ''}"><td><button class="btn ow sm" data-fav="${esc(p.phone)}" title="${p.fav ? 'شيله من المفضلة' : 'خله مفضل'}" style="padding:4px 10px;color:var(--gold)">${p.fav ? '★' : '☆'}</button></td><td><b>${esc(p.name)}</b>${p.hide ? ' <span class="sm muted">(مخفي)</span>' : ''}</td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td style="white-space:nowrap">${p.stop ? '<span class="st stop">أوقف الرسائل</span> ' : ''}<button class="btn ow sm" data-ed="${esc(p.phone)}">تعديل</button> <button class="btn ow sm" data-hd="${esc(p.phone)}">${p.hide ? 'أظهره' : 'أخفيه'}</button></td></tr>`).join('')}</table></div>${!sh && hid ? `<p class="sm muted" style="margin-top:8px">${hid} مخفي.</p>` : ''}` : '<div class="empty">ما عندك أشخاص بعد. اضغط «+ إضافة شخص».</div>'}</div>`;
       const put = async (b, v) => { b.disabled = true; try { list = (await act('person', v)).people; draw(); } catch (e) { toast(e.message); b.disabled = false; } };
       $$('[data-fav]', vw).forEach((b) => { b.onclick = () => { const p = list.find((x) => x.phone === b.dataset.fav); put(b, { phone: p.phone, fav: !p.fav }); }; });
       $$('[data-hd]', vw).forEach((b) => { b.onclick = () => { const p = list.find((x) => x.phone === b.dataset.hd); put(b, { phone: p.phone, hide: !p.hide }); }; });
@@ -313,6 +313,11 @@
       }; });
     };
     $('#shh', vw).onchange = () => list.length && draw();
+    $('#adp', vw).onclick = () => {
+      const m = modal(`<h3 style="margin-bottom:10px">إضافة شخص</h3><label class="f">الاسم<input id="anm" maxlength="50"></label><label class="f">رقم الواتساب<input id="aph" inputmode="tel" dir="ltr" placeholder="9XXXXXXX"></label><label class="chk"><input type="checkbox" id="afv">★ مفضل (يطلع أول شي)</label><p class="err" id="aer"></p><button class="btn g sm" id="asv">أضف</button>`);
+      $('#anm', m).focus();
+      $('#asv', m).onclick = async () => { const btn = $('#asv', m); busy(btn, true); $('#aer', m).textContent = ''; try { list = (await act('person', { add: true, name: $('#anm', m).value, phone: $('#aph', m).value, fav: $('#afv', m).checked })).people; m.remove(); draw(); toast('انضاف ✅'); } catch (e) { $('#aer', m).textContent = e.message; } finally { busy(btn, false); } };
+    };
     try { list = (await act('people', {})).people; draw(); } catch (e) { $('#pl', vw).textContent = e.message; }
   }
 
