@@ -19,10 +19,13 @@ svg.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* header */
 header.site{border-bottom:1px solid var(--sand);background:#fff;position:sticky;top:0;z-index:50}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:84px;gap:20px}
-header.site .logo img{height:36px;display:block}
+/* the logo keeps its shape: its size is set by width (height follows), and on narrow phones it shrinks as a whole
+   instead of being squeezed; the account link and menu button never shrink (Ali, 8 Dec 2026) */
+header.site .logo{flex:0 1 auto;min-width:0}
+header.site .logo img{width:254px;max-width:100%;height:auto;display:block}
 header.site nav{display:flex;gap:26px;font-size:16px;font-weight:400;white-space:nowrap}
 header.site nav a:hover,header.site nav .on{color:var(--gold)}
-.hdr-l{display:flex;align-items:center;gap:16px;font-size:15px;white-space:nowrap}
+.hdr-l{display:flex;align-items:center;gap:16px;font-size:15px;white-space:nowrap;flex:none}
 .burger{display:none;width:44px;height:44px;border:1px solid var(--sand);border-radius:50%;background:#fff;padding:0;cursor:pointer;place-items:center}
 .burger>span,.burger>svg{width:22px;height:22px;display:block;margin:auto}
 .mnav{display:none}
@@ -116,7 +119,7 @@ footer.site .fdiv img{height:13px;opacity:.8}
   .phero h1{font-size:36px}
   .phero p{font-size:16px}
   header.site .wrap{height:68px}
-  header.site .logo img{height:28px}
+  header.site .logo img{width:198px}
   .mnav{inset:68px 0 0 0}
   footer.site .cols{grid-template-columns:1fr 1fr;gap:28px}
   footer.site .cols>div:first-child{grid-column:1/3}
@@ -135,6 +138,7 @@ footer.site .fdiv img{height:13px;opacity:.8}
 .lang{display:inline-flex;border:1px solid var(--sand);border-radius:999px;overflow:hidden;font-size:13px;direction:ltr}
 .lang a{padding:5px 11px;line-height:1.2;color:var(--muted)}.lang a.on{background:var(--black);color:#fff}.lang a:not(.on):hover{color:var(--gold)}
 @media (max-width:760px){.hdr-l .lang{display:none}}
+@media (max-width:420px){header.site .wrap{gap:12px}.hdr-l{gap:10px}}
 /* English (LTR) pages */
 [dir=ltr] h1,[dir=ltr] h2,[dir=ltr] h3,[dir=ltr] h4{font-family:'Cinzel',serif;letter-spacing:.01em}
 [dir=ltr] [data-i=arrow] .i,[dir=ltr] .i.flip{transform:scaleX(-1)}
