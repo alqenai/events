@@ -37,6 +37,17 @@ function card(b){
 <div class="bar"><i style="width:${pct}%"></i></div><div class="money"><span>Paid <b>${kd(b.paid||0)}</b></span><span>Total <b>${kd(b.total)}</b></span></div></div>
 <div class="acts">${acts}</div></div>`;
 }
+/* On Time first on «My account» for every signed-in customer (Ali, 8 Dec 2026): available to all, with the points balance */
+function onTime(){
+  const box=document.getElementById('otbox');if(!box)return;
+  const draw=(r)=>{
+    const a=r&&r.account,pts=a&&a.points?a.points.balance:null,cfg=(r&&r.cfg)||{};
+    const now=Date.now(),next=a?(r.appts||[]).filter((x)=>x.status==='on'&&Date.parse(x.date+'T'+x.time+':00+03:00')>now).length:0;
+    box.innerHTML=`<div class="box otb"><div class="oti"><img src="/assets/img/on-time-icon.svg" alt="" width="64" height="64"></div><div class="otx"><div class="crumb" style="margin:0">New service · free to join</div><h3>The «On Time» service is available to you</h3><p class="muted">${a?(next?`You have ${next} ${next===1?'upcoming appointment':'upcoming appointments'}. `:'')+'Organise your appointments and remind people on WhatsApp so they confirm.':`Organise your appointments and remind people on WhatsApp so they confirm. Sign up and get ${cfg.gift||500} gift points.`}</p></div><div class="otp">${a?`<div class="bal"><b>${pts}</b><span>points balance</span></div>`:''}<a class="btn g sm" href="/on-time/app">${a?'Open On Time':'Start now'} <span data-i="arrow"></span></a>${a?'':'<a class="sm" href="/en/on-time" style="color:var(--gold)">What is it?</a>'}</div></div>`;
+    fillIcons(box);
+  };
+  fetch('/api/ot/app',{credentials:'same-origin'}).then((x)=>x.ok?x.json():null).then(draw).catch(()=>draw(null));
+}
 ACC.api('me').then((me)=>{
   const list=(me.bookings||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const up=list.filter((b)=>!ACC.past(b)),old=list.filter(ACC.past).reverse();
@@ -44,10 +55,11 @@ ACC.api('me').then((me)=>{
   const n=up.length?ACC.daysTo(up[0].date):null;
   const sub=n==null?'You have no upcoming booking.':n===0?'Your event is today!':n===1?'Your event is tomorrow.':`Your next event is in ${n} days.`;
   let h=`<div class="top"><div><div class="crumb">My account</div><h1>Hello${first?' '+esc(first):''}</h1><p class="muted" style="margin:4px 0 0">${sub}</p></div><div style="display:flex;gap:18px;align-items:center"><button class="out" id="out">Sign out</button><a class="btn g sm" href="/en/book">New booking <span data-i="arrow"></span></a></div></div>`;
+  h+=`<div id="otbox"></div>`;
   h+=up.length?up.map(card).join(''):`<div class="box empty"><p class="muted" style="margin:0 0 16px">No upcoming bookings on this number.</p><a class="btn g sm" href="/en/book">Book now <span data-i="arrow"></span></a></div>`;
   if(old.length)h+=`<h3 style="font-size:20px;margin:34px 0 14px;color:var(--muted)">Past bookings</h3>`+old.map(card).join('');
   h+=`<div class="odoo" style="margin-top:12px"><div class="ic" style="border-color:var(--gold)"><span data-i="doc"></span></div><div><h3>Your invoices on your Cavaraty account</h3><p>The same account as the Cavaraty store. Set a password to see all your invoices and payments.</p></div><button class="btn ow sm" id="odoo">Activate my account <span data-i="arrow"></span></button></div><div class="err" id="oerr"></div>`;
-  document.getElementById('app').innerHTML=h;fillIcons(document.getElementById('app'));
+  document.getElementById('app').innerHTML=h;fillIcons(document.getElementById('app'));onTime();
   document.getElementById('out').onclick=ACC.logout;
   document.getElementById('odoo').onclick=async(e)=>{e.currentTarget.disabled=true;try{const r=await ACC.api('odoo');if(r.url)location.href=r.url;else throw new Error('We couldn’t open your account right now. Please try again shortly.');}catch(err){document.getElementById('oerr').textContent=err.message;e.target.disabled=false;}};
 }).catch((e)=>{if(e.message!=='login')document.getElementById('app').innerHTML=`<div class="box empty"><p class="err">${esc(e.message)}</p></div>`;});
