@@ -313,8 +313,8 @@ function door(){
 }
 
 /* ---------- WhatsApp log: every message we sent and every reply, by type and state; a click opens the chat ---------- */
-const MSG={summary:'ملخص الردود',invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد المناسبة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف'};
-const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply']]];
+const MSG={summary:'ملخص الردود',invite:'الدعوة',r1:'تذكير بالرد',r2:'آخر تذكير بالرد',pass:'بطاقة الدخول (QR)',dayBefore:'تذكير قبل يوم',thanks:'شكر بعد المناسبة',delegate:'رابط الأهل',thanksYes:'تأكيد الحضور',thanksNo:'تأكيد الاعتذار',reply:'رد من الضيف',team:'رد كفراتي إيفنتس'};
+const KINDS=[['all','كل الرسائل'],['invite','الدعوة',['invite']],['remind','التذكيرات',['r1','r2']],['pass','بطاقة الدخول',['pass']],['dayBefore','تذكير قبل يوم',['dayBefore']],['thanks','الشكر',['thanks']],['confirm','تأكيد الرد',['thanksYes','thanksNo']],['delegate','رابط الأهل',['delegate']],['reply','ردود الضيوف',['reply','team']]];
 let lk='all',lf='all',lq='',lmax=20;
 const lstate=(x)=>x.dir==='in'?'in':x.status==='manual'?'manual':x.status==='failed'?'failed':x.readAt||x.status==='read'?'read':x.delAt||x.status==='delivered'?'delivered':'sent';
 const tick=(x)=>({in:'<span class="pill p-k">↩ رد</span>',failed:`<span class="pill p-no">✕ ما وصلت</span>`,manual:'<span class="pill p-ok">✓ انرسلت يدوياً</span>',read:'<span class="pill wa-r">✓✓ شافها</span>',delivered:'<span class="pill p-wait">✓✓ وصلت</span>',sent:'<span class="pill p-wait">✓ انرسلت</span>'})[lstate(x)];
