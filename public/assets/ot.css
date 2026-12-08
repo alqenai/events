@@ -37,8 +37,9 @@
 .ot .tabs button{border:0;background:none;padding:12px 16px;font-size:16px;cursor:pointer;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;display:flex;gap:7px;align-items:center}
 .ot .tabs button span[data-i]{width:19px;height:19px}
 .ot .tabs button.on{color:var(--black);border-color:var(--gold);font-weight:500}
-.ot .tabs .add{color:var(--gold);border:1.5px solid var(--gold);border-radius:999px;padding:8px 16px;margin:4px 6px;font-weight:500}
-.ot .tabs .add.on{background:#fbf4e6;color:#8a6a2f;border-color:var(--gold)}
+.ot .tabs .add{color:var(--gold);border:1px solid rgba(184,146,78,.35);border-radius:999px;padding:6px 14px;margin:6px 4px;background:rgba(184,146,78,.05)}
+.ot .tabs .add:hover{border-color:rgba(184,146,78,.7)}
+.ot .tabs .add.on{background:rgba(184,146,78,.1);color:#8a6a2f;border-color:rgba(184,146,78,.6);font-weight:500}
 /* calendar */
 .cal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .cal-h .nav{display:flex;align-items:center;gap:8px}.cal-h .nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--sand);background:#fff;cursor:pointer;font-size:18px}
