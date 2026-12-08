@@ -51,6 +51,7 @@
       <div id="pf" class="${a.type ? '' : 'hide'}">
       <div class="g2"><label class="f"><span id="nmL">${a.type === 'company' ? 'اسم الشركة' : 'الاسم'}</span><input id="nm" maxlength="60" value="${esc(a.name || '')}"></label>
       <label class="f">وصف قصير<input id="ds" maxlength="120" value="${esc(a.desc || '')}" placeholder="مثال: طب أسنان وتجميل"></label></div>
+      <div class="g2 pe ${a.type === 'personal' ? '' : 'hide'}"><label class="f">ذكر / أنثى<select id="sx"><option value="">اختر</option><option value="m"${a.sex === 'm' ? ' selected' : ''}>ذكر</option><option value="f"${a.sex === 'f' ? ' selected' : ''}>أنثى</option></select></label><span></span></div>
       <div class="g2 co ${a.type === 'company' ? '' : 'hide'}"><label class="f">المجال<select id="fd"><option value="">اختر</option>${fields}</select></label>
       <label class="f">العنوان<input id="ad" maxlength="160" value="${esc(a.address || '')}"></label></div>
       <div class="picup"><div class="pv ${a.type === 'company' ? '' : 'c'}" id="pv">${a.pic ? `<img src="${esc(a.pic)}" alt="">` : '+'}</div><div><b id="pL">${a.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)'}</b>
@@ -59,13 +60,13 @@
   function bindProfile(root, st) {
     $$('#typ button', root).forEach((b) => { b.onclick = () => {
       st.type = b.dataset.t; $$('#typ button', root).forEach((x) => x.classList.toggle('on', x === b));
-      $('#pf', root).classList.remove('hide'); $('.co', root).classList.toggle('hide', st.type !== 'company');
+      $('#pf', root).classList.remove('hide'); $('.co', root).classList.toggle('hide', st.type !== 'company'); $('.pe', root).classList.toggle('hide', st.type !== 'personal');
       $('#nmL', root).textContent = st.type === 'company' ? 'اسم الشركة' : 'الاسم'; $('#pL', root).textContent = st.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)';
       $('#pv', root).classList.toggle('c', st.type !== 'company');
     }; });
     $('#pic', root).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { st.pic = await shrink(f, 700); $('#pv', root).innerHTML = `<img src="${st.pic}" alt="">`; st.dropPic = false; } catch (er) { alert(er.message); } };
     const dp = $('#dp', root); if (dp) dp.onclick = () => { st.dropPic = true; st.pic = ''; $('#pv', root).textContent = '+'; };
-    return () => ({ type: st.type, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
+    return () => ({ type: st.type, sex: st.type === 'personal' ? $('#sx', root).value : undefined, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
   }
   function signup(cfg) {
     app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في على الموعد</h1>
@@ -75,6 +76,7 @@
     const st = { type: '' }, get = bindProfile(app, st);
     $('#sv').onclick = async () => {
       if (!st.type) { $('#er').textContent = 'اختر حساب شخصي أو حساب شركة.'; return; }
+      if (st.type === 'personal' && !$('#sx').value) { $('#er').textContent = 'اختر ذكر أو أنثى.'; return; }
       busy($('#sv'), true); $('#er').textContent = '';
       try { S.me = await act('signup', get()); main(); } catch (e) { $('#er').textContent = e.message; } finally { busy($('#sv'), false); }
     };
