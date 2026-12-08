@@ -95,7 +95,7 @@
 #exl .exn small{font-size:12px;white-space:nowrap;text-align:right;letter-spacing:-.01em}
 [dir=ltr] #exl .exn small{text-align:left}
 @media (max-width:560px){#exl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* On Time box on حسابي (Ali 8 Dec) */
+/* Mawidi box on حسابي (Ali 8 Dec) */
 .otb{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;border:1.5px solid var(--gold);background:linear-gradient(135deg,#fffdf8,#f8f1e3);margin-bottom:22px}
 .otb h3{margin:4px 0 6px;font-size:22px}.otb p{margin:0}
 .otb .otp{display:flex;flex-direction:column;gap:10px;align-items:center}

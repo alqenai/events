@@ -37,13 +37,13 @@ function card(b){
 <div class="bar"><i style="width:${pct}%"></i></div><div class="money"><span>مدفوع <b>${kd(b.paid||0)}</b></span><span>الإجمالي <b>${kd(b.total)}</b></span></div></div>
 <div class="acts">${acts}</div></div>`;
 }
-/* On Time first on «حسابي» for every signed-in customer (Ali, 8 Dec 2026): available to all, with the points balance */
+/* Mawidi first on «حسابي» for every signed-in customer (Ali, 8 Dec 2026): available to all, with the points balance */
 function onTime(){
   const box=document.getElementById('otbox');if(!box)return;
   const draw=(r)=>{
     const a=r&&r.account,pts=a&&a.points?a.points.balance:null,cfg=(r&&r.cfg)||{};
     const now=Date.now(),next=a?(r.appts||[]).filter((x)=>x.status==='on'&&Date.parse(x.date+'T'+x.time+':00+03:00')>now).length:0;
-    box.innerHTML=`<div class="box otb"><div class="oti"><img src="/assets/img/on-time-icon.svg" alt="" width="64" height="64"></div><div class="otx"><div class="crumb" style="margin:0">خدمة جديدة · مجانية التسجيل</div><h3>خدمة «على الموعد» متاحة لك</h3><p class="muted">${a?(next?`عندك ${next} ${next===1?'موعد قادم':'مواعيد قادمة'}. `:'')+'نظم مواعيدك وذكّر الناس بالواتساب، وخلهم يأكدون حضورهم.':`نظم مواعيدك وذكّر الناس بالواتساب، وخلهم يأكدون حضورهم. سجّل وخذ ${cfg.gift||500} نقطة هدية.`}</p></div><div class="otp">${a?`<div class="bal"><b>${pts}</b><span>نقطة رصيدك</span></div>`:''}<a class="btn g sm" href="/on-time/app">${a?'ادخل على الموعد':'ابدأ الحين'} <span data-i="arrow"></span></a>${a?'':'<a class="sm" href="/on-time" style="color:var(--gold)">شنو هي الخدمة؟</a>'}</div></div>`;
+    box.innerHTML=`<div class="box otb"><div class="oti"><img src="/assets/img/on-time-icon.svg" alt="" width="64" height="64"></div><div class="otx"><div class="crumb" style="margin:0">خدمة جديدة · مجانية التسجيل</div><h3>خدمة «موعدي» متاحة لك</h3><p class="muted">${a?(next?`عندك ${next} ${next===1?'موعد قادم':'مواعيد قادمة'}. `:'')+'نظم مواعيدك وذكّر الناس بالواتساب، وخلهم يأكدون حضورهم.':`نظم مواعيدك وذكّر الناس بالواتساب، وخلهم يأكدون حضورهم. سجّل وخذ ${cfg.gift||500} نقطة هدية.`}</p></div><div class="otp">${a?`<div class="bal"><b>${pts}</b><span>نقطة رصيدك</span></div>`:''}<a class="btn g sm" href="/on-time/app">${a?'ادخل على موعدي':'ابدأ الحين'} <span data-i="arrow"></span></a>${a?'':'<a class="sm" href="/on-time" style="color:var(--gold)">شنو هي الخدمة؟</a>'}</div></div>`;
     fillIcons(box);
   };
   fetch('/api/ot/app',{credentials:'same-origin'}).then((x)=>x.ok?x.json():null).then(draw).catch(()=>draw(null));

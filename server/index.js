@@ -477,7 +477,7 @@ async function handleInv(req, res, url) {
   }
   return sendJson(res, 404, { error: 'not_found' });
 }
-/* ---------- «على الموعد · On Time» (dashboard: server/ontime.js, Ali 8 Dec 2026) ----------
+/* ---------- «موعدي · Mawidi» (dashboard: server/ontime.js, Ali 8 Dec 2026) ----------
    Free appointments and WhatsApp reminders. Anyone signs in with a WhatsApp code; the dashboard's token stays in its
    own HttpOnly cookie (ot_s). Invitees answer on /r/<code> without signing in. */
 const OT_COOKIE = 'ot_s';
@@ -512,7 +512,7 @@ async function handleOt(req, res, url) {
     if (p === '/api/ot/logout') { const t = otToken(req); if (t) await dash('POST', D + 'logout', { token: t }).catch(() => {}); otSet(res, null); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/ot/app') {
       let t = otToken(req);
-      /* signed in on the site (WhatsApp code or www.cavaraty.com e-mail): the same person in On Time (Ali, 8 Dec 2026) */
+      /* signed in on the site (WhatsApp code or www.cavaraty.com e-mail): the same person in Mawidi (Ali, 8 Dec 2026) */
       if (!t && tokenOf(req)) {
         try { const r = await dash('POST', D + 'login/site', { token: tokenOf(req) }); if (/^[A-Za-z0-9_-]{20,80}$/.test(String(r.token || ''))) { t = r.token; otSet(res, t); } }
         catch (e) { if (e.status === 409) return sendJson(res, 409, { error: 'no_phone', message: e.message }); }
@@ -560,7 +560,7 @@ function otIcs(g, t) {
   const esc = (v) => String(v == null ? '' : v).replace(/[\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n').slice(0, 300);
   const link = 'https://events.cavaraty.com/r/' + t, from = g.from && g.from.name ? g.from.name : '';
   const desc = [from ? 'موعد مع ' + from : '', g.note || '', 'تفاصيل الموعد: ' + link].filter(Boolean).join('\n');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cavaraty Events//On Time//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cavaraty Events//Mawidi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:ot-' + t + '@events.cavaraty.com', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(start), 'DTEND:' + z(end),
     'SUMMARY:' + esc(g.title || 'موعد'), 'DESCRIPTION:' + esc(desc), 'URL:' + link];
   if (g.place) L.push('LOCATION:' + esc(g.place));
@@ -568,7 +568,7 @@ function otIcs(g, t) {
   L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(g.title || 'موعد'), 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
   return L.join('\r\n') + '\r\n';
 }
-/* On Time pictures: logos, photos and appointment cards (WhatsApp fetches the card for the invite) */
+/* Mawidi pictures: logos, photos and appointment cards (WhatsApp fetches the card for the invite) */
 async function otPic(res, name) {
   if (!/^o[A-Za-z0-9_-]{10,20}\.(jpg|png)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
   try {

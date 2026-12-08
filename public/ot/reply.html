@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>موعد · على الموعد · On Time</title>
+<title>موعد · موعدي · Mawidi</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0E0E0E">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -40,7 +40,7 @@
       <p>🗓 ${D.arDate(G.date)} · ⏰ ${D.arTime(G.time)}${G.place||G.map?'<br>📍 <a href="'+esc(G.map||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(G.place))+'" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">'+esc(G.place||'الموقع')+'</a> <span class="sm muted">(يفتح قوقل مابس)</span>':''}</p>
       ${G.gnote?`<div style="margin:14px 0;padding:14px 16px;background:#fdf3dc;border:1px solid #e8cf97;border-inline-start:5px solid var(--gold);border-radius:12px"><b style="color:#8a6a2c">📌 ملاحظات من ${esc(f.name)}</b><div style="margin-top:6px;white-space:pre-line;line-height:1.8">${esc(G.gnote)}</div></div>`:''}
       ${G.count>1?`<p class="sm muted">موعد جماعي مع ${G.count} أشخاص${G.others&&G.others.length?': '+G.others.map((o)=>esc(o.name)).join('، '):''}</p>`:''}
-      ${G.conflict&&G.me.state!=='no'?'<div class="warn">⚠️ ملاحظة: في تقويمك على الموعد موعد ثاني في نفس الوقت.</div>':''}
+      ${G.conflict&&G.me.state!=='no'?'<div class="warn">⚠️ ملاحظة: في تقويمك في «موعدي» موعد ثاني في نفس الوقت.</div>':''}
       ${G.status!=='on'?'<div class="warn">هذا الموعد ملغي.</div>':G.past?'<div class="warn">هذا الموعد خلص.</div>':''}
       <p><span class="st ${s[0]}">${s[1]}</span></p>${note||''}
       ${open?`<div class="row" style="margin-top:14px"><button class="btn g" id="y">أقبل الموعد</button><button class="btn ow" id="n">أعتذر عن الموعد</button><button class="btn ow" id="p">أقترح وقت ثاني</button></div>
@@ -48,7 +48,7 @@
       ${G.status==='on'&&!G.past&&G.me.state!=='no'&&G.me.state!=='stop'?`<div class="row" style="margin-top:16px"><a class="btn ow sm" href="/api/ot/ics?t=${encodeURIComponent(t)}">📅 أضف الموعد إلى رزنامة تلفونك</a><a class="btn ow sm" target="_blank" rel="noopener" href="${gcal()}">Google Calendar</a></div>`:''}
       <p class="err" id="er"></p>
       ${G.me.state!=='stop'?'<p class="sm muted" style="margin-top:18px"><a href="#" id="st" style="text-decoration:underline">إيقاف الرسائل من صاحب هذا الموعد</a></p>':''}
-      </div><p class="sm muted" style="text-align:center">على الموعد · On Time من كفراتي إيفنتس. <a href="/on-time" style="color:var(--gold)">نظّم مواعيدك مجاناً ←</a></p>`;
+      </div><p class="sm muted" style="text-align:center">موعدي · Mawidi من كفراتي إيفنتس. <a href="/on-time" style="color:var(--gold)">نظّم مواعيدك مجاناً ←</a></p>`;
     const run=async(body,btn)=>{$('#er').textContent='';if(btn)btn.disabled=true;try{const r=await api(body);G=await api();
       let n='';if(r.other){n=`<div class="warn">عندك في نفس الوقت «${esc(r.other.title)}» الساعة ${D.arTime(r.other.time)}. شنو تبي تسوي فيه؟<div class="row" style="margin-top:8px"><a class="btn ow sm" href="/on-time/app">غيّر وقته</a><button class="btn ow sm" data-c="cancel">ألغِ القديم</button><button class="btn ow sm" data-c="keep">خلّ الاثنين</button></div></div>`;}
       draw(n);if(r.other)document.querySelectorAll('[data-c]').forEach((b)=>{b.onclick=async()=>{try{await api({act:'conflict',other:r.other.id,choice:b.dataset.c});draw('<p class="okm">تم ✅</p>');}catch(e){$('#er').textContent=e.message;}};});
