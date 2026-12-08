@@ -139,18 +139,20 @@
   const weekStart = (d) => D.addDays(d, -new Date(d + 'T00:00:00Z').getUTCDay());
 
   /* ---------- one appointment ---------- */
+  // the place as a Google Maps link: the map link when given, else a search for the place (Ali 8 Dec)
+  const mapA = (a) => (a.place || a.map ? '<br>📍 <a href="' + esc(a.map || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.place)) + '" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">' + esc(a.place || 'الموقع') + '</a>' : '');
   function modal(html) {
     const m = document.createElement('div'); m.className = 'mod'; m.innerHTML = `<div class="in"><button class="x" aria-label="إغلاق">×</button>${html}</div>`;
     document.body.appendChild(m); m.onclick = (e) => { if (e.target === m) m.remove(); }; $('.x', m).onclick = () => m.remove(); icons(m); return m;
   }
   async function detail(id) {
     const a = all().find((x) => x.id === id); if (!a) return;
-    if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">من غيري</span> موعد قبلته من <b>${esc(a.from)}</b></p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + esc(a.place) : ''}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
+    if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">من غيري</span> موعد قبلته من <b>${esc(a.from)}</b></p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${mapA(a)}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
     const live = a.status === 'on' && a.date + a.time >= today() + nowHM();
     const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : a.sendAt > Date.now() ? 'الدعوة تنرسل ' + tstamp(a.sendAt) : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
       ${p.prop && p.prop.state === 'wait' ? `<div class="prop">اقترح: <b>${D.arDate(p.prop.date)} الساعة ${D.arTime(p.prop.time)}</b>${p.prop.note ? '<br>ملاحظته: ' + esc(p.prop.note) : ''}<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${esc(p.id)}">أوافق</button><button class="btn ow sm" data-no="${esc(p.id)}">ما أوافق</button></div></div>` : ''}</div>`; }).join('');
     const m = modal(`<p class="sm muted">${a.kind === 'me' ? '<span class="st me">◆ التزامي</span> تذكير لي' : 'موعد مع ' + a.people.length + (a.people.length > 1 ? ' أشخاص' : ' شخص')}${a.series ? ' · موعد متكرر' : ''}${a.status === 'cancelled' ? ' · <span class="st no">ملغي</span>' : ''}</p>
-      <h2>${esc(a.title)}</h2><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + (a.map ? `<a href="${esc(a.map)}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(a.place)}</a>` : esc(a.place)) : ''}${a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : ''}</p>
+      <h2>${esc(a.title)}</h2><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${mapA(a)}${a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : ''}</p>
       <p class="sm muted">التذكير: ${(a.rem || []).map(remName).join(' و ') || '—'}${a.kind === 'with' ? (a.remindMe ? ' · يذكرني أنا بعد' : '') : ''}</p>
       ${a.card ? `<img src="${esc(a.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:12px;border:1px solid var(--sand);margin-bottom:10px">` : ''}
       ${ppl ? `<h3 style="margin-top:6px">الحضور</h3>${ppl}` : ''}
