@@ -167,7 +167,7 @@
     const a = all().find((x) => x.id === id); if (!a) return;
     if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">من غيري</span> موعد قبلته من <b>${esc(a.from)}</b></p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + esc(a.place) : ''}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
     const live = a.status === 'on' && a.date + a.time >= today() + nowHM();
-    const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
+    const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : a.sendAt > Date.now() ? 'الدعوة تنرسل ' + tstamp(a.sendAt) : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
       ${p.prop && p.prop.state === 'wait' ? `<div class="prop">اقترح: <b>${D.arDate(p.prop.date)} الساعة ${D.arTime(p.prop.time)}</b>${p.prop.note ? '<br>ملاحظته: ' + esc(p.prop.note) : ''}<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${esc(p.id)}">أوافق</button><button class="btn ow sm" data-no="${esc(p.id)}">ما أوافق</button></div></div>` : ''}</div>`; }).join('');
     const m = modal(`<p class="sm muted">${a.kind === 'me' ? '<span class="st me">◆ التزامي</span> تذكير لي' : 'موعد مع ' + a.people.length + (a.people.length > 1 ? ' أشخاص' : ' شخص')}${a.series ? ' · موعد متكرر' : ''}${a.status === 'cancelled' ? ' · <span class="st no">ملغي</span>' : ''}</p>
       <h2>${esc(a.title)}</h2><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${a.place ? '<br>📍 ' + (a.map ? `<a href="${esc(a.map)}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(a.place)}</a>` : esc(a.place)) : ''}${a.note ? '<br><span class="muted">' + esc(a.note) + '</span>' : ''}</p>
@@ -175,7 +175,7 @@
       ${a.card ? `<img src="${esc(a.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:12px;border:1px solid var(--sand);margin-bottom:10px">` : ''}
       ${ppl ? `<h3 style="margin-top:6px">الحضور</h3>${ppl}` : ''}
       ${live ? `<div id="tm" class="hide box" style="margin:12px 0 0;padding:14px"><div class="g2"><label class="f">التاريخ<input type="date" id="nd" value="${a.date}" min="${today()}"></label><label class="f">الوقت<input type="time" id="nt" value="${a.time}"></label></div><button class="btn g sm" id="svt">احفظ الوقت الجديد${a.kind === 'with' ? ' وبلّغهم' : ''}</button></div>
-      <div class="row" style="margin-top:14px"><button class="btn ow sm" id="ch">تغيير الوقت</button><button class="btn ow sm" id="rn">ذكّر الحين</button><button class="btn red sm" id="cx">إلغاء الموعد</button>${a.series ? '<button class="btn red sm" id="cxa">إلغاء كل التكرارات الجاية</button>' : ''}</div>` : ''}
+      <div class="row" style="margin-top:14px"><button class="btn ow sm" id="ch">تغيير الوقت</button>${a.sendAt > Date.now() ? '<button class="btn g sm" id="snow">أرسل الدعوة الحين</button>' : '<button class="btn ow sm" id="rn">ذكّر الحين</button>'}<button class="btn red sm" id="cx">إلغاء الموعد</button>${a.series ? '<button class="btn red sm" id="cxa">إلغاء كل التكرارات الجاية</button>' : ''}</div>` : ''}
       <p class="err" id="er"></p><div id="lg"></div>`);
     const run = async (fn, btn, keep) => { $('#er', m).textContent = ''; busy(btn, true); try { S.me = await fn(); if (!keep) m.remove(); go(S.view); if (keep) detail(id); } catch (e) { $('#er', m).textContent = e.message; } finally { busy(btn, false); } };
     $$('[data-ok]', m).forEach((b) => { b.onclick = () => { m.remove(); run(() => act('decide', { id, pid: b.dataset.ok, ok: true }), b, true); }; });
@@ -183,7 +183,8 @@
     if (live) {
       $('#ch', m).onclick = () => $('#tm', m).classList.toggle('hide');
       $('#svt', m).onclick = () => run(() => act('time', { id, date: $('#nd', m).value, time: $('#nt', m).value }), $('#svt', m));
-      $('#rn', m).onclick = () => run(async () => { const r = await act('remind', { id }); $('#er', m).className = 'okm'; return r; }, $('#rn', m), true);
+      const snow = $('#snow', m); if (snow) snow.onclick = () => { m.remove(); run(() => act('sendNow', { id }), snow, true); };
+      if ($('#rn', m)) $('#rn', m).onclick = () => run(async () => { const r = await act('remind', { id }); $('#er', m).className = 'okm'; return r; }, $('#rn', m), true);
       $('#cx', m).onclick = () => { if (confirm(a.kind === 'with' ? 'نلغي الموعد ونبلغ الأشخاص؟' : 'نلغي هذا الموعد؟')) run(() => act('cancel', { id }), $('#cx', m)); };
       const cxa = $('#cxa', m); if (cxa) cxa.onclick = () => { if (confirm('نلغي هذا الموعد وكل تكراراته الجاية؟')) run(() => act('cancel', { id, all: true }), cxa); };
     }
@@ -209,7 +210,10 @@
       <div id="pw"><h3 style="margin:8px 0">الأشخاص <span class="sm muted">(إلى ${cfg.groupMax})</span></h3><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
       <div id="cf"></div>
       <label class="chk"><input type="checkbox" id="rm" checked>ذكرني أنا بعد بنفس أوقات التذكير</label>
-      <label class="chk hide" id="snw"><input type="checkbox" id="sn">اعرض أسماء المدعوين لبعض (موعد جماعي)</label></div>
+      <label class="chk hide" id="snw"><input type="checkbox" id="sn">اعرض أسماء المدعوين لبعض (موعد جماعي)</label>
+      <h3 style="margin:14px 0 8px">إرسال الدعوة</h3><div class="chips" id="sw"><button type="button" data-s="now" class="on">أرسل الحين</button><button type="button" data-s="at">حدد وقت الإرسال</button></div>
+      <div id="sww" class="hide" style="margin-top:8px"><div class="g2"><label class="f">يوم الإرسال<input type="date" id="sd" min="${today()}" value="${today()}"></label><label class="f">ساعة الإرسال<input type="time" id="sh" value="10:00"></label></div>
+      <p class="sm muted" style="margin:0">الدعوة تنرسل لهم بهالوقت، ولازم يكون قبل الموعد بنص ساعة على الأقل. إذا اخترت وقت بين ${esc(cfg.quietFrom)} و${esc(cfg.quietTo)} تنرسل الساعة ${esc(cfg.quietTo)}.</p></div></div>
       <h3 style="margin:14px 0 8px">التذكير <span class="sm muted">(اختر مرة أو مرتين)</span></h3><div class="chips" id="rc">${REM.map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}<button type="button" id="rcu">وقت ثاني…</button></div>
       <div id="rcw" class="hide row" style="margin-top:8px"><input type="number" id="rcn" min="1" max="10080" style="width:120px" placeholder="كم"><select id="rcs" style="width:130px"><option value="1">دقيقة قبل</option><option value="60">ساعة قبل</option><option value="1440">يوم قبل</option></select><button class="btn ow sm" id="rca" type="button">أضف</button></div>
       <h3 style="margin:16px 0 8px">التكرار <span class="sm muted">(اختياري، مثل: الأحد والثلاثاء لمدة 8 أسابيع)</span></h3>
@@ -228,6 +232,8 @@
       $$('[data-x]', vw).forEach((e) => { e.onclick = () => { F.people.splice(+e.dataset.x, 1); if (!F.people.length) F.people.push({ name: '', phone: '' }); rows(); check(); }; });
       $('#ap', vw).classList.toggle('hide', F.people.length >= cfg.groupMax); $('#snw', vw).classList.toggle('hide', F.people.length < 2); cost();
     };
+    F.send = 'now';
+    $$('#sw [data-s]', vw).forEach((b) => { b.onclick = () => { F.send = b.dataset.s; $$('#sw [data-s]', vw).forEach((x) => x.classList.toggle('on', x === b)); $('#sww', vw).classList.toggle('hide', F.send !== 'at'); }; });
     $('#ap', vw).onclick = () => { if (F.people.length < cfg.groupMax) { F.people.push({ name: '', phone: '' }); rows(); } };
     rows();
     const remDraw = () => { $$('#rc [data-m]', vw).forEach((b) => b.classList.toggle('on', F.rem.includes(+b.dataset.m))); const ex = F.rem.filter((m) => !REM.some((r) => r[0] === m)); $('#rcu', vw).textContent = ex.length ? remName(ex[0]) + ' ✓' : 'وقت ثاني…'; $('#rcu', vw).classList.toggle('on', ex.length > 0); };
@@ -264,11 +270,12 @@
       try {
         const data = { kind: F.kind, title: $('#tt', vw).value, date: $('#dt', vw).value, time: $('#tm', vw).value, dur: +$('#du', vw).value, place: $('#pl', vw).value, map: $('#mp', vw).value, note: $('#nt', vw).value,
           rem: F.rem, remindMe: $('#rm', vw).checked, showNames: $('#sn', vw).checked, repeat: F.days.length ? { days: F.days, weeks: +$('#wk', vw).value } : null };
+        if (F.kind === 'with' && F.send === 'at') { data.sendDate = $('#sd', vw).value; data.sendTime = $('#sh', vw).value; if (!data.sendDate || !data.sendTime) throw new Error('اختر يوم وساعة إرسال الدعوة.'); }
         if (F.kind === 'with') { data.people = F.people.filter((p) => p.name.trim() || p.phone.trim()); if (data.title.trim()) data.card = (await D.card(data, S.me.account)).toDataURL('image/jpeg', 0.86); }
         const r = await act('add', data);
         S.me = r; S.day = data.date; S.cal = 'day'; go('cal');
         const n = (r.made || []).length;
-        toast(F.kind === 'with' ? 'انحفظ الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.' : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
+        toast(F.kind === 'with' ? (data.sendDate ? 'انحفظ الموعد ✅ الدعوة تنرسل ' + D.arDate(data.sendDate) + ' الساعة ' + D.arTime(data.sendTime) + '.' : 'انحفظ الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.') : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
       } catch (e) { $('#er', vw).textContent = e.message; } finally { busy(btn, false); }
     };
   }
