@@ -90,6 +90,7 @@
       <div class="g2"><label class="f"><span id="nmL">${a.type === 'company' ? 'اسم الشركة' : 'الاسم'}</span><input id="nm" maxlength="60" value="${esc(a.name || '')}"></label>
       <label class="f">وصف قصير<input id="ds" maxlength="120" value="${esc(a.desc || '')}" placeholder="مثال: طب أسنان وتجميل"></label></div>
       <div class="g2 pe ${a.type === 'personal' ? '' : 'hide'}"><label class="f">ذكر / أنثى<select id="sx"><option value="">اختر</option><option value="m"${a.sex === 'm' ? ' selected' : ''}>ذكر</option><option value="f"${a.sex === 'f' ? ' selected' : ''}>أنثى</option></select></label><span></span></div>
+      <div class="g2"><label class="f">لغة المساعد على الواتساب · Language<select id="lg"><option value="ar"${a.lang !== 'en' ? ' selected' : ''}>العربية</option><option value="en"${a.lang === 'en' ? ' selected' : ''}>English</option></select></label><span></span></div>
       <div class="g2 co ${a.type === 'company' ? '' : 'hide'}"><label class="f">المجال<select id="fd"><option value="">اختر</option>${fields}</select></label>
       <label class="f">العنوان<input id="ad" maxlength="160" value="${esc(a.address || '')}"></label></div>
       <div class="picup"><div class="pv ${a.type === 'company' ? '' : 'c'}" id="pv">${a.pic ? `<img src="${esc(a.pic)}" alt="">` : '+'}</div><div><b id="pL">${a.type === 'company' ? 'شعار الشركة' : 'صورتك الشخصية (اختياري)'}</b>
@@ -104,7 +105,7 @@
     }; });
     $('#pic', root).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; e.target.value = ''; try { st.pic = await cropPic(f, st.type !== 'company'); $('#pv', root).innerHTML = `<img src="${st.pic}" alt="">`; st.dropPic = false; } catch (er) { if (er.message) alert(er.message); } };
     const dp = $('#dp', root); if (dp) dp.onclick = () => { st.dropPic = true; st.pic = ''; $('#pv', root).textContent = '+'; };
-    return () => ({ type: st.type, sex: st.type === 'personal' ? $('#sx', root).value : undefined, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
+    return () => ({ type: st.type, sex: st.type === 'personal' ? $('#sx', root).value : undefined, lang: $('#lg', root) ? $('#lg', root).value : undefined, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
   }
   function signup(cfg) {
     app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في موعدي</h1>
