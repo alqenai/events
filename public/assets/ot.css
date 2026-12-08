@@ -96,3 +96,10 @@ canvas.prev{width:100%;height:auto;border-radius:14px;border:1px solid var(--san
   .typ{grid-template-columns:1fr}.mod{padding:14px 8px}.mod .in{padding:20px 16px}
   .msgs .m{max-width:92%}
 }
+
+/* my points (packs) */
+.ptsb{border:0;cursor:pointer;font:inherit}
+.ptop{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.pbig{font-family:Cinzel,serif;font-size:42px;color:var(--gold);line-height:1.1}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.pack{border:1px solid var(--sand);border-radius:14px;padding:16px 12px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;background:#fff}
+.pack>b{font-family:Cinzel,serif;font-size:26px}.pack .kd{font-size:20px;color:var(--gold);font-weight:600;margin-top:4px}.pack .btn{margin-top:8px;width:100%;justify-content:center}
