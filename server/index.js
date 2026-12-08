@@ -552,6 +552,16 @@ async function handleOt(req, res, url) {
   }
   return sendJson(res, 404, { error: 'not_found' });
 }
+/* a Mawidi points pack link from the WhatsApp chat (Ali, 8 Dec): /p/<code> makes the order and opens its payment page */
+async function otPay(req, res, c) {
+  const back = (msg) => { res.writeHead(302, { Location: '/on-time/app?v=pts' + (msg ? '&m=' + encodeURIComponent(msg) : ''), 'Cache-Control': 'no-store' }); res.end(); };
+  if (!backendOn() || tooMany(ipOf(req), 'otpay', 30)) return back('');
+  try {
+    const r = await dash('GET', '/ontime/pay?c=' + encodeURIComponent(c), null, 30000);
+    if (!/^https:\/\//.test(String(r.payUrl || ''))) return back('');
+    res.writeHead(302, { Location: r.payUrl, 'Cache-Control': 'no-store' }); return res.end();
+  } catch (e) { return back(e.message || ''); }
+}
 /* one calendar event (times are Kuwait, UTC+3, written as UTC) with a reminder an hour before */
 function otIcs(g, t) {
   if (!g || !/^\d{4}-\d{2}-\d{2}$/.test(String(g.date || '')) || !/^\d{2}:\d{2}$/.test(String(g.time || ''))) return '';
@@ -725,6 +735,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/c/')) return await cardPic(res, url.pathname.slice(3));
     if (url.pathname.startsWith('/o/')) return await otPic(res, url.pathname.slice(3));
+    if (/^\/p\/[A-Za-z0-9_-]{10,20}\/?$/.test(url.pathname)) return await otPay(req, res, url.pathname.slice(3).replace(/\/$/, ''));
     return serveStatic(req, res, url);
   } catch (e) {
     console.error(e);
