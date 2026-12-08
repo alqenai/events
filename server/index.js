@@ -520,6 +520,17 @@ async function handleOt(req, res, url) {
       if (action === 'add' && tooMany(ip, 'otadd', 120)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
       return sendJson(res, 200, await dash('POST', D + 'app', { token: t, action, data }, 30000));
     }
+    /* "add to my phone calendar" from the invite page (Ali, 8 Dec): an .ics file that iPhone and Android open in their calendar */
+    if (req.method === 'GET' && p === '/api/ot/ics') {
+      const t = code(url.searchParams.get('t'));
+      if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
+      if (tooMany(ip, 'otics', 120)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
+      const g = await dash('GET', D + 'r?t=' + t);
+      const ics = otIcs(g, t);
+      if (!ics) return sendJson(res, 404, { error: 'not_found', message: 'الموعد غير متوفر.' });
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="on-time.ics"', 'Cache-Control': 'no-store' });
+      return res.end(ics);
+    }
     if (p === '/api/ot/r') {
       const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
       if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
@@ -535,6 +546,22 @@ async function handleOt(req, res, url) {
     return accErr(res, e);
   }
   return sendJson(res, 404, { error: 'not_found' });
+}
+/* one calendar event (times are Kuwait, UTC+3, written as UTC) with a reminder an hour before */
+function otIcs(g, t) {
+  if (!g || !/^\d{4}-\d{2}-\d{2}$/.test(String(g.date || '')) || !/^\d{2}:\d{2}$/.test(String(g.time || ''))) return '';
+  const start = Date.parse(g.date + 'T' + g.time + ':00Z') - 3 * 3600000, end = start + Math.max(15, Math.min(720, Number(g.dur) || 60)) * 60000;
+  const z = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const esc = (v) => String(v == null ? '' : v).replace(/[\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n').slice(0, 300);
+  const link = 'https://events.cavaraty.com/r/' + t, from = g.from && g.from.name ? g.from.name : '';
+  const desc = [from ? 'موعد مع ' + from : '', g.note || '', 'تفاصيل الموعد: ' + link].filter(Boolean).join('\n');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cavaraty Events//On Time//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    'UID:ot-' + t + '@events.cavaraty.com', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(start), 'DTEND:' + z(end),
+    'SUMMARY:' + esc(g.title || 'موعد'), 'DESCRIPTION:' + esc(desc), 'URL:' + link];
+  if (g.place) L.push('LOCATION:' + esc(g.place));
+  if (g.status !== 'on') L.push('STATUS:CANCELLED');
+  L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(g.title || 'موعد'), 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+  return L.join('\r\n') + '\r\n';
 }
 /* On Time pictures: logos, photos and appointment cards (WhatsApp fetches the card for the invite) */
 async function otPic(res, name) {
