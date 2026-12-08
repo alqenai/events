@@ -192,7 +192,7 @@
     if (a.kind === 'with') { try { const r = await act('messages', {}); const l = r.msgs.filter((x) => x.appt === id); if (l.length) $('#lg', m).innerHTML = '<h3 style="margin:14px 0 8px">سجل الرسائل</h3><div class="msgs">' + l.slice().reverse().map(bubble).join('') + '</div>'; } catch (e) { /* no log */ } }
   }
   const tstamp = (t) => { const d = new Date(t + 3 * 3600000).toISOString(); return D.arDate(d.slice(0, 10)) + ' ' + D.arTime(d.slice(11, 16)); };
-  const KIND = { invite: 'الدعوة', nudge: 'تذكير بالرد', rem: 'تذكير', me: 'تذكير لك', status: 'رد وصلك', prop: 'اقتراح وقت', busy: 'تنبيه انشغال', change: 'تغيير الوقت', cancel: 'إلغاء', daily: 'ملخص الصبح', week: 'ملخص الأسبوع', month: 'ملخص الشهر', reply: 'رد', answer: 'ردنا' };
+  const KIND = { invite: 'الدعوة', nudge: 'تذكير بالرد', rem: 'تذكير', me: 'تذكير لك', status: 'رد وصلك', prop: 'اقتراح وقت', busy: 'تنبيه انشغال', change: 'تغيير الوقت', cancel: 'إلغاء', daily: 'ملخص الصبح', week: 'ملخص الأسبوع', month: 'ملخص الشهر', reply: 'رد', answer: 'ردنا', team: 'رد كفراتي إيفنتس' };
   function bubble(x) {
     const tick = x.dir === 'in' ? '' : x.status === 'read' ? ' · ✓✓ قرأها' : x.status === 'delivered' ? ' · ✓✓ وصلت' : x.status === 'failed' ? ' · ما وصلت' : ' · ✓ انرسلت';
     return `<div class="m ${x.dir === 'in' ? 'in' : 'out'}"><div class="b">${esc(x.text || '')}${(x.buttons || []).length ? '<div class="btns">' + x.buttons.map((b) => `<span>${esc(b)}</span>`).join('') + '</div>' : ''}</div><small>${x.dir === 'in' ? esc(x.name) + ' · ' : 'إلى ' + esc(x.name) + ' · '}${KIND[x.kind] || ''} · ${tstamp(x.at)}${tick}</small></div>`;
