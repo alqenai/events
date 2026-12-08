@@ -663,7 +663,7 @@ T += [
     ('مرحبا أحمد،', 'Hello Ahmad,'),
     ('عندك دعوة لموعد من عيادة النخبة:', 'You have an appointment invitation from Al Nukhba Clinic:'),
     ('📌 جلسة متابعة', '📌 Follow-up session'),
-    ('🗓 الأحد 14 ديسمبر الساعة 5:30 مساءً', '🗓 Sunday 14 December at 5:30 pm'),
+    ('🗓 الاثنين 14 ديسمبر الساعة 5:30 مساءً', '🗓 Monday 14 December at 5:30 pm'),
     ('📍 السالمية', '📍 Salmiya'),
     ('أقبل الموعد', 'Accept'),
     ('أعتذر عن الموعد', 'Decline'),
