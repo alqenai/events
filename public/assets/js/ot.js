@@ -89,7 +89,7 @@
   }
   function signup(cfg) {
     app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في على الموعد</h1>
-      <p class="muted">اختر نوع حسابك. الخدمة <span class="free">مجاناً</span> وعندك هدية <b>100 نقطة</b> لما نفعّل نظام النقاط.</p>
+      <p class="muted">اختر نوع حسابك. تبدأ <span class="free">مجاناً</span>: أول ما تسجل تاخذ <b>500 نقطة</b> هدية، تكفي 50 موعد مع أشخاص.</p>
       ${profileForm(null, cfg, true)}<p class="err" id="er"></p><button class="btn g" id="sv">ابدأ <span data-i="arrow"></span></button></div>`;
     icons();
     const st = { type: '' }, get = bindProfile(app, st);
@@ -117,14 +117,15 @@
     const a = S.me.account;
     app.innerHTML = `<div class="top"><div class="who">${a.pic ? `<img class="${a.type === 'company' ? 's' : 'c'}" src="${esc(a.pic)}" alt="">` : '<img src="/assets/img/on-time-icon.svg" alt="" style="border:0">'}
       <div><h1 style="font-size:24px">${esc(a.name)}</h1><span class="sm muted">${a.type === 'company' ? 'حساب شركة' : 'حساب شخصي'} · <span dir="ltr">${esc('+' + a.phone)}</span></span></div></div>
-      <div class="row"><span class="free" title="النقاط محسوبة، والخدمة مجانية حالياً">${S.me.cfg.free ? 'مجاناً' : ''} · ${a.points.balance} نقطة</span><button class="btn g sm" id="nw">+ موعد جديد</button></div></div>
-      <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['set', 'dash', 'الإعدادات']]
+      <div class="row"><button type="button" class="free ptsb" id="ptb" title="نقاطي">${S.me.cfg.free ? 'مجاناً · ' : ''}${a.points.balance} نقطة</button><button class="btn g sm" id="nw">+ موعد جديد</button></div></div>
+      <div class="tabs" id="tb">${[['cal', 'calendar', 'تقويمي'], ['add', 'plus', 'موعد جديد'], ['ppl', 'users', 'الأشخاص'], ['msg', 'chat', 'الرسائل'], ['rep', 'star', 'تقاريري'], ['pts', 'gift', 'نقاطي'], ['set', 'dash', 'الإعدادات']]
         .map(([k, i, t]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''} ${k === 'add' ? 'add' : ''}"><span data-i="${i}"></span>${t}</button>`).join('')}</div><div id="vw"></div>`;
     $$('#tb button').forEach((b) => { b.onclick = () => go(b.dataset.v); });
     $('#nw').onclick = () => go('add');
+    $('#ptb').onclick = () => go('pts');
     icons(); go(S.view);
   }
-  function go(v, extra) { S.view = v; $$('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const vw = $('#vw'); vw.innerHTML = ''; ({ cal, add, ppl, msg, rep, set })[v](vw, extra); icons(vw); }
+  function go(v, extra) { S.view = v; $$('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); const vw = $('#vw'); vw.innerHTML = ''; ({ cal, add, ppl, msg, rep, pts, set })[v](vw, extra); icons(vw); }
 
   /* ---------- calendar ---------- */
   function cal(vw) {
@@ -346,9 +347,6 @@
       <label class="chk"><input type="checkbox" id="ng" ${s.nudge ? 'checked' : ''}>ذكّر اللي ما رد بعد ${S.me.cfg.nudgeHours} ساعة (مرة وحدة)</label>
       <label class="chk"><input type="checkbox" id="bz" ${s.busy ? 'checked' : ''}><span>خل اللي يدزون لي مواعيد يعرفون إني مشغول بهذاك الوقت<br><span class="sm muted">بدون أي تفاصيل عن مواعيدك.</span></span></label>
       <p class="sm muted">ما نرسل للأشخاص من ${esc(S.me.cfg.quietFrom)} إلى ${esc(S.me.cfg.quietTo)}.</p><p class="err" id="er2"></p><button class="btn g sm" id="s2">احفظ الإعدادات</button></div>
-      <div class="box"><h2 style="margin-bottom:6px">نقاطي</h2><p><span class="free">${a.points.balance} نقطة</span> <span class="sm muted">${S.me.cfg.free ? 'الخدمة مجانية حالياً، والنقاط محسوبة بس ما تنخصم منك.' : ''}</span></p>
-      <p class="sm muted">موعد مع أشخاص ${S.me.cfg.cost.with} نقاط · تذكير لي ${S.me.cfg.cost.me} نقاط · ملخص ${S.me.cfg.cost.report} نقاط</p>
-      <div class="ledger">${(a.ledger || []).slice(0, 12).map((l) => `<div><span>${{ gift: 'هدية التسجيل', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص' }[l.what] || l.what} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('')}</div></div>
       <button class="btn ow sm" id="lo">تسجيل الخروج</button>`;
     const st = { type: a.type }, get = bindProfile(vw, st);
     $('#s1', vw).onclick = async () => { busy($('#s1', vw), true); $('#er1', vw).textContent = ''; try { S.me = await act('profile', get()); main(); go('set'); toast('انحفظ ✅'); } catch (e) { $('#er1', vw).textContent = e.message; } finally { busy($('#s1', vw), false); } };
@@ -361,6 +359,26 @@
       catch (e) { $('#er2', vw).textContent = e.message; } finally { busy($('#s2', vw), false); }
     };
     $('#lo', vw).onclick = async () => { await api('POST', 'logout').catch(() => {}); S.me = null; login(); };
+  }
+
+  /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
+  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص' };
+  function pts(vw) {
+    const a = S.me.account, cfg = S.me.cfg, packs = a.packs || [], base = packs.length ? packs[0].kd / packs[0].pts : 0;
+    const wait = (a.orders || []).filter((o) => o.state === 'wait' && o.payUrl);
+    vw.innerHTML = `<div class="box"><div class="ptop"><div><p class="sm muted" style="margin:0">رصيدك</p><b class="pbig">${a.points.balance}</b> <span>نقطة</span></div>
+      <p class="sm muted" style="margin:0">موعد مع أشخاص ${cfg.cost.with} نقاط · تذكير لي ${cfg.cost.me} نقاط · ملخص ${cfg.cost.report} نقاط${cfg.free ? '<br>الخدمة مجانية حالياً، والنقاط محسوبة بس ما تنخصم منك.' : ''}</p></div></div>
+      ${wait.length ? `<div class="warn">عندك طلب ما اندفع: ${wait.map((o) => `<a href="${esc(o.payUrl)}" style="color:var(--gold)">${o.pts} نقطة بـ ${o.kd} د.ك · كمّل الدفع</a>`).join(' · ')}<br><span class="sm muted">إذا دفعت، تنضاف النقاط خلال دقيقة.</span></div>` : ''}
+      <div class="box"><h2 style="margin-bottom:4px">اشتر نقاط</h2><p class="sm muted">تدفع أونلاين بالكي نت أو البطاقة، والنقاط تنضاف لحسابك أول ما يتم الدفع.</p>
+      <div class="packs">${packs.map((k) => { const off = base ? Math.round((1 - k.kd / k.pts / base) * 100) : 0; return `<div class="pack"><b>${k.pts.toLocaleString('en')}</b><span class="sm muted">نقطة</span>
+        <div class="kd">${k.kd} د.ك</div><span class="sm muted">${off > 0 ? 'وفّر ' + off + '%' : '&nbsp;'}</span><span class="sm muted">تقريباً ${Math.floor(k.pts / (cfg.cost.with || 10)).toLocaleString('en')} موعد</span>
+        <button class="btn g sm" data-b="${k.pts}">اشتر</button></div>`; }).join('')}</div><p class="err" id="er"></p></div>
+      <div class="box"><h2 style="margin-bottom:8px">سجل النقاط</h2><div class="ledger">${(a.ledger || []).slice(0, 30).map((l) => `<div><span>${LED[l.what] || l.what}${l.ref && (l.what === 'given' || l.what === 'bought') ? ' · ' + esc(l.ref) : ''} · ${tstamp(l.at)}</span><b dir="ltr">${l.pts > 0 ? '+' : ''}${l.pts}</b></div>`).join('') || '<p class="sm muted">ما في حركات بعد.</p>'}</div></div>`;
+    $$('[data-b]', vw).forEach((b) => { b.onclick = async () => {
+      $('#er', vw).textContent = ''; busy(b, true);
+      try { const r = await act('buy', { pts: +b.dataset.b }); if (!r.payUrl) throw new Error('ما قدرنا نجهز رابط الدفع، جرب بعد شوي.'); location.href = r.payUrl; }
+      catch (e) { $('#er', vw).textContent = e.message; busy(b, false); }
+    }; });
   }
 
   load();
