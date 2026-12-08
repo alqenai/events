@@ -14,9 +14,9 @@ from datetime import date
 SITE = 'https://events.cavaraty.com'
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 OG_IMAGE = SITE + '/assets/img/og-cover.jpg'  # 1200x630
-PHONE = '+96560003469'
+PHONE = '+96598855969'
 INSTAGRAM = 'https://www.instagram.com/cavaratyevents/'
-WHATSAPP = 'https://wa.me/96560003469'
+WHATSAPP = 'https://wa.me/96598855969'
 NAME_AR, NAME_EN = 'كفراتي إيفنتس', 'Cavaraty Events'
 
 KW_AR = ('تغطية كاميرات الهواتف, تغطية كاميرا الجوال, ستيكر كاميرا الموبايل, ملصقات تغطية الكاميرا, منع التصوير في المناسبات, '
