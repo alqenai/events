@@ -38,6 +38,7 @@
       ${G.card?`<img src="${esc(G.card)}" alt="بطاقة الموعد" style="width:100%;border-radius:14px;border:1px solid var(--sand)">`:''}
       <p class="sm muted" style="margin:14px 0 0">مرحبا ${esc(G.me.name)}، عندك دعوة لموعد</p><h1>${esc(G.title)}</h1>
       <p>🗓 ${D.arDate(G.date)} · ⏰ ${D.arTime(G.time)}${G.place||G.map?'<br>📍 <a href="'+esc(G.map||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(G.place))+'" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">'+esc(G.place||'الموقع')+'</a> <span class="sm muted">(يفتح قوقل مابس)</span>':''}</p>
+      ${G.gnote?`<div style="margin:14px 0;padding:14px 16px;background:#fdf3dc;border:1px solid #e8cf97;border-inline-start:5px solid var(--gold);border-radius:12px"><b style="color:#8a6a2c">📌 ملاحظات من ${esc(f.name)}</b><div style="margin-top:6px;white-space:pre-line;line-height:1.8">${esc(G.gnote)}</div></div>`:''}
       ${G.count>1?`<p class="sm muted">موعد جماعي مع ${G.count} أشخاص${G.others&&G.others.length?': '+G.others.map((o)=>esc(o.name)).join('، '):''}</p>`:''}
       ${G.conflict&&G.me.state!=='no'?'<div class="warn">⚠️ ملاحظة: في تقويمك على الموعد موعد ثاني في نفس الوقت.</div>':''}
       ${G.status!=='on'?'<div class="warn">هذا الموعد ملغي.</div>':G.past?'<div class="warn">هذا الموعد خلص.</div>':''}
