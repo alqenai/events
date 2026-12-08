@@ -76,6 +76,7 @@
 .typ button{border:2px solid var(--sand);background:#fff;border-radius:16px;padding:16px;text-align:right;cursor:pointer}
 .typ button b{display:block;font-family:'El Messiri';font-size:19px}.typ button small{color:var(--muted);font-size:13.5px}
 .typ button.on{border-color:var(--gold);background:#fffaf0}
+.typ.t3{grid-template-columns:repeat(3,1fr)}
 .typ .ic{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;margin-bottom:8px}.typ .ic span{width:20px;height:20px}
 .picup{display:flex;align-items:center;gap:14px}.picup .pv{width:76px;height:76px;border-radius:16px;border:1.5px dashed var(--gold);display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--gold);font-size:30px}
 .picup .pv img{width:100%;height:100%;object-fit:cover}.picup .pv.c{border-radius:50%}
@@ -95,7 +96,7 @@ canvas.prev{width:100%;height:auto;border-radius:14px;border:1px solid var(--san
   .ot .g2,.ot .g3{grid-template-columns:1fr}
   .mgrid{gap:3px}.mgrid .d{min-height:64px;padding:3px;border-radius:8px}.mgrid .d .ev{font-size:0;height:7px;padding:0;margin-top:3px;border-radius:4px}
   .wgrid{grid-template-columns:1fr}.wgrid .c{min-height:0}
-  .typ{grid-template-columns:1fr}.mod{padding:14px 8px}.mod .in{padding:20px 16px}
+  .typ,.typ.t3{grid-template-columns:1fr}.mod{padding:14px 8px}.mod .in{padding:20px 16px}
   .msgs .m{max-width:92%}
 }
 
