@@ -511,7 +511,12 @@ async function handleOt(req, res, url) {
     }
     if (p === '/api/ot/logout') { const t = otToken(req); if (t) await dash('POST', D + 'logout', { token: t }).catch(() => {}); otSet(res, null); return sendJson(res, 200, { ok: true }); }
     if (p === '/api/ot/app') {
-      const t = otToken(req);
+      let t = otToken(req);
+      /* signed in on the site (WhatsApp code or www.cavaraty.com e-mail): the same person in On Time (Ali, 8 Dec 2026) */
+      if (!t && tokenOf(req)) {
+        try { const r = await dash('POST', D + 'login/site', { token: tokenOf(req) }); if (/^[A-Za-z0-9_-]{20,80}$/.test(String(r.token || ''))) { t = r.token; otSet(res, t); } }
+        catch (e) { if (e.status === 409) return sendJson(res, 409, { error: 'no_phone', message: e.message }); }
+      }
       if (!t) return sendJson(res, 401, { error: 'login' });
       if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'app?token=' + encodeURIComponent(t)));
       if (tooMany(ip, 'otapp', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
