@@ -242,9 +242,9 @@
     let dt = 0;
     function draw() { clearTimeout(dt); dt = setTimeout(async () => { if (F.kind !== 'with' || !$('#cv', vw)) return; const c = await D.card(val(), S.me.account); const cv = $('#cv', vw); if (!cv) return; cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); }, 250); }
     // card follows the form live: typing, pickers (Safari fires only change), chips
-    ['#tt', '#dt', '#tm', '#pl'].forEach((s) => { ['input', 'change', 'keyup'].forEach((ev) => $(s, vw).addEventListener(ev, draw)); });
+    ['#tt', '#dt', '#tm', '#pl', '#mp'].forEach((s) => { ['input', 'change', 'keyup'].forEach((ev) => $(s, vw).addEventListener(ev, draw)); });
     ['#dt', '#tm', '#du'].forEach((s) => { $(s, vw).addEventListener('change', () => { check(); cost(); }); });
-    const val = () => ({ kind: F.kind, title: $('#tt', vw).value.trim() || 'عنوان الموعد', date: $('#dt', vw).value, time: $('#tm', vw).value || '17:00', place: $('#pl', vw).value.trim() });
+    const val = () => ({ kind: F.kind, title: $('#tt', vw).value.trim() || 'عنوان الموعد', date: $('#dt', vw).value, time: $('#tm', vw).value || '17:00', place: $('#pl', vw).value.trim(), map: $('#mp', vw).value.trim() });
     kd('with');
     $('#sv', vw).onclick = async () => {
       $('#er', vw).textContent = ''; const btn = $('#sv', vw); busy(btn, true);

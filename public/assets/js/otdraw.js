@@ -99,10 +99,24 @@
     x.fillStyle = G; x.fillRect(W - 64 - 90, 214, 90, 3);
     x.textAlign = 'right'; x.fillStyle = G; x.font = '500 28px "Readex Pro"'; x.fillText('دعوة لموعد', W - 64, 262);
     x.fillStyle = K; x.font = '700 70px "El Messiri"';
-    const tl = wrap(x, a.title, W - 160, 2); tl.forEach((l, i) => x.fillText(l, W - 64, 346 + i * 84));
+    const qrOn = /^https?:\/\/\S+$/i.test(String(a.map || '').trim()) && !!window.qrcode;
+    const tl = wrap(x, a.title, qrOn ? W - 520 : W - 160, 2); tl.forEach((l, i) => x.fillText(l, W - 64, 346 + i * 84));
     let Y = 346 + tl.length * 84 + 20;
-    const row = (icon, t) => { x.fillStyle = G; x.font = '400 34px "Readex Pro"'; x.fillText(icon, W - 64, Y); x.fillStyle = K; x.font = '400 34px "Readex Pro"'; x.fillText(fit(x, t, W - 220), W - 120, Y); Y += 62; };
+    const row = (icon, t) => { x.fillStyle = G; x.font = '400 34px "Readex Pro"'; x.fillText(icon, W - 64, Y); x.fillStyle = K; x.font = '400 34px "Readex Pro"'; x.fillText(fit(x, t, qrOn ? W - 580 : W - 220), W - 120, Y); Y += 62; };
     row('🗓', arDate(a.date)); row('⏰', arTime(a.time).replace(' م', ' مساءً').replace(' ص', ' صباحاً')); if (a.place) row('📍', a.place);
+    // Google Maps link -> QR on the card, scan to open the location (Ali, 8 Dec)
+    const mp = String(a.map || '').trim();
+    if (/^https?:\/\/\S+$/i.test(mp) && window.qrcode) {
+      try {
+        const q = window.qrcode(0, 'M'); q.addData(mp); q.make();
+        const n = q.getModuleCount(), S = 250, bx = 92, by = 250, cell = Math.floor(S / (n + 2)), off = (S - cell * n) / 2;
+        rr(x, bx - 16, by - 16, S + 32, S + 32, 22); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = G; x.stroke();
+        x.fillStyle = K;
+        for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(bx + off + k * cell, by + off + r * cell, cell, cell);
+        x.textAlign = 'center'; x.fillStyle = G; x.font = '500 26px "Readex Pro"'; x.fillText('📍 امسح الكود للموقع', bx + S / 2, by + S + 62);
+        x.textAlign = 'right';
+      } catch (e) { /* link too long for a QR: card without it */ }
+    }
     foot(x, W, H - 26);
     return c;
   }
