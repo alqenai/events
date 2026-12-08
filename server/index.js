@@ -477,6 +477,76 @@ async function handleInv(req, res, url) {
   }
   return sendJson(res, 404, { error: 'not_found' });
 }
+/* ---------- «على الموعد · On Time» (dashboard: server/ontime.js, Ali 8 Dec 2026) ----------
+   Free appointments and WhatsApp reminders. Anyone signs in with a WhatsApp code; the dashboard's token stays in its
+   own HttpOnly cookie (ot_s). Invitees answer on /r/<code> without signing in. */
+const OT_COOKIE = 'ot_s';
+function otToken(req) { const m = String(req.headers.cookie || '').match(/(?:^|;\s*)ot_s=([A-Za-z0-9_-]{20,80})/); return m ? m[1] : null; }
+function otSet(res, token) { res.setHeader('Set-Cookie', `${OT_COOKIE}=${token || ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${token ? 60 * 86400 : 0}`); }
+async function handleOt(req, res, url) {
+  const p = url.pathname;
+  if (!backendOn()) return sendJson(res, 503, { error: 'off', message: 'الخدمة مو متوفرة الحين، جرب بعد شوي.' });
+  const ip = ipOf(req), D = '/ontime/';
+  const big = p === '/api/ot/app' ? 5 * 1024 * 1024 : 16 * 1024;
+  const body = req.method === 'POST' ? await readBody(req, big).then((t) => JSON.parse(t || '{}')).catch(() => null) : {};
+  if (body === null) return sendJson(res, 400, { error: 'invalid_json', message: 'الملف كبير أو غير صالح.' });
+  try {
+    if (req.method === 'POST' && p === '/api/ot/start') {
+      if (tooMany(ip, 'otp', 6)) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
+      const phone = kwPhone(body.phone);
+      if (!phone) return sendJson(res, 422, { error: 'phone', message: 'اكتب رقم موبايل كويتي من 8 أرقام.' });
+      if (tooMany(phone, 'otp-phone', 5) || siteBusy('otp')) return sendJson(res, 429, { error: 'too_many', message: 'طلبت رموز كثير. جرب بعد ساعة.' });
+      const r = await dash('POST', D + 'login/start', { phone }, 15000, { 'X-Client-IP': ip });
+      return sendJson(res, 200, { ok: true, phone, wait: r.wait || 60 });
+    }
+    if (req.method === 'POST' && p === '/api/ot/verify') {
+      if (tooMany(ip, 'verify', 20)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+      const phone = kwPhone(body.phone), c = String(body.code || '').replace(/\D/g, '').slice(0, 8);
+      if (!phone || c.length < 6) return sendJson(res, 422, { error: 'code', message: 'اكتب الرمز كامل.' });
+      if (tooMany(phone, 'verify-phone', 15)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثير. جرب بعد ساعة.' });
+      const r = await dash('POST', D + 'login/verify', { phone, code: c });
+      if (!/^[A-Za-z0-9_-]{20,80}$/.test(String(r.token || ''))) throw Object.assign(new Error('الرمز غلط'), { status: 401 });
+      otSet(res, r.token);
+      return sendJson(res, 200, { ok: true, account: !!r.account, name: r.name || '' });
+    }
+    if (p === '/api/ot/logout') { const t = otToken(req); if (t) await dash('POST', D + 'logout', { token: t }).catch(() => {}); otSet(res, null); return sendJson(res, 200, { ok: true }); }
+    if (p === '/api/ot/app') {
+      const t = otToken(req);
+      if (!t) return sendJson(res, 401, { error: 'login' });
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'app?token=' + encodeURIComponent(t)));
+      if (tooMany(ip, 'otapp', 600)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
+      const data = plain(body.data), action = txt(body.action, 20);
+      for (const k of ['pic', 'card']) if (data[k] && !photoOk(data[k])) return sendJson(res, 422, { error: 'photo', message: 'ارفع صورة JPG أو PNG.' });
+      if (action === 'add' && tooMany(ip, 'otadd', 120)) return sendJson(res, 429, { error: 'too_many', message: 'طلبات كثيرة، جرب بعد شوي.' });
+      return sendJson(res, 200, await dash('POST', D + 'app', { token: t, action, data }, 30000));
+    }
+    if (p === '/api/ot/r') {
+      const t = code(req.method === 'GET' ? url.searchParams.get('t') : body.t);
+      if (!t) return sendJson(res, 404, { error: 'not_found', message: 'الرابط غير صالح.' });
+      if (req.method === 'GET') return sendJson(res, 200, await dash('GET', D + 'r?t=' + t));
+      if (tooMany(ip, 'otreply', 60)) return sendJson(res, 429, { error: 'too_many', message: 'محاولات كثيرة، جرب بعد شوي.' });
+      const out = { t, act: txt(body.act, 20) };
+      if (out.act === 'propose') { out.date = txt(body.date, 10); out.time = txt(body.time, 5); out.note = txt(body.note, 120); }
+      if (out.act === 'conflict') { out.other = txt(body.other, 30); out.choice = txt(body.choice, 10); }
+      return sendJson(res, 200, await dash('POST', D + 'r', out));
+    }
+  } catch (e) {
+    if (e.status === 401 && p === '/api/ot/app') otSet(res, null);
+    return accErr(res, e);
+  }
+  return sendJson(res, 404, { error: 'not_found' });
+}
+/* On Time pictures: logos, photos and appointment cards (WhatsApp fetches the card for the invite) */
+async function otPic(res, name) {
+  if (!/^o[A-Za-z0-9_-]{10,20}\.(jpg|png)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
+  try {
+    const r = await fetch(config.dashboardApiUrl + '/ontime/pic?f=' + name, { headers: { 'X-Api-Key': config.dashboardApiKey }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) { res.writeHead(404); return res.end(); }
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.writeHead(200, { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Content-Length': buf.length });
+    return res.end(buf);
+  } catch (e) { console.error('on time picture failed', e.message); res.writeHead(502); return res.end(); }
+}
 /* a card picture from the dashboard (WhatsApp fetches it for the invite's header) */
 async function cardPic(res, name) {
   if (!/^([cpqs][A-Za-z0-9_-]{8,20}\.(jpg|png|webp)|g[A-Za-z0-9_-]{8,40}\.png)$/.test(name) || !backendOn()) { res.writeHead(404); return res.end(); }
@@ -493,6 +563,7 @@ async function handleApi(req, res, url) {
   const p = url.pathname;
   if (p.startsWith('/api/account/')) return handleAccount(req, res, p);
   if (p.startsWith('/api/inv/')) return handleInv(req, res, url);
+  if (p.startsWith('/api/ot/')) return handleOt(req, res, url);
   if (req.method === 'GET' && p === '/api/health') return sendJson(res, 200, { ok: true, backend: backendOn() });
 
   if (req.method === 'GET' && p === '/api/site') {
@@ -557,7 +628,7 @@ async function handleApi(req, res, url) {
 
 /* invitation pages: /i/<code> guest, /d/<code> family helper, /scan door scanner, /invitations host (Arabic) */
 const ASSET_VER = Date.now().toString(36);
-const INV_PAGES = [[/^\/i\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/invite.html'], [/^\/d\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/delegate.html'], [/^\/scan\/?$/, '/inv/scan.html'], [/^\/invitations\/?$/, '/inv/host.html']];
+const INV_PAGES = [[/^\/i\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/invite.html'], [/^\/d\/[A-Za-z0-9_-]{10,40}\/?$/, '/inv/delegate.html'], [/^\/scan\/?$/, '/inv/scan.html'], [/^\/invitations\/?$/, '/inv/host.html'], [/^(\/en)?\/on-time\/app\/?$/, '/ot/app.html'], [/^\/r\/[A-Za-z0-9_-]{10,40}\/?$/, '/ot/reply.html']];
 function serveStatic(req, res, url) {
   let rel = decodeURIComponent(url.pathname);
   const ip = INV_PAGES.find(([re]) => re.test(rel));
@@ -621,6 +692,7 @@ const server = http.createServer(async (req, res) => {
       return await handleApi(req, res, url);
     }
     if (url.pathname.startsWith('/c/')) return await cardPic(res, url.pathname.slice(3));
+    if (url.pathname.startsWith('/o/')) return await otPic(res, url.pathname.slice(3));
     return serveStatic(req, res, url);
   } catch (e) {
     console.error(e);

@@ -45,6 +45,12 @@ PAGES = {
         'en': ('WhatsApp e-invitations with RSVP & QR entry · Cavaraty Events',
                'We send your invitation to your guests on WhatsApp from our official number, with one-tap RSVP, reminders and a QR entry pass. From 45 KD.'),
     },
+    'on-time': {
+        'ar': ('على الموعد · تذكير بالمواعيد وتأكيدها بالواتساب مجاناً · كفراتي إيفنتس',
+               'نظّم مواعيدك مجاناً: تذكيرات لك بالواتساب، ومواعيد مع الناس يقبلونها أو يعتذرون بضغطة، وملخص كل صبح وصورة أسبوعك. لحسابك الشخصي أو لشركتك بشعارك.'),
+        'en': ('On Time · Free WhatsApp appointment reminders & confirmations · Cavaraty Events',
+               'Organise your appointments for free: WhatsApp reminders for you, appointments people accept or decline in one tap, a morning brief and a picture of your week. Personal or company account with your logo.'),
+    },
     'pricing': {
         'ar': ('الأسعار · تغطية كاميرات الهواتف والدعوات الإلكترونية · كفراتي إيفنتس',
                'أسعار تغطية كاميرات الهواتف حسب عدد الضيوف مع تأمين 100 د.ك يرجع بعد المناسبة، وباقات الدعوات الإلكترونية بالواتساب.'),
@@ -76,11 +82,11 @@ PAGES = {
 }
 CRUMB = {'ar': 'الرئيسية', 'en': 'Home'}
 SHORT = {  # breadcrumb names
-    'covering': ('تغطية كاميرات الهواتف', 'Phone camera covering'), 'e-invitations': ('الدعوات الإلكترونية', 'E-invitations'),
+    'covering': ('تغطية كاميرات الهواتف', 'Phone camera covering'), 'e-invitations': ('الدعوات الإلكترونية', 'E-invitations'), 'on-time': ('على الموعد', 'On Time'),
     'pricing': ('الأسعار', 'Pricing'), 'faq': ('الأسئلة الشائعة', 'FAQ'), 'contact': ('تواصل معنا', 'Contact us'),
     'book': ('احجز', 'Book'), 'terms': ('الشروط والأحكام', 'Terms & conditions'),
 }
-PRIORITY = {'index': '1.0', 'covering': '0.9', 'e-invitations': '0.9', 'pricing': '0.8', 'book': '0.8', 'faq': '0.7', 'contact': '0.6', 'terms': '0.3'}
+PRIORITY = {'index': '1.0', 'covering': '0.9', 'e-invitations': '0.9', 'on-time': '0.9', 'pricing': '0.8', 'book': '0.8', 'faq': '0.7', 'contact': '0.6', 'terms': '0.3'}
 
 BLOCK = re.compile(r'\n?<!-- seo -->.*?<!-- /seo -->', re.S)
 OLD = re.compile(r'\n?<(?:title>[^<]*</title|meta (?:name|property)="(?:description|keywords|robots|og:[^"]+|twitter:[^"]+)"[^>]*)>')
@@ -108,8 +114,10 @@ def business(lang):
 def service(page, lang):
     ar = lang == 'ar'
     s = {'@type': 'Service', 'name': SHORT[page][0 if ar else 1], 'description': PAGES[page][lang][1], 'url': url(page, lang),
-         'serviceType': 'Phone camera covering' if page == 'covering' else 'Electronic invitations',
+         'serviceType': 'Phone camera covering' if page == 'covering' else 'Appointment reminders' if page == 'on-time' else 'Electronic invitations',
          'provider': {'@id': SITE + '/#business'}, 'areaServed': {'@type': 'Country', 'name': 'Kuwait'}}
+    if page == 'on-time':  # free at launch (Ali, 8 Dec 2026)
+        s['offers'] = {'@type': 'Offer', 'priceCurrency': 'KWD', 'price': '0', 'url': url('on-time', lang)}
     if page == 'e-invitations':  # the starting package price is already on the page; covering prices stay off
         s['offers'] = {'@type': 'Offer', 'priceCurrency': 'KWD', 'price': '45', 'url': url('book', lang) + '?service=invites'}
     return s
@@ -155,7 +163,7 @@ def block(page, lang, doc):
     graph = [business(lang),
              {'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/', 'name': NAME_EN, 'alternateName': NAME_AR,
               'inLanguage': ['ar', 'en'], 'publisher': {'@id': SITE + '/#business'}}]
-    if page in ('covering', 'e-invitations'):
+    if page in ('covering', 'e-invitations', 'on-time'):
         graph.append(service(page, lang))
     if page == 'faq':
         graph.append(faq(doc))
