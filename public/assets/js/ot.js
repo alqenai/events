@@ -194,7 +194,7 @@
   /* ---------- new appointment ---------- */
   function add(vw, pre) {
     const cfg = S.me.cfg, set = S.me.account.set, F = { kind: 'with', rem: (set.rem || [60]).slice(0, 2), days: [], people: [{ name: '', phone: '' }], label: { ar: 'دعوة', en: 'INVITATION' } };
-    vw.innerHTML = `<div class="box"><div class="typ" id="kd"><button type="button" data-k="me"><div class="ic"><span data-i="clock"></span></div><b>تذكير لي</b><small>«تذكيراتي»: نذكرك بالواتساب مرة أو مرتين بالوقت اللي تختاره.</small></button>
+    vw.innerHTML = `<div class="box"><div class="typ t3" id="kd"><button type="button" data-k="me"><div class="ic"><span data-i="clock"></span></div><b>تذكير لي</b><small>«تذكيراتي»: نذكرك بالواتساب مرة أو مرتين بالوقت اللي تختاره.</small></button>
       <button type="button" data-k="with" class="on"><div class="ic"><span data-i="users"></span></div><b>موعد مع شخص</b><small>«موعد مع»: نرسل له دعوة يقبلها أو يعتذر، ونذكره، ونبلغك بالرد. إلى ${cfg.groupMax} أشخاص.</small></button>
       <button type="button" data-per="1"><div class="ic"><span data-i="calendar"></span></div><b>فترة</b><small>إجازة، سفر، دورة… من تاريخ إلى تاريخ. تطلع في رزنامتك ونذكرك قبلها.</small></button></div>
       <label class="f">عنوان الموعد<input id="tt" maxlength="80" placeholder="مثال: جلسة متابعة"></label>
