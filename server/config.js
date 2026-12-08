@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 
 const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
+const newNumber = (v, n) => (!v || /60003469$/.test(String(v).replace(/[^\d]/g, '')) ? n : v);
 
 module.exports = {
   port: Number(process.env.PORT) || 3000,
@@ -32,9 +33,11 @@ module.exports = {
   dataDir: process.env.DATA_DIR || path.join(os.homedir(), 'cavaraty-events-data'),
 
   // Public contact details, shown on the site only when set.
+  // Ali (8 Dec 2026): the events WhatsApp + phone is now +965 98855969 everywhere; the old 60003469 still in the
+  // Hostinger env is swapped here so the site changes without touching the env (change the env to override).
   contact: {
-    whatsapp: (process.env.CONTACT_WHATSAPP || '').replace(/[^\d]/g, ''),
-    phone: process.env.CONTACT_PHONE || '',
+    whatsapp: newNumber((process.env.CONTACT_WHATSAPP || '').replace(/[^\d]/g, ''), '96598855969'),
+    phone: newNumber(process.env.CONTACT_PHONE || '', '+96598855969'),
     email: process.env.CONTACT_EMAIL || '',
     instagram: (process.env.CONTACT_INSTAGRAM || '').replace(/^@/, ''),
   },
