@@ -214,7 +214,7 @@ function card(){
 /* entry pass = the card + each guest's QR (Ali, 7 Dec): preview both, and for an uploaded card, where the QR goes */
 let pvMode='card',draftQr=null;
 const pvTabs=()=>`<div class="chips pv-t"><button type="button" data-pvm="card" class="${pvMode==='card'?'on':''}">الدعوة</button><button type="button" data-pvm="pass" class="${pvMode==='pass'?'on':''}">بطاقة الدخول</button></div>`;
-const curQr=()=>draftQr||V.card.qr||{x:.5,y:.85,s:.22};
+const curQr=()=>draftQr||V.card.qr||{x:.5,y:.74,s:.22};
 const qrDirty=()=>!!draftQr&&JSON.stringify(draftQr)!==JSON.stringify(V.card.qr||null);
 const qStyle=()=>{const q=curQr();return `left:${(q.x-q.s/2)*100}%;top:calc(${q.y*100}% - ${q.s*50}cqw);width:${q.s*100}%;`;};
 function passUp(ed){
