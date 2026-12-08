@@ -89,35 +89,60 @@
   }
 
   /* ---------- the appointment card (WhatsApp invite header) ---------- */
-  async function card(a, owner) {
+  /* layout A (Ali 8 Dec): a personal letter. Owner lockup top right, the corner word (دعوة / INVITATION or the owner's
+     own) top left, «عزيزي فهد، يسعدني أدعوك إلى», details, the place as a QR, «مع التحية» + the owner's name */
+  async function card(a, owner, opt) {
     await fonts();
-    const W = 1200, H = 800, [c, x] = canvas(W, H);
+    opt = opt || {};
+    const W = 1200, H = 800, [c, x] = canvas(W, H), co = owner && owner.type === 'company';
     x.fillStyle = IV; x.fillRect(0, 0, W, H);
-    x.strokeStyle = G; x.lineWidth = 2; rr(x, 30, 30, W - 60, H - 60, 26); x.stroke();
-    x.globalAlpha = 0.07; x.lineWidth = 3; [[150, 640, 150], [260, 640, 150]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); }); x.globalAlpha = 1;
-    await head(x, W, 72, owner);
-    x.fillStyle = G; x.fillRect(W - 64 - 90, 214, 90, 3);
-    x.textAlign = 'right'; x.fillStyle = G; x.font = '500 28px "Readex Pro"'; x.fillText('دعوة لموعد', W - 64, 262);
-    x.fillStyle = K; x.font = '700 70px "El Messiri"';
+    x.globalAlpha = 0.07; x.strokeStyle = G; x.lineWidth = 3; [[150, 700, 170], [270, 700, 170]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); }); x.globalAlpha = 1;
+    x.strokeStyle = G; x.lineWidth = 2; rr(x, 22, 22, W - 44, H - 44, 24); x.stroke();
+    x.strokeStyle = '#d9c49a'; x.lineWidth = 1; rr(x, 34, 34, W - 68, H - 68, 16); x.stroke();
+    await head(x, W, 66, owner);
+    /* the corner word */
+    const lab = a.label || {}, ar = String(lab.ar || 'دعوة'), en = String(lab.en == null ? 'INVITATION' : lab.en);
+    x.textAlign = 'left'; x.fillStyle = G; x.font = '700 46px "El Messiri"'; x.fillText(ar, 92, 104);
+    if (en) { x.save(); x.direction = 'ltr'; try { x.letterSpacing = '7px'; } catch (e) { /* old browser */ } x.fillStyle = '#8a7a5c'; x.font = '500 18px "Cinzel"'; x.fillText(en.toUpperCase(), 92, 150); x.restore(); }
+    x.fillStyle = G; x.fillRect(92, en ? 176 : 140, 80, 2);
+    /* the letter */
     const qrOn = (/^https?:\/\/\S+$/i.test(String(a.map || '').trim()) || !!String(a.place || '').trim()) && !!window.qrcode;
-    const tl = wrap(x, a.title, qrOn ? W - 520 : W - 160, 2); tl.forEach((l, i) => x.fillText(l, W - 64, 346 + i * 84));
-    let Y = 346 + tl.length * 84 + 20;
-    const row = (icon, t) => { x.fillStyle = G; x.font = '400 34px "Readex Pro"'; x.fillText(icon, W - 64, Y); x.fillStyle = K; x.font = '400 34px "Readex Pro"'; x.fillText(fit(x, t, qrOn ? W - 580 : W - 220), W - 120, Y); Y += 62; };
+    const R = W - 92, maxW = qrOn ? W - 560 : W - 200;
+    let Y = 262;
+    x.textAlign = 'right';
+    if (opt.to) {
+      const hi = co ? 'عزيزنا ' : 'عزيزي ';
+      x.font = '600 40px "El Messiri"'; x.fillStyle = K; x.fillText(hi, R, Y);
+      const w1 = x.measureText(hi).width; x.fillStyle = G; x.fillText(fit(x, opt.to, maxW - w1 - 20) + '،', R - w1, Y);
+      Y += 50;
+    }
+    x.fillStyle = MU; x.font = '300 26px "Readex Pro"'; x.fillText(co ? 'يسعدنا ندعوك إلى' : 'يسعدني أدعوك إلى', R, Y); Y += 66;
+    x.fillStyle = K; x.font = '700 64px "El Messiri"';
+    const tl = wrap(x, a.title, maxW, 2); tl.forEach((l, i) => x.fillText(l, R, Y + i * 76)); Y += tl.length * 76 + 12;
+    const y0 = Y - 24;
+    const row = (icon, t) => { x.fillStyle = G; x.font = '400 30px "Readex Pro"'; x.fillText(icon, R - 22, Y); x.fillStyle = K; x.fillText(fit(x, t, maxW - 80), R - 72, Y); Y += 54; };
     row('🗓', arDate(a.date)); row('⏰', arTime(a.time).replace(' م', ' مساءً').replace(' ص', ' صباحاً')); if (a.place) row('📍', a.place);
-    // Google Maps link -> QR on the card, scan to open the location (Ali, 8 Dec)
-    const mp = String(a.map || '').trim() || (a.place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.place) : '');   // no map link: a Maps search for the place (Ali 8 Dec)
+    x.fillStyle = G; x.fillRect(R - 3, y0, 3, Y - y0 - 26);
+    /* the place as a QR: the map link, or a Maps search for the place (Ali 8 Dec) */
+    const mp = String(a.map || '').trim() || (a.place ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.place) : '');
+    const S = 210, bx = 106, by = 236;
     if (/^https?:\/\/\S+$/i.test(mp) && window.qrcode) {
       try {
         const q = window.qrcode(0, 'M'); q.addData(mp); q.make();
-        const n = q.getModuleCount(), S = 250, bx = 92, by = 250, cell = Math.floor(S / (n + 2)), off = (S - cell * n) / 2;
-        rr(x, bx - 16, by - 16, S + 32, S + 32, 22); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = G; x.stroke();
+        const n = q.getModuleCount(), cell = Math.floor(S / (n + 2)), off = (S - cell * n) / 2;
+        rr(x, bx - 14, by - 14, S + 28, S + 28, 20); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = G; x.stroke();
         x.fillStyle = K;
         for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(bx + off + k * cell, by + off + r * cell, cell, cell);
-        x.textAlign = 'center'; x.fillStyle = G; x.font = '500 26px "Readex Pro"'; x.fillText('📍 امسح الكود للموقع', bx + S / 2, by + S + 62);
-        x.textAlign = 'right';
+        x.textAlign = 'center'; x.fillStyle = G; x.font = '400 21px "Readex Pro"'; x.fillText('امسح الكود للموقع', bx + S / 2, by + S + 44);
       } catch (e) { /* link too long for a QR: card without it */ }
     }
-    foot(x, W, H - 26);
+    /* signature */
+    const nm = (owner && owner.name) || '';
+    if (nm) {
+      x.textAlign = 'center'; x.fillStyle = MU; x.font = '300 22px "Readex Pro"'; x.fillText('مع التحية،', bx + S / 2, H - 182);
+      x.fillStyle = K; x.font = '700 38px "El Messiri"'; x.fillText(fit(x, nm, 330), bx + S / 2, H - 136);
+    }
+    foot(x, W, H - 18);
     return c;
   }
 
@@ -132,11 +157,14 @@
     const items = list.filter((a) => a.status !== 'cancelled' && !(opts.hideMine && a.kind === 'me')).sort((p, q) => (p.date + p.time < q.date + q.time ? -1 : 1));
     x.textAlign = 'left'; x.fillStyle = K; x.font = '700 40px "El Messiri"';
     const ttl = kind === 'day' ? 'يومك' : kind === 'week' ? 'أسبوعك' : 'شهرك';
-    x.fillText(ttl, 64, 92);
+    // the owner's name always on top, so it is clear whose appointments these are (Ali, 8 Dec)
+    const nm = owner && owner.name && !owner.pic ? owner.name : '';
+    if (nm) { x.fillText(fit(x, nm, W / 2 - 120), 64, 80); x.fillStyle = G; x.font = '600 28px "El Messiri"'; x.fillText(ttl, 64, 124); }
+    else x.fillText(ttl, 64, 92);
     x.fillStyle = MU; x.font = '300 24px "Readex Pro"';
     const to = kind === 'week' ? addDays(from, 6) : kind === 'month' ? new Date(Date.UTC(+from.slice(0, 4), +from.slice(5, 7), 0)).toISOString().slice(0, 10) : from;
-    x.fillText(kind === 'day' ? arDate(from) : kind === 'week' ? arDate(from) + ' - ' + arDate(to) : MONTHS[+from.slice(5, 7) - 1] + ' ' + from.slice(0, 4), 64, 140);
-    x.fillText(items.length + (items.length === 1 ? ' موعد' : ' مواعيد'), 64, 184);
+    x.fillText(kind === 'day' ? arDate(from) : kind === 'week' ? arDate(from) + ' - ' + arDate(to) : MONTHS[+from.slice(5, 7) - 1] + ' ' + from.slice(0, 4), 64, nm ? 166 : 140);
+    x.fillText(items.length + (items.length === 1 ? ' موعد' : ' مواعيد'), 64, nm ? 204 : 184);
     const top = 290;
     if (kind === 'day') dayList(x, items.filter((a) => a.date === from), W, top, H);
     else if (kind === 'month') month(x, items, from, W, top);
