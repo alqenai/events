@@ -153,7 +153,7 @@
 
 <div data-s="1">
 <h2>When is your event and how many guests?</h2><p class="sub" id="sub1">Greyed-out days don’t have enough covers for your guest count.</p>
-<div class="f"><span class="lb">Service</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>Phone camera covering<small>Our team covers your guests’ cameras</small></span></label><label><input type="radio" name="svc" value="both"><span>Covering + invitations<small>With WhatsApp e-invitations</small></span></label><label><input type="radio" name="svc" value="invites"><span>E-invitations only<small>No camera covering</small></span></label></div></div>
+<div class="f"><span class="lb">Service</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>Phone camera covering<small>Our team covers your guests’ cameras</small></span></label><label><input type="radio" name="svc" value="both"><span>Covering + invitations<small>With WhatsApp e-invitations</small></span></label><label><input type="radio" name="svc" value="invites"><span>E-invitations only<small>No camera covering</small></span></label><label><input type="radio" name="svc" value="ot"><span>On Time points<small>Buy points for your appointments and reminders</small></span></label></div></div>
 <div class="f hide2" id="fTier"><span class="lb">Invitations package: number of guests</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">Includes: card design or your own upload, WhatsApp invitations, RSVP, reminders, a QR entry pass, and family members can add their own guests.</p><div class="msg">Pick a package</div></div>
 <div class="f hide2" id="fExtras"><span class="lb">Optional extras for the invitations</span>
 <label class="xo" id="xoScan"><input type="checkbox" id="xScan"><span class="ic sm"><span data-i="qr"></span></span><span class="t"><b>Staff to scan entry passes</b><small>One of our team scans your guests' QR codes at the door.</small></span><b class="p" id="pScan">30 KD</b></label>
@@ -305,7 +305,7 @@
     $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
     $('sub1').textContent=onlyInv()?'Pick the date of your event and the number of guests.':'Greyed-out days don’t have enough covers for your guest count.';
     renderCal();summary();quote();}
-  document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>setSvc(r.value)));
+  document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>{if(r.value==='ot'){location.href=(location.pathname.startsWith('/en')?'/en':'')+'/on-time/app?v=pts';return;}setSvc(r.value);}));  // On Time points bought from here too (Ali 8 Dec)
   $('xScan').addEventListener('change',e=>{st.scan=e.target.checked;summary();quote();});
   $('xCare').addEventListener('change',e=>{st.care=e.target.checked;summary();quote();});
   $('tiers').addEventListener('change',e=>{if(e.target.name==='tier'){st.tier=+e.target.value;$('fTier').classList.remove('err');summary();quote();}});

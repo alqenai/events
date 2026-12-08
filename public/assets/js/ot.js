@@ -86,7 +86,7 @@
       S.me = await api('GET', 'app');
       if (!S.me.account) return signup(S.me.cfg);
       const v = new URLSearchParams(location.search).get('v');
-      if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; }
+      if (/^(day|week|month)$/.test(v || '')) { S.view = 'rep'; S.rep = v; } else if (v === 'pts') S.view = 'pts';
       main();
     } catch (e) { if (e.status === 401) login(); else if (e.status === 409) login(e.message); else app.innerHTML = `<div class="box empty">${esc(e.message)}</div>`; }
   }

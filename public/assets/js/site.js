@@ -13,7 +13,9 @@
   const I = (id) => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
   window.I = I;
   // two services only (Ali, 7 Dec 2026): camera covering and e-invitations
-  const nav = [['/', 'home', t('الرئيسية', 'Home')], ['/covering', 'covering', t('تغطية الكاميرات', 'Camera covering')], ['/e-invitations', 'einv', t('الدعوات الإلكترونية', 'E-invitations')], ['/on-time', 'ontime', t('على الموعد', 'On Time')]];  // On Time: third service, free (Ali, 8 Dec 2026)  // pricing and FAQ live in the footer (Ali)
+  // no «Home» link: the logo goes home; each service with its own icon (Ali, 8 Dec 2026)
+  const nav = [['/covering', 'covering', t('تغطية الكاميرات', 'Camera covering'), 'covering-icon'], ['/e-invitations', 'einv', t('الدعوات الإلكترونية', 'E-invitations'), 'einv-icon'], ['/on-time', 'ontime', t('على الموعد', 'On Time'), 'on-time-icon']];
+  const NI = (f) => `<img class="nic" src="/assets/img/${f}.svg" alt="" width="26" height="26">`;  // On Time: third service, free (Ali, 8 Dec 2026)  // pricing and FAQ live in the footer (Ali)
   const arrow = '<span data-i="arrow"></span>';
   const MENU = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   const acct = signedIn ? t('حسابي', 'My account') : t('تسجيل الدخول', 'Sign in');
@@ -26,7 +28,7 @@
   const h = document.createElement('header');
   h.className = 'site';
   h.innerHTML = `<div class="wrap"><a class="logo" href="${L('/')}" aria-label="Cavaraty Events"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events" width="254" height="36"></a>
-  <nav>${nav.map(([u, k, x]) => `<a href="${L(u)}" class="${k === page ? 'on' : ''}">${x}</a>`).join('')}</nav>
+  <nav>${nav.map(([u, k, x, f]) => `<a href="${L(u)}" class="${k === page ? 'on' : ''}">${NI(f)}${x}</a>`).join('')}</nav>
   <div class="hdr-l">${lang}<a class="mine${page === 'my' ? ' on' : ''}" href="${L('/my')}"><span data-i="users"></span>${acct}</a><a class="btn gl sm" href="${L('/book')}">${t('احجز الآن', 'Book now')} ${arrow}</a>
   <button class="burger" aria-label="${t('القائمة', 'Menu')}" aria-expanded="false">${MENU}</button></div></div>`;
   document.body.prepend(h);
@@ -34,7 +36,7 @@
 
   const m = document.createElement('div');
   m.className = 'mnav';
-  m.innerHTML = nav.map(([u, k, x]) => `<a href="${L(u)}">${x}</a>`).join('') + `<a href="${L('/my')}">${acct}</a>` + `<a href="${L('/contact')}">${t('تواصل معنا', 'Contact us')}</a>` + `<a href="${other}" lang="${EN ? 'ar' : 'en'}">${EN ? 'عربي' : 'English'}</a>` + `<a class="btn g" href="${L('/book')}">${t('احجز الآن', 'Book now')} ${arrow}</a>`;
+  m.innerHTML = nav.map(([u, k, x, f]) => `<a href="${L(u)}">${NI(f)}${x}</a>`).join('') + `<a href="${L('/my')}">${acct}</a>` + `<a href="${L('/contact')}">${t('تواصل معنا', 'Contact us')}</a>` + `<a href="${other}" lang="${EN ? 'ar' : 'en'}">${EN ? 'عربي' : 'English'}</a>` + `<a class="btn g" href="${L('/book')}">${t('احجز الآن', 'Book now')} ${arrow}</a>`;
   h.after(m);
   const burger = h.querySelector('.burger');
   burger.addEventListener('click', () => {

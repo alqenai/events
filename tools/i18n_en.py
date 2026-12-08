@@ -746,7 +746,9 @@ T += [
     ('مواعيد قادمة', 'upcoming appointments'),
     ('موعد قادم', 'upcoming appointment'),
     ('نقطة رصيدك', 'points balance'),
-    ('افتح على الموعد', 'Open On Time'),
+    ('ادخل على الموعد', 'Go to On Time'),
     ('ابدأ الحين', 'Start now'),
     ('شنو هي الخدمة؟', 'What is it?'),
+    ('رصيد على الموعد', 'On Time points'),
+    ('اشترِ نقاط لمواعيدك وتذكيراتك', 'Buy points for your appointments and reminders'),
 ]
