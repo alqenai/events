@@ -206,7 +206,7 @@
       <div id="rpw" class="hide" style="margin-top:8px"><label class="f" style="max-width:220px">لمدة<select id="wk">${[1, 2, 3, 4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 4 ? ' selected' : ''}>${n} ${n > 2 ? 'أسابيع' : n === 2 ? 'أسبوعين' : 'أسبوع'}</option>`).join('')}</select></label></div>
       <div id="cw"><h3 style="margin:16px 0 8px">بطاقة الموعد <span class="sm muted">(تطلع مع الدعوة بالواتساب)</span></h3><p class="sm muted" style="margin-bottom:6px">الكلمة اللي فوق البطاقة:</p><div class="chips" id="lb" style="flex-wrap:wrap">${LBL.map(([a, e], i) => `<button type="button" data-l="${i}" class="${i ? '' : 'on'}">${a} · ${e}</button>`).join('')}<button type="button" data-l="c">كلمة ثانية…</button></div><div id="lbw" class="hide row" style="margin:8px 0"><input id="lba" maxlength="20" placeholder="بالعربي، مثال: حفل تخرج" style="max-width:200px"><input id="lbe" maxlength="20" dir="ltr" placeholder="English (optional)" style="max-width:200px"></div><p class="sm muted" style="margin:6px 0">كل شخص توصله بطاقة باسمه.</p><canvas class="prev" id="cv"></canvas></div>
       <p class="sm muted" style="margin-top:12px">تنرسل الرسائل بقوالب ثابتة من رقم كفراتي إيفنتس الرسمي، وفيها زر «إيقاف الرسائل». ما نرسل للأشخاص من ${esc(cfg.quietFrom)} إلى ${esc(cfg.quietTo)}، ونذكّر اللي ما رد مرة وحدة بس.</p>
-      <p class="err" id="er"></p><button class="btn g" id="sv">احفظ الموعد <span data-i="arrow"></span></button>
+      <p class="err" id="er"></p><button class="btn g" id="sv">اعتمد الموعد <span data-i="arrow"></span></button>
       <span class="sm muted" id="cost" style="margin-inline-start:10px"></span></div>`;
     const kd = (k) => { F.kind = k; $$('#kd button', vw).forEach((b) => b.classList.toggle('on', b.dataset.k === k)); $('#pw', vw).classList.toggle('hide', k !== 'with'); $('#cw', vw).classList.toggle('hide', k !== 'with'); $('#gnw', vw).classList.toggle('hide', k !== 'with'); cost(); draw(); };
     $$('#lb button', vw).forEach((b) => { b.onclick = () => { $$('#lb button', vw).forEach((x) => x.classList.toggle('on', x === b)); const c = b.dataset.l === 'c'; $('#lbw', vw).classList.toggle('hide', !c); if (c) { $('#lba', vw).focus(); F.label = { ar: $('#lba', vw).value.trim(), en: $('#lbe', vw).value.trim() }; } else { const [a, e] = LBL[+b.dataset.l]; F.label = { ar: a, en: e }; } draw(); }; });
@@ -293,7 +293,7 @@
         const r = await act('add', data);
         S.me = r; S.day = data.date; S.cal = 'day'; go('cal');
         const n = (r.made || []).length;
-        toast(F.kind === 'with' ? (data.sendDate ? 'انحفظ الموعد ✅ الدعوة تنرسل ' + D.arDate(data.sendDate) + ' الساعة ' + D.arTime(data.sendTime) + '.' : 'انحفظ الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.') : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
+        toast(F.kind === 'with' ? (data.sendDate ? 'اعتمدنا الموعد ✅ الدعوة تنرسل ' + D.arDate(data.sendDate) + ' الساعة ' + D.arTime(data.sendTime) + '.' : 'اعتمدنا الموعد ✅ الدعوة بتوصلهم على الواتساب خلال دقيقة.') : 'انحفظ ✅ بنذكرك بالواتساب' + (n > 1 ? ' (' + n + ' مواعيد)' : '') + '.');
       } catch (e) { $('#er', vw).textContent = e.message; } finally { busy(btn, false); }
     };
   }
