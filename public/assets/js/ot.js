@@ -414,7 +414,7 @@
     const base = () => (S.rep === 'day' ? S.day : S.rep === 'week' ? weekStart(S.day) : S.day.slice(0, 8) + '01');
     const step = (n) => { S.day = S.rep === 'month' ? new Date(Date.UTC(+S.day.slice(0, 4), +S.day.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.rep === 'week' ? 7 : 1)); go('rep'); };
     $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1);
-    const c = await D.report(S.rep, all(), { from: base(), layout: S.layout || set.layout, hideMine: set.hideMine, owner: S.me.account });
+    const c = await D.report(S.rep, all(), { from: base(), layout: S.layout || set.layout, hideMine: set.hideMine, owner: S.me.account, occ: S.me.occ || [], per: S.me.per || [] });
     const cv = $('#rc', vw); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
     $('#dl', vw).onclick = () => { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'on-time-' + S.rep + '-' + base() + '.png'; a.click(); };
   }

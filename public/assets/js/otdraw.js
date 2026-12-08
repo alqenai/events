@@ -73,7 +73,11 @@
     x.restore();
   }
   /* status of one appointment: chip colours and words */
+  const OC = ['#b03a6f', '#fbe4ef'], PE = ['#2d6cb5', '#e3eefb'];
+  const tm = (a) => (a.allDay ? '' : arTime(a.time));
   function chip(a) {
+    if (a.kind === 'occ') return { fg: OC[0], bg: OC[1], t: 'مناسبة' };
+    if (a.kind === 'per') return { fg: PE[0], bg: PE[1], t: 'فترة' };
     if (a.guest) return { fg: G, bg: '#fff', line: G, t: 'من غيري' };
     if (a.kind === 'me') return { fg: G, bg: K, t: '◆ التزامي' };
     const P = (a.people || []), y = P.filter((p) => p.state === 'yes').length, w = P.filter((p) => p.state === 'wait' || p.state === 'prop').length;
@@ -154,7 +158,13 @@
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     x.fillStyle = IV; x.fillRect(0, 0, W, 250);
     await head(x, W, 52, owner);
-    const items = list.filter((a) => a.status !== 'cancelled' && !(opts.hideMine && a.kind === 'me')).sort((p, q) => (p.date + p.time < q.date + q.time ? -1 : 1));
+    const real = list.filter((a) => a.status !== 'cancelled' && !(opts.hideMine && a.kind === 'me'));
+    const to0 = kind === 'week' ? addDays(from, 6) : kind === 'month' ? new Date(Date.UTC(+from.slice(0, 4), +from.slice(5, 7), 0)).toISOString().slice(0, 10) : from;
+    /* occasions and periods on the pictures too (Ali, 8 Dec): all-day, first in their day */
+    const extra = [];
+    (opts.occ || []).forEach((o) => { if (o.next >= from && o.next <= to0) extra.push({ kind: 'occ', allDay: true, status: 'on', date: o.next, time: '00:00', title: (o.icon || '🎂') + ' ' + o.title }); });
+    (opts.per || []).forEach((pr) => { for (let d = pr.from < from ? from : pr.from; d <= pr.to && d <= to0; d = addDays(d, 1)) extra.push({ kind: 'per', allDay: true, status: 'on', date: d, time: '00:00', title: (pr.icon || '🏖') + ' ' + pr.name }); });
+    const items = extra.concat(real).sort((p, q) => (p.date + (p.allDay ? '' : p.time) < q.date + (q.allDay ? '' : q.time) ? -1 : 1));
     x.textAlign = 'left'; x.fillStyle = K; x.font = '700 40px "El Messiri"';
     const ttl = kind === 'day' ? 'يومك' : kind === 'week' ? 'أسبوعك' : 'شهرك';
     // the owner's name always on top, so it is clear whose appointments these are (Ali, 8 Dec)
@@ -164,18 +174,19 @@
     x.fillStyle = MU; x.font = '300 24px "Readex Pro"';
     const to = kind === 'week' ? addDays(from, 6) : kind === 'month' ? new Date(Date.UTC(+from.slice(0, 4), +from.slice(5, 7), 0)).toISOString().slice(0, 10) : from;
     x.fillText(kind === 'day' ? arDate(from) : kind === 'week' ? arDate(from) + ' - ' + arDate(to) : MONTHS[+from.slice(5, 7) - 1] + ' ' + from.slice(0, 4), 64, nm ? 166 : 140);
-    x.fillText(items.length + (items.length === 1 ? ' موعد' : ' مواعيد'), 64, nm ? 204 : 184);
+    x.fillText(real.length + (real.length === 1 ? ' موعد' : ' مواعيد'), 64, nm ? 204 : 184);
     const top = 290;
     if (kind === 'day') dayList(x, items.filter((a) => a.date === from), W, top, H);
     else if (kind === 'month') month(x, items, from, W, top);
     else if (opts.layout === 'B') weekCols(x, items, from, W, top, H);
     else if (opts.layout === 'C') weekCards(x, items, from, W, top);
     else weekRows(x, items, from, W, top);
-    legend(x, W, H - 110);
+    legend(x, W, H - 110, extra);
     foot(x, W, H);
     return c;
   }
-  function legend(x, W, Y) {
+  function legend(x, W, Y, extra) {
+    if (extra && extra.length) { let X2 = W - 64; [{ fg: OC[0], bg: OC[1], t: '🎂 مناسبة' }, { fg: PE[0], bg: PE[1], t: '🏖 فترة' }].filter((c, i) => extra.some((e) => e.kind === (i ? 'per' : 'occ'))).forEach((c) => { X2 -= drawChip(x, c, X2, Y - 52, 38, 18) + 12; }); }
     let X = W - 64;
     [{ fg: G, bg: K, t: '◆ التزامي' }, { fg: OK[0], bg: OK[1], t: 'مؤكد' }, { fg: WT[0], bg: WT[1], t: 'بانتظار الرد' }, { fg: NO[0], bg: NO[1], t: 'اعتذر' }, { fg: G, bg: '#fff', line: G, t: 'من غيري' }]
       .forEach((c) => { X -= drawChip(x, c, X, Y, 38, 18) + 12; });
@@ -187,7 +198,7 @@
       const y = Y + i * (h + 14), c = chip(a);
       rr(x, 64, y, W - 128, h, 20); x.fillStyle = a.kind === 'me' ? '#f7f4ee' : '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = a.guest ? G : SA; x.stroke();
       x.fillStyle = a.kind === 'me' ? K : G; x.fillRect(W - 64 - 8, y + 14, 8, h - 28);
-      x.textAlign = 'right'; x.fillStyle = K; x.font = '600 30px "El Messiri"'; x.fillText(arTime(a.time), W - 100, y + h / 2);
+      x.textAlign = 'right'; x.fillStyle = K; x.font = '600 30px "El Messiri"'; x.fillText(a.allDay ? 'كل اليوم' : arTime(a.time), W - 100, y + h / 2);
       x.font = '500 30px "Readex Pro"'; x.fillText(fit(x, a.title, W - 640), W - 260, y + h / 2 - (a.place ? 16 : 0));
       if (a.place) { x.fillStyle = MU; x.font = '300 22px "Readex Pro"'; x.fillText(fit(x, '📍 ' + a.place, W - 640), W - 260, y + h / 2 + 22); }
       drawChip(x, c, 64 + 24 + x.measureText('').width + 220, y + h / 2 - 22, 44, 20);
@@ -203,7 +214,7 @@
       if (!l.length) { x.fillStyle = '#b8b0a3'; x.font = '300 22px "Readex Pro"'; x.fillText('—', X, y + 50); }
       l.slice(0, 3).forEach((a) => {
         const c = chip(a); x.font = '500 21px "Readex Pro"';
-        const t = fit(x, arTime(a.time) + ' ' + a.title, 210), w = x.measureText(t).width + 30;
+        const t = fit(x, (a.allDay ? '' : arTime(a.time) + ' ') + a.title, 210), w = x.measureText(t).width + 30;
         if (X - w < 80) return;
         rr(x, X - w, y + 28, w, 46, 23); x.fillStyle = c.bg; x.fill(); if (c.line) { x.lineWidth = 2; x.strokeStyle = c.line; x.stroke(); }
         x.fillStyle = c.fg; x.textAlign = 'center'; x.fillText(t, X - w / 2, y + 52); x.textAlign = 'right'; X -= w + 10;
@@ -221,7 +232,7 @@
       l.slice(0, 7).forEach((a, k) => {
         const c = chip(a), y = Y + 110 + k * 112;
         rr(x, X + 10, y, cw - 20, 100, 12); x.fillStyle = c.bg; x.fill(); if (c.line) { x.lineWidth = 2; x.strokeStyle = c.line; x.stroke(); }
-        x.fillStyle = c.fg; x.font = '600 19px "Readex Pro"'; x.fillText(arTime(a.time), X + cw / 2, y + 24);
+        x.fillStyle = c.fg; x.font = '600 19px "Readex Pro"'; x.fillText(a.allDay ? 'كل اليوم' : arTime(a.time), X + cw / 2, y + 24);
         x.font = '400 17px "Readex Pro"'; wrap(x, a.title, cw - 34, 2).forEach((t, j) => x.fillText(t, X + cw / 2, y + 52 + j * 22));
         x.font = '500 14px "Readex Pro"'; x.fillText(c.t, X + cw / 2, y + 90);
       });
@@ -235,11 +246,11 @@
       rr(x, X2, y, w, ch, 20); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = SA; x.stroke();
       x.fillStyle = IV; rr(x, X2, y, w, 52, 20); x.fill(); x.fillRect(X2, y + 30, w, 22);
       x.textAlign = 'right'; x.fillStyle = K; x.font = '700 24px "El Messiri"'; x.fillText(DAYS[dd(d).getUTCDay()] + ' ' + dd(d).getUTCDate(), X2 + w - 22, y + 28);
-      x.textAlign = 'left'; x.fillStyle = MU; x.font = '400 18px "Readex Pro"'; x.fillText(l.length ? l.length + ' مواعيد' : 'فاضي', X2 + 22, y + 28);
+      x.textAlign = 'left'; x.fillStyle = MU; x.font = '400 18px "Readex Pro"'; const nl = l.filter((a) => !a.allDay).length; x.fillText(nl ? nl + ' مواعيد' : l.length ? '' : 'فاضي', X2 + 22, y + 28);
       l.slice(0, 3).forEach((a, k) => {
         const c = chip(a), yy = y + 74 + k * 46;
         x.fillStyle = c.line ? '#fff' : c.bg; x.beginPath(); x.arc(X2 + w - 30, yy + 14, 9, 0, Math.PI * 2); x.fill(); x.lineWidth = 3; x.strokeStyle = c.fg; x.stroke();
-        x.textAlign = 'right'; x.fillStyle = K; x.font = '400 21px "Readex Pro"'; x.fillText(fit(x, arTime(a.time) + '  ' + a.title, w - 80), X2 + w - 52, yy + 15);
+        x.textAlign = 'right'; x.fillStyle = K; x.font = '400 21px "Readex Pro"'; x.fillText(fit(x, (a.allDay ? '' : arTime(a.time) + '  ') + a.title, w - 80), X2 + w - 52, yy + 15);
       });
       if (l.length > 3) { x.textAlign = 'left'; x.fillStyle = MU; x.font = '400 18px "Readex Pro"'; x.fillText('+' + (l.length - 3) + ' أكثر', X2 + 22, y + ch - 22); }
     }
