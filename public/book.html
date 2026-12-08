@@ -153,7 +153,7 @@
 
 <div data-s="1">
 <h2>متى مناسبتك وكم عدد ضيوفك؟</h2><p class="sub" id="sub1">الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.</p>
-<div class="f"><span class="lb">الخدمة</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>تغطية كاميرات الهواتف<small>فريقنا يغطي كاميرات ضيوفك</small></span></label><label><input type="radio" name="svc" value="both"><span>التغطية + الدعوات<small>مع دعوات إلكترونية بالواتساب</small></span></label><label><input type="radio" name="svc" value="invites"><span>الدعوات الإلكترونية فقط<small>بدون تغطية الكاميرات</small></span></label><label><input type="radio" name="svc" value="ot"><span>رصيد على الموعد<small>اشترِ نقاط لمواعيدك وتذكيراتك</small></span></label></div></div>
+<div class="f"><span class="lb">الخدمة</span><div class="chips svc"><label><input type="radio" name="svc" value="covers" checked><span>تغطية كاميرات الهواتف<small>فريقنا يغطي كاميرات ضيوفك</small></span></label><label><input type="radio" name="svc" value="both"><span>التغطية + الدعوات<small>مع دعوات إلكترونية بالواتساب</small></span></label><label><input type="radio" name="svc" value="invites"><span>الدعوات الإلكترونية فقط<small>بدون تغطية الكاميرات</small></span></label><label><input type="radio" name="svc" value="ot"><span>رصيد موعدي<small>اشترِ نقاط لمواعيدك وتذكيراتك</small></span></label></div></div>
 <div class="f hide2" id="fTier"><span class="lb">باقة الدعوات: عدد المدعوين</span><div class="chips tiers" id="tiers"></div><p class="staffnote" style="display:block">تشمل: تصميم البطاقة أو رفع تصميمك، إرسال الدعوات بالواتساب، تأكيد الحضور، التذكيرات، بطاقة دخول QR، والأهل يضيفون ضيوفهم.</p><div class="msg">اختر الباقة</div></div>
 <div class="f hide2" id="fExtras"><span class="lb">إضافات اختيارية للدعوات</span>
 <label class="xo" id="xoScan"><input type="checkbox" id="xScan"><span class="ic sm"><span data-i="qr"></span></span><span class="t"><b>موظفة لمسح بطاقات الدخول</b><small>وحدة من فريقنا تمسح باركود ضيوفك على باب المناسبة.</small></span><b class="p" id="pScan">30 د.ك</b></label>
@@ -305,7 +305,7 @@
     $('nxCov').classList.toggle('hide2',onlyInv());$('nxInv').classList.toggle('hide2',!onlyInv());
     $('sub1').textContent=onlyInv()?'اختر تاريخ المناسبة وعدد المدعوين.':'الأيام المقفلة ما فيها أغطية كافية لعدد ضيوفك.';
     renderCal();summary();quote();}
-  document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>{if(r.value==='ot'){location.href=(location.pathname.startsWith('/en')?'/en':'')+'/on-time/app?v=pts';return;}setSvc(r.value);}));  // On Time points bought from here too (Ali 8 Dec)
+  document.querySelectorAll('input[name=svc]').forEach(r=>r.addEventListener('change',()=>{if(r.value==='ot'){location.href=(location.pathname.startsWith('/en')?'/en':'')+'/on-time/app?v=pts';return;}setSvc(r.value);}));  // Mawidi points bought from here too (Ali 8 Dec)
   $('xScan').addEventListener('change',e=>{st.scan=e.target.checked;summary();quote();});
   $('xCare').addEventListener('change',e=>{st.care=e.target.checked;summary();quote();});
   $('tiers').addEventListener('change',e=>{if(e.target.name==='tier'){st.tier=+e.target.value;$('fTier').classList.remove('err');summary();quote();}});

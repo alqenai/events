@@ -1,4 +1,4 @@
-// «على الموعد · On Time»: the app at /on-time/app (Ali, 8 Dec 2026, approved mockups 02-04, 09, 12-15).
+// «موعدي · Mawidi»: the app at /on-time/app (Ali, 8 Dec 2026, approved mockups 02-04, 09, 12-15).
 // Sign in with a WhatsApp code -> first time: personal or company account -> calendar (month / week / day), new
 // appointment (a reminder for me, or an appointment with up to N people), people, messages archive, reports, settings.
 // The server is the dashboard (server/ontime.js) through /api/ot/*. Free at launch; points are shown as counted.
@@ -24,7 +24,7 @@
   const act = (action, data) => api('POST', 'app', { action, data });
   function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.style.opacity = on ? 0.6 : ''; }
   const icons = (root) => window.fillIcons && window.fillIcons(root || app);
-  const lock = '<div class="lock"><img src="/assets/img/on-time-icon.svg" alt=""><i></i><div><b>على الموعد</b><small>ON TIME</small></div></div>';
+  const lock = '<div class="lock"><img src="/assets/img/on-time-icon.svg" alt=""><i></i><div><b>موعدي</b><small>MAWIDI</small></div></div>';
   /* a picture made smaller in the browser (logo / photo) */
   function shrink(file, max) {
     return new Promise((ok, no) => {
@@ -38,7 +38,7 @@
 
   /* ---------- sign in ---------- */
   /* one sign-in for the whole site (Ali, 8 Dec 2026): the events site's login page (WhatsApp code, or the
-     www.cavaraty.com e-mail and password, or sign-up), then back here; the server turns that sign-in into On Time's */
+     www.cavaraty.com e-mail and password, or sign-up), then back here; the server turns that sign-in into Mawidi's */
   function login(msg) {
     if (msg) { app.innerHTML = `<div class="box" style="max-width:560px;margin:10px auto">${lock}<p style="margin-top:16px">${esc(msg)}</p><a class="btn g" href="/login?next=/on-time/app">تسجيل الدخول برقم الواتساب</a></div>`; return; }
     location.replace((location.pathname.startsWith('/en/') ? '/en' : '') + '/login?next=' + encodeURIComponent(location.pathname.replace(/^\/en/, '') + location.search));
@@ -69,7 +69,7 @@
     return () => ({ type: st.type, sex: st.type === 'personal' ? $('#sx', root).value : undefined, name: $('#nm', root).value, desc: $('#ds', root).value, field: $('#fd', root).value, address: $('#ad', root).value, pic: st.pic || undefined, dropPic: st.dropPic || undefined });
   }
   function signup(cfg) {
-    app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في على الموعد</h1>
+    app.innerHTML = `<div class="box" style="max-width:720px;margin:10px auto">${lock}<h1 style="margin:18px 0 4px">أهلاً فيك في موعدي</h1>
       <p class="muted">اختر نوع حسابك. تبدأ <span class="free">مجاناً</span>: أول ما تسجل تاخذ <b>500 نقطة</b> هدية، تكفي 50 موعد مع أشخاص.</p>
       ${profileForm(null, cfg, true)}<p class="err" id="er"></p><button class="btn g" id="sv">ابدأ <span data-i="arrow"></span></button></div>`;
     icons();

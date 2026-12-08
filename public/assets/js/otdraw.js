@@ -1,6 +1,6 @@
-// «على الموعد · On Time»: pictures drawn in the browser (Ali, 8 Dec 2026, approved mockups).
+// «موعدي · Mawidi»: pictures drawn in the browser (Ali, 8 Dec 2026, approved mockups).
 // - card(): the appointment card that goes on top of the WhatsApp invite (1200 x 800), with the owner's logo or photo,
-//   or the On Time lockup when there is none.
+//   or the Mawidi lockup when there is none.
 // - report(): the day / week (layouts A rows, B columns, C cards) / month pictures (1080 x 1350).
 // Personal commitments are a black chip with a gold ◆ «التزامي»; appointments with people show green مؤكد, amber
 // بانتظار الرد, red اعتذر; appointments accepted from someone else have a gold outline «من غيري». Western digits.
@@ -39,7 +39,7 @@
     x.restore();
     x.lineWidth = 3; x.strokeStyle = G; if (round) { x.beginPath(); x.arc(X + S / 2, Y + S / 2, S / 2, 0, Math.PI * 2); } else rr(x, X, Y, S, S, S * 0.18); x.stroke();
   }
-  /* header: owner's logo/photo + name, or the On Time lockup (icon | gold rule | على الموعد / ON TIME) */
+  /* header: owner's logo/photo + name, or the Mawidi lockup (icon | gold rule | موعدي / MAWIDI) */
   async function head(x, W, Y, owner, dark) {
     const ink = dark ? IV : K;
     const im = owner && owner.pic ? await img(owner.pic) : null;
@@ -52,14 +52,14 @@
     const ic = await img(dark ? '/assets/img/on-time-icon-w.svg' : '/assets/img/on-time-icon.svg');
     if (ic) x.drawImage(ic, W - 64 - 110, Y - 4, 110, 110);
     x.fillStyle = G; x.fillRect(W - 64 - 132, Y + 14, 2, 76);
-    x.textAlign = 'right'; x.fillStyle = ink; x.font = '700 46px "El Messiri"'; x.fillText('على الموعد', W - 64 - 152, Y + 34);
-    x.fillStyle = G; x.font = '500 24px "Cinzel"'; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('ON TIME', W - 64 - 152, Y + 80); x.direction = 'rtl';
+    x.textAlign = 'right'; x.fillStyle = ink; x.font = '700 46px "El Messiri"'; x.fillText('موعدي', W - 64 - 152, Y + 34);
+    x.fillStyle = G; x.font = '500 24px "Cinzel"'; x.direction = 'ltr'; x.textAlign = 'right'; x.fillText('MAWIDI', W - 64 - 152, Y + 80); x.direction = 'rtl';
   }
-  // footer: ON TIME mark + globe icon + the website in small letters, a bit bigger (Ali, 8 Dec)
+  // footer: MAWIDI mark + globe icon + the website in small letters, a bit bigger (Ali, 8 Dec)
   function foot(x, W, H, dark) {
     const col = dark ? '#8a8275' : '#7d7466', Y = H - 40;
     x.save(); x.direction = 'ltr'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    const a = 'ON TIME', b = 'events.cavaraty.com', fa = '500 18px "Cinzel"', fb = '400 24px "Readex Pro"', R = 11, gap = 18;
+    const a = 'MAWIDI', b = 'events.cavaraty.com', fa = '500 18px "Cinzel"', fb = '400 24px "Readex Pro"', R = 11, gap = 18;
     x.font = fa; const wa = x.measureText(a).width; x.font = fb; const wb = x.measureText(b).width;
     const tot = wa + gap + 4 + gap + R * 2 + 10 + wb; let X = W / 2 - tot / 2;
     x.fillStyle = col; x.font = fa; x.fillText(a, X, Y + 1); X += wa + gap;

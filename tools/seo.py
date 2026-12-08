@@ -46,9 +46,9 @@ PAGES = {
                'We send your invitation to your guests on WhatsApp from our official number, with one-tap RSVP, reminders and a QR entry pass. From 45 KD.'),
     },
     'on-time': {
-        'ar': ('على الموعد · تذكير بالمواعيد وتأكيدها بالواتساب مجاناً · كفراتي إيفنتس',
+        'ar': ('موعدي · تذكير بالمواعيد وتأكيدها بالواتساب مجاناً · كفراتي إيفنتس',
                'نظّم مواعيدك مجاناً: تذكيرات لك بالواتساب، ومواعيد مع الناس يقبلونها أو يعتذرون بضغطة، وملخص كل صبح وصورة أسبوعك. لحسابك الشخصي أو لشركتك بشعارك.'),
-        'en': ('On Time · Free WhatsApp appointment reminders & confirmations · Cavaraty Events',
+        'en': ('Mawidi · Free WhatsApp appointment reminders & confirmations · Cavaraty Events',
                'Organise your appointments for free: WhatsApp reminders for you, appointments people accept or decline in one tap, a morning brief and a picture of your week. Personal or company account with your logo.'),
     },
     'pricing': {
@@ -82,7 +82,7 @@ PAGES = {
 }
 CRUMB = {'ar': 'الرئيسية', 'en': 'Home'}
 SHORT = {  # breadcrumb names
-    'covering': ('تغطية كاميرات الهواتف', 'Phone camera covering'), 'e-invitations': ('الدعوات الإلكترونية', 'E-invitations'), 'on-time': ('على الموعد', 'On Time'),
+    'covering': ('تغطية كاميرات الهواتف', 'Phone camera covering'), 'e-invitations': ('الدعوات الإلكترونية', 'E-invitations'), 'on-time': ('موعدي', 'Mawidi'),
     'pricing': ('الأسعار', 'Pricing'), 'faq': ('الأسئلة الشائعة', 'FAQ'), 'contact': ('تواصل معنا', 'Contact us'),
     'book': ('احجز', 'Book'), 'terms': ('الشروط والأحكام', 'Terms & conditions'),
 }
