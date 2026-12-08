@@ -194,10 +194,10 @@
       <h3 style="margin:14px 0 8px">إرسال الدعوة</h3><div class="chips" id="sw"><button type="button" data-s="now" class="on">أرسل الحين</button><button type="button" data-s="at">حدد وقت الإرسال</button></div>
       <div id="sww" class="hide" style="margin-top:8px"><div class="g2"><label class="f">يوم الإرسال<input type="date" id="sd" min="${today()}" value="${today()}"></label><label class="f">ساعة الإرسال<input type="time" id="sh" value="10:00"></label></div>
       <p class="sm muted" style="margin:0">الدعوة تنرسل لهم بهالوقت، ولازم يكون قبل الموعد بنص ساعة على الأقل. إذا اخترت وقت بين ${esc(cfg.quietFrom)} و${esc(cfg.quietTo)} تنرسل الساعة ${esc(cfg.quietTo)}.</p></div></div>
-      <h3 style="margin:14px 0 8px">التذكير <span class="sm muted">(اختر مرة أو مرتين)</span></h3><div class="chips" id="rc">${REM.map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}<button type="button" id="rcu">وقت ثاني…</button></div>
+      <h3 style="margin:14px 0 8px">التذكير <span class="sm muted">(اختياري، مرة أو مرتين)</span></h3><div class="chips" id="rc"><button type="button" id="rc0">بدون تذكير</button>${REM.map(([m, t]) => `<button type="button" data-m="${m}">${t}</button>`).join('')}<button type="button" id="rcu">وقت ثاني…</button></div>
       <div id="rcw" class="hide row" style="margin-top:8px"><input type="number" id="rcn" min="1" max="10080" style="width:120px" placeholder="كم"><select id="rcs" style="width:130px"><option value="1">دقيقة قبل</option><option value="60">ساعة قبل</option><option value="1440">يوم قبل</option></select><button class="btn ow sm" id="rca" type="button">أضف</button></div>
       <h3 style="margin:16px 0 8px">التكرار <span class="sm muted">(اختياري، مثل: الأحد والثلاثاء لمدة 8 أسابيع)</span></h3>
-      <div class="chips" id="rp">${D.DAYS.map((d, i) => `<button type="button" data-d="${i}">${d}</button>`).join('')}</div>
+      <div class="chips" id="rp"><button type="button" id="rp0" class="on">بدون تكرار</button>${D.DAYS.map((d, i) => `<button type="button" data-d="${i}">${d}</button>`).join('')}</div>
       <div id="rpw" class="hide" style="margin-top:8px"><label class="f" style="max-width:220px">لمدة<select id="wk">${[1, 2, 3, 4, 6, 8, 10, 12].map((n) => `<option value="${n}"${n === 4 ? ' selected' : ''}>${n} ${n > 2 ? 'أسابيع' : n === 2 ? 'أسبوعين' : 'أسبوع'}</option>`).join('')}</select></label></div>
       <div id="cw"><h3 style="margin:16px 0 8px">بطاقة الموعد <span class="sm muted">(تطلع مع الدعوة بالواتساب)</span></h3><canvas class="prev" id="cv"></canvas></div>
       <p class="sm muted" style="margin-top:12px">تنرسل الرسائل بقوالب ثابتة من رقم كفراتي إيفنتس الرسمي، وفيها زر «إيقاف الرسائل». ما نرسل للأشخاص من ${esc(cfg.quietFrom)} إلى ${esc(cfg.quietTo)}، ونذكّر اللي ما رد مرة وحدة بس.</p>
@@ -216,15 +216,27 @@
     $$('#sw [data-s]', vw).forEach((b) => { b.onclick = () => { F.send = b.dataset.s; $$('#sw [data-s]', vw).forEach((x) => x.classList.toggle('on', x === b)); $('#sww', vw).classList.toggle('hide', F.send !== 'at'); }; });
     $('#ap', vw).onclick = () => { if (F.people.length < cfg.groupMax) { F.people.push({ name: '', phone: '' }); rows(); } };
     rows();
-    const remDraw = () => { $$('#rc [data-m]', vw).forEach((b) => b.classList.toggle('on', F.rem.includes(+b.dataset.m))); const ex = F.rem.filter((m) => !REM.some((r) => r[0] === m)); $('#rcu', vw).textContent = ex.length ? remName(ex[0]) + ' ✓' : 'وقت ثاني…'; $('#rcu', vw).classList.toggle('on', ex.length > 0); };
+    // only reminders that can still happen before the appointment (Ali 8 Dec); with repeat days later dates can use any
+    const minsLeft = () => { const d = $('#dt', vw).value, t = $('#tm', vw).value; if (!d || !t || F.days.length) return Infinity; return (Date.parse(d + 'T' + t + ':00Z') - kwNow().getTime()) / 60000; };
+    const remFit = () => {
+      const left = minsLeft();
+      $$('#rc [data-m]', vw).forEach((b) => b.classList.toggle('hide', +b.dataset.m > 0 && +b.dataset.m >= left));
+      const keep = F.rem.filter((m) => m === 0 || m < left);
+      if (keep.length !== F.rem.length) { F.rem = keep; remDraw(); cost(); }
+    };
+    const remDraw = () => { $('#rc0', vw).classList.toggle('on', !F.rem.length); $$('#rc [data-m]', vw).forEach((b) => b.classList.toggle('on', F.rem.includes(+b.dataset.m))); const ex = F.rem.filter((m) => !REM.some((r) => r[0] === m)); $('#rcu', vw).textContent = ex.length ? remName(ex[0]) + ' ✓' : 'وقت ثاني…'; $('#rcu', vw).classList.toggle('on', ex.length > 0); };
     $$('#rc [data-m]', vw).forEach((b) => { b.onclick = () => { const m = +b.dataset.m; F.rem = F.rem.includes(m) ? F.rem.filter((x) => x !== m) : F.rem.concat([m]).slice(-2); remDraw(); cost(); }; });
+    $('#rc0', vw).onclick = () => { F.rem = []; remDraw(); cost(); };
     $('#rcu', vw).onclick = () => $('#rcw', vw).classList.toggle('hide');
-    $('#rca', vw).onclick = () => { const m = Math.round(+$('#rcn', vw).value * +$('#rcs', vw).value); if (m > 0 && m <= 10080) { F.rem = F.rem.filter((x) => REM.some((r) => r[0] === x)).concat([m]).slice(-2); remDraw(); $('#rcw', vw).classList.add('hide'); } };
-    remDraw();
-    $$('#rp [data-d]', vw).forEach((b) => { b.onclick = () => { const d = +b.dataset.d; F.days = F.days.includes(d) ? F.days.filter((x) => x !== d) : F.days.concat([d]); b.classList.toggle('on'); $('#rpw', vw).classList.toggle('hide', !F.days.length); cost(); }; });
+    $('#rca', vw).onclick = () => { const m = Math.round(+$('#rcn', vw).value * +$('#rcs', vw).value); if (m > 0 && m <= 10080 && m < minsLeft()) { F.rem = F.rem.filter((x) => REM.some((r) => r[0] === x)).concat([m]).slice(-2); remDraw(); $('#rcw', vw).classList.add('hide'); } };
+    remDraw(); remFit();
+    ['#dt', '#tm'].forEach((q) => { ['input', 'change'].forEach((ev) => $(q, vw).addEventListener(ev, remFit)); });
+    const rpDraw = () => { $('#rp0', vw).classList.toggle('on', !F.days.length); $$('#rp [data-d]', vw).forEach((b) => b.classList.toggle('on', F.days.includes(+b.dataset.d))); $('#rpw', vw).classList.toggle('hide', !F.days.length); remFit(); cost(); };
+    $('#rp0', vw).onclick = () => { F.days = []; rpDraw(); };
+    $$('#rp [data-d]', vw).forEach((b) => { b.onclick = () => { const d = +b.dataset.d; F.days = F.days.includes(d) ? F.days.filter((x) => x !== d) : F.days.concat([d]); rpDraw(); }; });
     $('#wk', vw).onchange = cost;
     function count() { if (!F.days.length) return 1; let n = 0; const d0 = $('#dt', vw).value, w = +$('#wk', vw).value; for (let i = 0; i < w * 7; i++) if (F.days.includes(new Date(D.addDays(d0, i) + 'T00:00:00Z').getUTCDay())) n++; return Math.max(1, n); }
-    function cost() { const n = count(), per = F.kind === 'with' ? cfg.cost.with : cfg.cost.me; $('#cost', vw).textContent = (n > 1 ? n + ' مواعيد · ' : '') + (n * per) + ' نقطة' + (cfg.free ? ' (مجاناً حالياً)' : ''); }
+    function cost() { const n = count(), per = F.kind === 'with' ? cfg.cost.with : F.rem.length ? cfg.cost.me : 0; $('#cost', vw).textContent = (n > 1 ? n + ' مواعيد · ' : '') + (n * per ? (n * per) + ' نقطة' : 'بدون نقاط') + (cfg.free ? ' (مجاناً حالياً)' : ''); }
     cost();
     let ct = 0;
     async function check() {
