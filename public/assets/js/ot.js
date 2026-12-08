@@ -187,7 +187,8 @@
       <label class="f">المدة<select id="du"><option value="30">30 دقيقة</option><option value="60" selected>ساعة</option><option value="90">ساعة ونص</option><option value="120">ساعتين</option><option value="180">3 ساعات</option></select></label></div>
       <div class="g2"><label class="f">المكان (اختياري)<input id="pl" maxlength="120" placeholder="مثال: عيادة النخبة، السالمية"></label><label class="f">رابط الخريطة (اختياري)<input id="mp" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label></div>
       <label class="f">ملاحظة لك (ما تنرسل)<input id="nt" maxlength="200"></label>
-      <div id="pw"><h3 style="margin:8px 0">الأشخاص <span class="sm muted">(إلى ${cfg.groupMax})</span></h3><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
+      <div id="pw"><h3 style="margin:8px 0">الأشخاص <span class="sm muted">(إلى ${cfg.groupMax})</span></h3>
+      <div id="pk" class="hide" style="margin-bottom:10px"><p class="sm muted" style="margin-bottom:6px">اختر من أشخاصك:</p><input id="pks" placeholder="ابحث بالاسم أو الرقم" style="max-width:280px;margin-bottom:8px"><div class="chips" id="pkl" style="flex-wrap:wrap"></div></div><div id="pr"></div><button class="btn ow sm" id="ap" type="button">+ شخص</button>
       <div id="cf"></div>
       <label class="chk"><input type="checkbox" id="rm" checked>ذكرني أنا بعد بنفس أوقات التذكير</label>
       <label class="chk hide" id="snw"><input type="checkbox" id="sn">اعرض أسماء المدعوين لبعض (موعد جماعي)</label>
@@ -216,6 +217,24 @@
     $$('#sw [data-s]', vw).forEach((b) => { b.onclick = () => { F.send = b.dataset.s; $$('#sw [data-s]', vw).forEach((x) => x.classList.toggle('on', x === b)); $('#sww', vw).classList.toggle('hide', F.send !== 'at'); }; });
     $('#ap', vw).onclick = () => { if (F.people.length < cfg.groupMax) { F.people.push({ name: '', phone: '' }); rows(); } };
     rows();
+    /* people already invited before: pick them (favourites first, hidden ones left out) (Ali 8 Dec) */
+    let book = [];
+    const l8 = (v) => String(v || '').replace(/\D/g, '').slice(-8);
+    const pkDraw = () => {
+      const q = $('#pks', vw).value.trim(), chosen = F.people.map((p) => l8(p.phone));
+      const l = book.filter((p) => !p.hide && !p.stop && (!q || p.name.includes(q) || String(p.phone).includes(q.replace(/\D/g, '') || '§'))).slice(0, 24);
+      $('#pkl', vw).innerHTML = l.map((p) => `<button type="button" data-ph="${esc(p.phone)}" class="${chosen.includes(l8(p.phone)) ? 'on' : ''}">${p.fav ? '★ ' : ''}${esc(p.name)}</button>`).join('') || '<span class="sm muted">ما فيه أحد بهالاسم.</span>';
+      $$('#pkl [data-ph]', vw).forEach((b) => { b.onclick = () => {
+        const p = book.find((x) => x.phone === b.dataset.ph), k = l8(p.phone), i = F.people.findIndex((x) => l8(x.phone) === k);
+        if (i >= 0) { F.people.splice(i, 1); if (!F.people.length) F.people.push({ name: '', phone: '' }); }
+        else {
+          const e = F.people.findIndex((x) => !x.name.trim() && !x.phone.trim());
+          if (e >= 0) F.people[e] = { name: p.name, phone: k }; else if (F.people.length < cfg.groupMax) F.people.push({ name: p.name, phone: k }); else return toast('الحد ' + cfg.groupMax + ' أشخاص للموعد');
+        }
+        rows(); pkDraw(); check();
+      }; });
+    };
+    act('people', {}).then((r) => { book = r.people || []; if (book.some((p) => !p.hide && !p.stop) && $('#pk', vw)) { $('#pk', vw).classList.remove('hide'); $('#pks', vw).oninput = pkDraw; pkDraw(); } }).catch(() => {});
     // only reminders that can still happen before the appointment (Ali 8 Dec); with repeat days later dates can use any
     const minsLeft = () => { const d = $('#dt', vw).value, t = $('#tm', vw).value; if (!d || !t || F.days.length) return Infinity; return (Date.parse(d + 'T' + t + ':00Z') - kwNow().getTime()) / 60000; };
     const remFit = () => {
@@ -276,12 +295,22 @@
 
   /* ---------- people ---------- */
   async function ppl(vw) {
-    vw.innerHTML = '<div class="box"><h2 style="margin-bottom:10px">الأشخاص</h2><p class="muted sm">كل اللي دزيت لهم مواعيد، ونسبة الحضور.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
-    try {
-      const r = await act('people', {});
-      $('#pl', vw).outerHTML = r.people.length ? `<div style="overflow:auto"><table class="tbl"><tr><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${r.people.map((p) => `<tr><td><b>${esc(p.name)}</b></td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td>${p.stop ? '<span class="st stop">أوقف الرسائل</span>' : ''}</td></tr>`).join('')}</table></div>`
-        : '<div class="empty">ما دزيت مواعيد لأحد بعد.</div>';
-    } catch (e) { $('#pl', vw).textContent = e.message; }
+    vw.innerHTML = '<div class="box"><div class="row" style="justify-content:space-between"><h2>الأشخاص</h2><label class="chk" style="margin:0"><input type="checkbox" id="shh">أظهر المخفيين</label></div><p class="muted sm">كل اللي دزيت لهم مواعيد ونسبة الحضور. ★ المفضلين يطلعون أول شي في «موعد جديد»، والمخفيين ما يطلعون فيه.</p><div id="pl" class="empty">جاري التحميل…</div></div>';
+    let list = [];
+    const draw = () => {
+      const sh = $('#shh', vw).checked, l = list.filter((p) => sh || !p.hide), hid = list.filter((p) => p.hide).length;
+      $('#pl', vw).outerHTML = `<div id="pl">${list.length ? `<div style="overflow:auto"><table class="tbl"><tr><th></th><th>الاسم</th><th>الرقم</th><th>المواعيد</th><th>أكد</th><th>اعتذر</th><th>نسبة الحضور</th><th></th></tr>${l.map((p) => `<tr style="${p.hide ? 'opacity:.5' : ''}"><td><button class="btn ow sm" data-fav="${esc(p.phone)}" title="${p.fav ? 'شيله من المفضلة' : 'خله مفضل'}" style="padding:4px 10px;color:var(--gold)">${p.fav ? '★' : '☆'}</button></td><td><b>${esc(p.name)}</b>${p.hide ? ' <span class="sm muted">(مخفي)</span>' : ''}</td><td dir="ltr" style="text-align:right">+${esc(p.phone)}</td><td>${p.total}</td><td>${p.yes}</td><td>${p.no}</td><td>${p.rate == null ? '—' : p.rate + '%'}</td><td style="white-space:nowrap">${p.stop ? '<span class="st stop">أوقف الرسائل</span> ' : ''}<button class="btn ow sm" data-ed="${esc(p.phone)}">تعديل</button> <button class="btn ow sm" data-hd="${esc(p.phone)}">${p.hide ? 'أظهره' : 'أخفيه'}</button></td></tr>`).join('')}</table></div>${!sh && hid ? `<p class="sm muted" style="margin-top:8px">${hid} مخفي.</p>` : ''}` : '<div class="empty">ما دزيت مواعيد لأحد بعد.</div>'}</div>`;
+      const put = async (b, v) => { b.disabled = true; try { list = (await act('person', v)).people; draw(); } catch (e) { toast(e.message); b.disabled = false; } };
+      $$('[data-fav]', vw).forEach((b) => { b.onclick = () => { const p = list.find((x) => x.phone === b.dataset.fav); put(b, { phone: p.phone, fav: !p.fav }); }; });
+      $$('[data-hd]', vw).forEach((b) => { b.onclick = () => { const p = list.find((x) => x.phone === b.dataset.hd); put(b, { phone: p.phone, hide: !p.hide }); }; });
+      $$('[data-ed]', vw).forEach((b) => { b.onclick = () => {
+        const p = list.find((x) => x.phone === b.dataset.ed);
+        const m = modal(`<h3 style="margin-bottom:10px">تعديل الاسم</h3><p class="sm muted" dir="ltr" style="text-align:right">+${esc(p.phone)}</p><label class="f">الاسم<input id="enm" maxlength="50" value="${esc(p.name)}"></label><label class="chk"><input type="checkbox" id="efv" ${p.fav ? 'checked' : ''}>★ مفضل (يطلع أول شي)</label><label class="chk"><input type="checkbox" id="ehd" ${p.hide ? 'checked' : ''}>أخفيه (ما أبي أستخدمه بعدين)</label><p class="err" id="eer"></p><button class="btn g sm" id="esv">احفظ</button>`);
+        $('#esv', m).onclick = async () => { const btn = $('#esv', m); busy(btn, true); try { list = (await act('person', { phone: p.phone, name: $('#enm', m).value, fav: $('#efv', m).checked, hide: $('#ehd', m).checked })).people; m.remove(); draw(); toast('انحفظ ✅'); } catch (e) { $('#eer', m).textContent = e.message; } finally { busy(btn, false); } };
+      }; });
+    };
+    $('#shh', vw).onchange = () => list.length && draw();
+    try { list = (await act('people', {})).people; draw(); } catch (e) { $('#pl', vw).textContent = e.message; }
   }
 
   /* ---------- the messages archive ---------- */
