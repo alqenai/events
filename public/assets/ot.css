@@ -78,8 +78,8 @@
 .typ button.on{border-color:var(--gold);background:#fffaf0}
 .typ.t3{grid-template-columns:repeat(3,1fr)}
 .typ .ic{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;color:var(--gold);display:grid;place-items:center;margin-bottom:8px}.typ .ic span{width:20px;height:20px}
-.picup{display:flex;align-items:center;gap:14px}.picup .pv{width:76px;height:76px;border-radius:16px;border:1.5px dashed var(--gold);display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--gold);font-size:30px}
-.picup .pv img{width:100%;height:100%;object-fit:cover}.picup .pv.c{border-radius:50%}
+.picup{display:flex;align-items:center;gap:14px}.picup .pv{width:76px;height:76px;min-width:76px;flex:0 0 76px;aspect-ratio:1;border-radius:16px;border:1.5px dashed var(--gold);display:grid;place-items:center;overflow:hidden;background:#fff;color:var(--gold);font-size:30px}
+.picup .pv img{width:100%;height:100%;object-fit:cover;display:block}.picup .pv.c{border-radius:50%}
 canvas.prev{width:100%;height:auto;border-radius:14px;border:1px solid var(--sand);display:block}
 /* messages */
 .msgs .m{display:flex;flex-direction:column;max-width:78%;margin-bottom:10px}
