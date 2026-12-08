@@ -114,7 +114,7 @@
     const d0 = S.day, y = +d0.slice(0, 4), m = +d0.slice(5, 7) - 1;
     const title = S.cal === 'month' ? D.MONTHS[m] + ' ' + y : S.cal === 'week' ? D.arDate(weekStart(d0)) + ' - ' + D.arDate(D.addDays(weekStart(d0), 6)) : D.arDate(d0);
     vw.innerHTML = `<div class="cal-h"><div class="seg" id="cv">${[['month', 'شهر'], ['week', 'أسبوع'], ['day', 'يوم']].map(([k, t]) => `<button data-k="${k}" class="${S.cal === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <div class="nav"><button id="nx" aria-label="التالي">›</button><h2>${esc(title)}</h2><button id="pv" aria-label="السابق">‹</button></div><button class="btn ow sm" id="td">اليوم</button></div><div id="cb"></div>
+      <div class="nav"><button id="pv" aria-label="السابق">‹</button><h2>${esc(title)}</h2><button id="nx" aria-label="التالي">›</button></div><button class="btn ow sm" id="td">اليوم</button></div><div id="cb"></div>
       <div class="legend"><span class="st me">◆ التزامي</span><span class="st ok">مؤكد</span><span class="st wait">بانتظار الرد</span><span class="st no">اعتذر</span><span class="st gst">من غيري (قبلته)</span></div>`;
     $$('#cv button', vw).forEach((b) => { b.onclick = () => { S.cal = b.dataset.k; go('cal'); }; });
     const step = (n) => { S.day = S.cal === 'month' ? new Date(Date.UTC(y, m + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.cal === 'week' ? 7 : 1)); go('cal'); };
@@ -406,7 +406,7 @@
   async function rep(vw) {
     const set = S.me.account.set;
     vw.innerHTML = `<div class="box"><div class="row" style="justify-content:space-between"><h2>تقاريري</h2><div class="seg" id="rk">${[['day', 'اليوم'], ['week', 'الأسبوع'], ['month', 'الشهر']].map(([k, t]) => `<button data-k="${k}" class="${S.rep === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-      <div class="row" style="margin:12px 0"><div class="nav cal-h" style="margin:0"><div class="nav"><button id="nx">›</button><button id="pv">‹</button></div></div><span id="lay" class="${S.rep === 'week' ? '' : 'hide'}"><span class="sm muted">شكل الأسبوع:</span> <span class="seg" id="ly">${['A', 'B', 'C'].map((k) => `<button data-k="${k}" class="${(S.layout || set.layout) === k ? 'on' : ''}">${{ A: 'صفوف', B: 'أعمدة', C: 'بطاقات' }[k]}</button>`).join('')}</span></span>
+      <div class="row" style="margin:12px 0"><div class="nav cal-h" style="margin:0"><div class="nav"><button id="pv">‹</button><button id="nx">›</button></div></div><span id="lay" class="${S.rep === 'week' ? '' : 'hide'}"><span class="sm muted">شكل الأسبوع:</span> <span class="seg" id="ly">${['A', 'B', 'C'].map((k) => `<button data-k="${k}" class="${(S.layout || set.layout) === k ? 'on' : ''}">${{ A: 'صفوف', B: 'أعمدة', C: 'بطاقات' }[k]}</button>`).join('')}</span></span>
       <button class="btn g sm" id="dl">تحميل الصورة</button></div><canvas class="prev" id="rc" style="max-width:540px;margin:0 auto"></canvas>
       <p class="sm muted" style="text-align:center">نرسل لك ملخص الصبح الساعة ${esc(set.briefAt)}${set.img.week ? '، وملخص الأسبوع كل أحد' : ''}${set.img.month ? '، وملخص الشهر أول كل شهر' : ''}. تغيرها من الإعدادات.</p></div>`;
     $$('#rk button', vw).forEach((b) => { b.onclick = () => { S.rep = b.dataset.k; go('rep'); }; });
