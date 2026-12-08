@@ -27,6 +27,8 @@
   async function api(body){const r=await fetch('/api/ot/r'+(body?'':'?t='+encodeURIComponent(t)),{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(Object.assign({t},body)):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'صار خطأ، جرب مرة ثانية.');return j;}
   let G=null;
   async function load(){try{G=await api();draw();}catch(e){app.innerHTML=`<div class="box empty"><h3>${esc(e.message)}</h3><p class="muted">تأكد من الرابط اللي وصلك على الواتساب.</p></div>`;}}
+  function gcal(){const s=Date.parse(G.date+'T'+G.time+':00Z')-3*3600000,e=s+(Number(G.dur)||60)*60000,z=(m)=>new Date(m).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(G.title||'موعد')+'&dates='+z(s)+'/'+z(e)+(G.place?'&location='+encodeURIComponent(G.place):'')+'&details='+encodeURIComponent((G.from&&G.from.name?'موعد مع '+G.from.name+'\n':'')+location.origin+'/r/'+t);}
   function draw(note){
     const f=G.from,s=ST[G.me.state]||['wait',''],open=G.status==='on'&&!G.past&&G.me.state!=='stop';
     const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
@@ -41,6 +43,7 @@
       <p><span class="st ${s[0]}">${s[1]}</span></p>${note||''}
       ${open?`<div class="row" style="margin-top:14px"><button class="btn g" id="y">أقبل الموعد</button><button class="btn ow" id="n">أعتذر عن الموعد</button><button class="btn ow" id="p">أقترح وقت ثاني</button></div>
       <div id="pw" class="hide box" style="margin-top:12px;padding:16px"><div class="g2"><label class="f">اليوم<input type="date" id="pd" min="${today}" value="${G.date}"></label><label class="f">الوقت<input type="time" id="pt" value="${G.time}"></label></div><label class="f">ملاحظة (اختياري)<input id="pn" maxlength="120"></label><button class="btn g sm" id="ps">أرسل الاقتراح</button></div>`:''}
+      ${G.status==='on'&&!G.past&&G.me.state!=='no'&&G.me.state!=='stop'?`<div class="row" style="margin-top:16px"><a class="btn ow sm" href="/api/ot/ics?t=${encodeURIComponent(t)}">📅 أضف الموعد إلى رزنامة تلفونك</a><a class="btn ow sm" target="_blank" rel="noopener" href="${gcal()}">Google Calendar</a></div>`:''}
       <p class="err" id="er"></p>
       ${G.me.state!=='stop'?'<p class="sm muted" style="margin-top:18px"><a href="#" id="st" style="text-decoration:underline">إيقاف الرسائل من صاحب هذا الموعد</a></p>':''}
       </div><p class="sm muted" style="text-align:center">على الموعد · On Time من كفراتي إيفنتس. <a href="/on-time" style="color:var(--gold)">نظّم مواعيدك مجاناً ←</a></p>`;
