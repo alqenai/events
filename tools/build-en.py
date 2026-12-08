@@ -7,6 +7,7 @@ Fails (exit 1) and lists the text when an English page would still contain Arabi
 import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from i18n_en import T
+import seo
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
 OUT = os.path.join(ROOT, 'en')
@@ -15,7 +16,7 @@ KEEP = ["'٠١٢٣٤٥٦٧٨٩'", '[٠-٩]', 'عربي']  # code that must stay 
 ARD = '٠١٢٣٤٥٦٧٨٩'
 
 def build(name):
-    s = open(os.path.join(ROOT, name), encoding='utf-8').read()
+    s = seo.strip(open(os.path.join(ROOT, name), encoding='utf-8').read(), name[:-5])
     for i, k in enumerate(KEEP):
         s = s.replace(k, f'\x00{i}\x00')
     for a, b in sorted(T, key=lambda p: -len(p[0])):
@@ -32,7 +33,8 @@ def build(name):
     s = s.replace('/en/en/', '/en/')
     for i, k in enumerate(KEEP):
         s = s.replace(f'\x00{i}\x00', k)
-    left = [x for x in re.findall(r'[^<>\'"`\n]*[؀-ۿ][^<>\'"`\n]*', s) if not any(k in x for k in KEEP) and x.strip() != ARD]
+    s = seo.apply(s, name[:-5], 'en')  # English title, description, hreflang, JSON-LD (tools/seo.py)
+    left = [x for x in re.findall(r'[^<>\'"`\n]*[؀-ۿ][^<>\'"`\n]*', seo.BLOCK.sub('', s)) if not any(k in x for k in KEEP) and x.strip() != ARD]
     return s, left
 
 def main():
@@ -51,6 +53,7 @@ def main():
             for x in sorted(set(left)):
                 print('   ', x.strip()[:160])
         sys.exit(1)
+    seo.run(('ar',))
     print('ok:', ', '.join(sorted(f for f in os.listdir(OUT) if f.endswith('.html'))))
 
 if __name__ == '__main__':

@@ -1,0 +1,20 @@
+# events.cavaraty.com
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /my
+Disallow: /my-booking
+Disallow: /summary
+Disallow: /i/
+Disallow: /d/
+Disallow: /c/
+Disallow: /scan
+Disallow: /invitations
+Disallow: /inv/
+Disallow: /en/login
+Disallow: /en/my
+Disallow: /en/my-booking
+Disallow: /en/summary
+
+Sitemap: https://events.cavaraty.com/sitemap.xml

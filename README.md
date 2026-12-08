@@ -40,3 +40,10 @@ and keeps the dashboard token in an HttpOnly cookie (`ce_s`), so page scripts ne
 English pages are generated from the Arabic pages: `python3 tools/build-en.py` writes `public/en/*.html` using the
 text pairs in `tools/i18n_en.py`. After changing Arabic text on any page, add its English pair and run the script
 (it fails and lists any Arabic left). Shared scripts (`site.js`, `account.js`) switch language from `<html lang>`.
+
+## Search engines (SEO)
+
+`tools/seo.py` writes each page's title, description, keywords, canonical, hreflang (ar/en), Open Graph/Twitter tags and
+JSON-LD (business, services, breadcrumbs, FAQ) between `<!-- seo -->` and `<!-- /seo -->`, marks private pages noindex,
+and writes `public/sitemap.xml`. Edit titles/descriptions there, not in the pages. `tools/build-en.py` runs it.
+Share image: `public/assets/img/og-cover.jpg` (1200×630). `public/robots.txt` points to the sitemap.
