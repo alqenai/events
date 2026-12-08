@@ -164,7 +164,7 @@
     const w = W, h = Math.round(W * im.height / im.width); canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext('2d'); ctx.drawImage(im, 0, 0, w, h);
     if (pass) {
-      q = q || { x: 0.5, y: 0.8, s: 0.28 }; const size = q.s * w; qrBox(ctx, pass.code, q.x * w, q.y * h - size / 2, size);
+      q = q || { x: 0.5, y: 0.72, s: 0.26 }; const size = q.s * w; qrBox(ctx, pass.code, q.x * w, q.y * h - size / 2, size);
       /* the guest count line under the QR, on a white strip like the QR box */
       const lh = Math.round(size * 0.2), lw = Math.round(size * 1.5), lx = q.x * w - lw / 2, ly = q.y * h + size / 2 + size * 0.04;
       ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, lw, lh, lh / 2) : ctx.rect(lx, ly, lw, lh); ctx.fill(); ctx.restore();
