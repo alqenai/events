@@ -37,7 +37,7 @@ function card(b){
 <div class="bar"><i style="width:${pct}%"></i></div><div class="money"><span>مدفوع <b>${kd(b.paid||0)}</b></span><span>الإجمالي <b>${kd(b.total)}</b></span></div></div>
 <div class="acts">${acts}</div></div>`;
 }
-/* «حسابي» (Ali, 9 Dec 2026): no «ما عندك حجز قادم» line. On top the 3 services (موعدي، الدعوات الإلكترونية، تغطية الكاميرات),
+/* My account page (Ali, 9 Dec 2026): no "no upcoming booking" line. On top the 3 services (Mawidi, e-invitations, camera covering),
    under them the services this customer has active; each opens its own full page (?s=covering / ?s=invites / Mawidi app). */
 const SV={
   ot:{name:'موعدي',icon:'on-time-icon',line:'نظم مواعيدك وذكّر الناس بالواتساب. التسجيل مجاني.',start:'/on-time',open:'/on-time/app'},
