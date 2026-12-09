@@ -32,9 +32,18 @@
   h.className = 'site';
   h.innerHTML = `<div class="wrap"><a class="logo" href="${L('/')}" aria-label="Cavaraty Events"><img src="/assets/img/logo-horizontal-dark.png" alt="Cavaraty Events" width="254" height="36"></a>
   <nav>${nav.map(([u, k, x, f]) => `<a href="${L(u)}" class="${k === page ? 'on' : ''}">${NI(f)}${x}</a>`).join('')}</nav>
-  <div class="hdr-l">${lang}<a class="mine${page === 'my' ? ' on' : ''}" href="${L('/my')}"><span data-i="users"></span>${acct}</a>
+  <div class="hdr-l">${lang}${signedIn ? `<div class="acm"><button class="mine${page === 'my' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false"><span data-i="users"></span>${acct}<svg class="i car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="acd" hidden><a href="${L('/my')}"><span data-i="dash"></span>${t('خدماتي', 'My services')}</a><a href="${L('/my')}?s=profile"><span data-i="users"></span>${t('بياناتي', 'My details')}</a><a href="${L('/my')}?s=password"><span data-i="shield"></span>${t('تغيير كلمة السر', 'Change password')}</a><div class="acl"><span>${t('اللغة', 'Language')}</span>${lang}</div><button class="aco"><span data-i="x"></span>${t('خروج', 'Sign out')}</button></div></div>` : `<a class="mine" href="${L('/my')}"><span data-i="users"></span>${acct}</a>`}
   <button class="burger" aria-label="${t('القائمة', 'Menu')}" aria-expanded="false">${MENU}</button></div></div>`;
   document.body.prepend(h);
+  // «حسابي» opens a small menu: services, details, password, language, sign out (Ali, 9 Dec 2026)
+  const acm = h.querySelector('.acm');
+  if (acm) {
+    const b = acm.querySelector('.mine'), d = acm.querySelector('.acd');
+    const set = (o) => { d.hidden = !o; b.setAttribute('aria-expanded', o); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); set(d.hidden); });
+    document.addEventListener('click', (e) => { if (!acm.contains(e.target)) set(false); });
+    acm.querySelector('.aco').addEventListener('click', () => fetch('/api/account/logout', { method: 'POST' }).finally(() => { location.href = L('/'); }));
+  }
   h.querySelectorAll('.lang a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
 
   const m = document.createElement('div');
