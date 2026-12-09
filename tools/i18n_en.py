@@ -774,5 +774,5 @@ T += [
     ("'افتح الدعوات'", "'Open invitations'"),
     ("'حجوزاتي وفواتيري'", "'My bookings & invoices'"),
     ("const BT={ot:['الدخول','سجّل الآن'],inv:['الدخول','اطلب الآن'],cov:['الدخول','احجز الآن']};", "const BT={ot:['Enter','Join now'],inv:['Enter','Order now'],cov:['Enter','Book now']};"),
-    ('<i></i>شغالة<', '<i></i>Active<'),
+    ('<i></i>فعّالة<', '<i></i>Active<'),
 ]
