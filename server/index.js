@@ -12,6 +12,7 @@ const demoInv = require('./demo-invites');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const TYPES = {
+  '.pdf': 'application/pdf',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
