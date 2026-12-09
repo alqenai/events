@@ -21,8 +21,11 @@
   const acct = signedIn ? t('حسابي', 'My account') : t('تسجيل الدخول', 'Sign in');
 
   // the same page in the other language
-  const path = location.pathname;
-  const other = (EN ? (path.replace(/^\/en(?=\/|$)/, '') || '/') : (path === '/' ? '/en/' : '/en' + path)) + location.search + location.hash;
+  // (Ali 9 Dec) never stack /en/en/… (it gave «page not found»); pages that exist only in Arabic (Mawidi app, invite and
+  // reply pages) switch to the English page of their service instead of an English copy that is not there
+  const path = location.pathname, base = path.replace(/^(\/en)+(?=\/|$)/, '') || '/';
+  const arOnly = /^\/(on-time\/app|r\/|p\/|i\/|d\/|scan|invitations)/.test(base) ? (/^\/(on-time|r\/|p\/)/.test(base) ? '/on-time' : '/e-invitations') : '';
+  const other = arOnly ? (EN ? arOnly : '/en' + arOnly) : (EN ? base : (base === '/' ? '/en/' : '/en' + base)) + location.search + location.hash;
   const lang = `<span class="lang"><a href="${EN ? other : '#'}" class="${EN ? '' : 'on'}" lang="ar" hreflang="ar">عربي</a><a href="${EN ? '#' : other}" class="${EN ? 'on' : ''}" lang="en" hreflang="en">EN</a></span>`;
 
   const h = document.createElement('header');
