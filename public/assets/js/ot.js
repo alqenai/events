@@ -512,7 +512,7 @@
   }
 
   /* ---------- my points: balance, packs to buy (paid online on the Odoo page, UPayments), history (Ali, 8 Dec) ---------- */
-  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح', greet: 'بطاقة تهنئة' };
+  const LED = { gift: 'هدية التسجيل', given: 'هدية من كفراتي إيفنتس', bought: 'شراء نقاط', with: 'موعد مع أشخاص', me: 'تذكير لي', report: 'ملخص', refer: 'مكافأة ترشيح', greet: 'بطاقة تهنئة', ask: 'سؤال عيد ميلاد' };
   /* ---------- «فترة» (Ali, 8 Dec): days from a date to a date; thin coloured bars that may overlap ---------- */
   const PC = [['#5b8fd0', '#e8f0fa'], ['#d08a2e', '#fbf0e1'], ['#4f9a73', '#e6f3ec'], ['#9a6cc0', '#f2eaf8'], ['#c9577a', '#fbeaf0'], ['#6f8796', '#edf1f4']];
   const PK = [['leave', '🏖 إجازة'], ['travel', '✈️ سفر'], ['course', '📚 دورة'], ['umrah', '🕋 عمرة'], ['health', '🏥 علاج'], ['other', '✨ ثانية']];
