@@ -154,7 +154,7 @@
     const title = S.cal === 'month' ? D.MONTHS[m] + ' ' + y : S.cal === 'week' ? D.arDate(weekStart(d0)) + ' - ' + D.arDate(D.addDays(weekStart(d0), 6)) : D.arDate(d0);
     vw.innerHTML = `<div class="cal-h"><div class="seg" id="cv">${[['month', 'شهر'], ['week', 'أسبوع'], ['day', 'يوم']].map(([k, t]) => `<button data-k="${k}" class="${S.cal === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div class="nav"><button id="pv" aria-label="السابق">‹</button><h2>${esc(title)}</h2><button id="nx" aria-label="التالي">›</button></div><button class="btn ow sm" id="td">اليوم</button></div><div id="cb"></div>
-      <div class="legend"><span class="st me">◆ التزامي</span><span class="st ok">مؤكد</span><span class="st wait">بانتظار الرد</span><span class="st no">اعتذر</span><span class="st gst">من غيري (قبلته)</span></div>`;
+      <div class="legend"><span class="st me">◆ التزامي</span><span class="st ok">مؤكد</span><span class="st wait">بانتظار الرد</span><span class="st no">اعتذر</span><span class="st gst">دعوة مقبولة</span></div>`;
     $$('#cv button', vw).forEach((b) => { b.onclick = () => { S.cal = b.dataset.k; go('cal'); }; });
     const step = (n) => { S.day = S.cal === 'month' ? new Date(Date.UTC(y, m + n, 1)).toISOString().slice(0, 10) : D.addDays(S.day, n * (S.cal === 'week' ? 7 : 1)); go('cal'); };
     $('#nx', vw).onclick = () => step(1); $('#pv', vw).onclick = () => step(-1); $('#td', vw).onclick = () => { S.day = today(); go('cal'); };
@@ -195,7 +195,7 @@
   }
   async function detail(id) {
     const a = all().find((x) => x.id === id); if (!a) return;
-    if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">من غيري</span> موعد قبلته من <b>${esc(a.from)}</b></p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${mapA(a)}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
+    if (a.guest) { modal(`<h2>${esc(a.title)}</h2><p><span class="st gst">دعوة مقبولة</span> دعوة من <b>${esc(a.from)}</b> وقبلتها</p><p>🗓 ${D.arDate(a.date)} · ⏰ ${D.arTime(a.time)}${mapA(a)}</p><p class="sm muted">هذا الموعد انضاف لتقويمك لأنك قبلته. أي تغيير يسويه صاحب الموعد يوصلك بالواتساب.</p>`); return; }
     const live = a.status === 'on' && a.date + a.time >= today() + nowHM();
     const ppl = (a.people || []).map((p) => { const s = STATE[p.state] || ['wait', p.state]; return `<div class="pp"><div><b>${esc(p.name)}</b> <span class="sm muted" dir="ltr">+${esc(p.phone)}</span>${p.busy ? ' <span class="st wait">مشغول بهالوقت</span>' : ''}<br><span class="sm muted">${p.invited ? 'وصلته الدعوة' : a.sendAt > Date.now() ? 'الدعوة تنرسل ' + tstamp(a.sendAt) : 'الدعوة بتنرسل قريب'}${p.nudged ? ' · ذكّرناه بالرد' : ''}</span></div><span class="st ${s[0]}">${s[1]}</span>
       ${p.prop && p.prop.state === 'wait' ? `<div class="prop">اقترح: <b>${D.arDate(p.prop.date)} الساعة ${D.arTime(p.prop.time)}</b>${p.prop.note ? '<br>ملاحظته: ' + esc(p.prop.note) : ''}<div class="row" style="margin-top:8px"><button class="btn g sm" data-ok="${esc(p.id)}">أوافق</button><button class="btn ow sm" data-no="${esc(p.id)}">ما أوافق</button></div></div>` : ''}</div>`; }).join('');
