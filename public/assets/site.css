@@ -157,3 +157,12 @@ header.site nav a{display:inline-flex;align-items:center;gap:7px}
 .mnav a{display:flex;align-items:center;gap:10px}
 .nic{width:28px;height:28px;flex:none}
 .mnav .nic{width:30px;height:30px}
+/* «حسابي» menu (Ali, 9 Dec 2026) */
+.acm{position:relative}.acm .mine{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0}.acm .car{width:14px;height:14px;transition:transform .2s}.acm .mine[aria-expanded=true] .car{transform:rotate(180deg)}
+.acd{position:absolute;top:calc(100% + 12px);inset-inline-end:0;min-width:230px;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(14,14,14,.14);padding:8px;z-index:60;display:flex;flex-direction:column}
+.acd[hidden]{display:none}
+.acd a,.acd .aco{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14.5px;color:var(--black);background:none;border:0;font-family:inherit;cursor:pointer;text-align:start;width:100%}
+.acd a:hover,.acd .aco:hover{background:var(--ivory)}.acd [data-i]{width:17px;height:17px;display:block;color:var(--gold);flex:none}
+.acd .acl{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:14.5px;border-top:1px solid var(--sand);border-bottom:1px solid var(--sand);margin:4px 0}
+.acd .acl .lang{display:inline-flex!important}
+.acd .aco{color:#a3322a}.acd .aco [data-i]{color:#a3322a}

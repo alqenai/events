@@ -64,8 +64,10 @@ Promise.all([ACC.api('me'),fetch('/api/ot/app',{credentials:'same-origin'}).then
     h+=`<div class="odoo" style="margin-top:12px"><div class="ic" style="border-color:var(--gold)"><span data-i="doc"></span></div><div><h3>فواتيرك على حساب كفراتي</h3><p>نفس حسابك في متجر كفراتي. فعّله بكلمة سر وشوف فواتيرك ومدفوعاتك كلها.</p></div><button class="btn ow sm" id="odoo">فعّل حسابي <span data-i="arrow"></span></button></div><div class="err" id="oerr"></div>`;
   }else{
     const first=(me.name||'').trim().split(/\s+/)[0];
-    h+=`<div class="top"><div><div class="crumb">حسابي</div><h1>أهلاً${first?' '+esc(first):''}</h1></div><button class="out" id="out">خروج</button></div>`;
-    h+=`<h2 class="sec">خدماتنا</h2><div class="svc3">${ORDER.map((k)=>`<a class="svt${on[k]?' on':''}" href="${on[k]?SV[k].open:SV[k].start}">${ic(k,72)}<b>${SV[k].name}</b><span class="muted">${SV[k].line}</span>${on[k]?'<span class="chip c"><span data-i="check"></span>مفعّلة عندك</span>':`<span class="go">${k==='ot'?'سجّل مجاناً':'احجز'} <span data-i="arrow"></span></span>`}</a>`).join('')}</div>`;
+    h+=`<div class="top"><h1>أهلاً${first?' '+esc(first):''}</h1></div>`;  /* no «حسابي» label, sign-out lives in the header menu (Ali, 9 Dec 2026) */
+    /* active tile = soft green glow + "enter" button; not active = faded grey, colour on hover, "order/book now" (Ali, 9 Dec 2026) */
+    const BT={ot:['الدخول','سجّل الآن'],inv:['الدخول','اطلب الآن'],cov:['الدخول','احجز الآن']};
+    h+=`<h2 class="sec">خدماتنا</h2><div class="svc3">${ORDER.map((k)=>`<a class="svt${on[k]?' on':' off'}" href="${on[k]?SV[k].open:SV[k].start}">${on[k]?'<span class="live"><i></i>شغالة</span>':''}${ic(k,72)}<b>${SV[k].name}</b><span class="muted">${SV[k].line}</span><span class="btn ${on[k]?'gr':'o'} sm">${BT[k][on[k]?0:1]} <span data-i="arrow"></span></span></a>`).join('')}</div>`;
     const rows=[];
     if(on.ot){const next=(ot.appts||[]).filter((x)=>x.status==='on'&&Date.parse(x.date+'T'+x.time+':00+03:00')>now).length;
       rows.push(['ot',`<div class="sum"><span><b class="num">${a.points?a.points.balance:0}</b> نقطة رصيدك</span><span><b class="num">${next}</b> ${next===1?'موعد قادم':'مواعيد قادمة'}</span></div>`,'ادخل على موعدي']);}
