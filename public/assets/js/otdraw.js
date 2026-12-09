@@ -3,7 +3,7 @@
 //   or the Mawidi lockup when there is none.
 // - report(): the day / week (layouts A rows, B columns, C cards) / month pictures (1080 x 1350).
 // Personal commitments are a black chip with a gold ◆ «التزامي»; appointments with people show green مؤكد, amber
-// بانتظار الرد, red اعتذر; appointments accepted from someone else have a gold outline «من غيري». Western digits.
+// بانتظار الرد, red اعتذر; appointments accepted from someone else have a gold outline «دعوة مقبولة». Western digits.
 (function () {
   const K = '#0E0E0E', G = '#B8924E', IV = '#F8F5EF', MU = '#6F675C', SA = '#E6DFD2';
   const OK = ['#2f8a4c', '#e3f3e7'], WT = ['#b77a0a', '#fdf0d5'], NO = ['#c0392b', '#fbe3e0'];
@@ -78,7 +78,7 @@
   function chip(a) {
     if (a.kind === 'occ') return { fg: OC[0], bg: OC[1], t: 'مناسبة' };
     if (a.kind === 'per') return { fg: PE[0], bg: PE[1], t: 'فترة' };
-    if (a.guest) return { fg: G, bg: '#fff', line: G, t: 'من غيري' };
+    if (a.guest) return { fg: G, bg: '#fff', line: G, t: 'دعوة مقبولة' };
     if (a.kind === 'me') return { fg: G, bg: K, t: '◆ التزامي' };
     const P = (a.people || []), y = P.filter((p) => p.state === 'yes').length, w = P.filter((p) => p.state === 'wait' || p.state === 'prop').length;
     if (a.status === 'cancelled') return { fg: NO[0], bg: NO[1], t: 'ملغي' };
@@ -188,7 +188,7 @@
   function legend(x, W, Y, extra) {
     if (extra && extra.length) { let X2 = W - 64; [{ fg: OC[0], bg: OC[1], t: '🎂 مناسبة' }, { fg: PE[0], bg: PE[1], t: '🏖 فترة' }].filter((c, i) => extra.some((e) => e.kind === (i ? 'per' : 'occ'))).forEach((c) => { X2 -= drawChip(x, c, X2, Y - 52, 38, 18) + 12; }); }
     let X = W - 64;
-    [{ fg: G, bg: K, t: '◆ التزامي' }, { fg: OK[0], bg: OK[1], t: 'مؤكد' }, { fg: WT[0], bg: WT[1], t: 'بانتظار الرد' }, { fg: NO[0], bg: NO[1], t: 'اعتذر' }, { fg: G, bg: '#fff', line: G, t: 'من غيري' }]
+    [{ fg: G, bg: K, t: '◆ التزامي' }, { fg: OK[0], bg: OK[1], t: 'مؤكد' }, { fg: WT[0], bg: WT[1], t: 'بانتظار الرد' }, { fg: NO[0], bg: NO[1], t: 'اعتذر' }, { fg: G, bg: '#fff', line: G, t: 'دعوة مقبولة' }]
       .forEach((c) => { X -= drawChip(x, c, X, Y, 38, 18) + 12; });
   }
   function dayList(x, items, W, Y, H) {

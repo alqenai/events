@@ -721,7 +721,7 @@ T += [
     ('شنو يصير إذا الشخص ما رد؟', 'What if someone doesn’t reply?'),
     ('نذكره مرة وحدة بس بعد 24 ساعة. وما نرسل للناس من 11 بالليل إلى 7 الصبح.', 'We nudge them once only after 24 hours. And nothing goes to people from 11 pm to 7 am.'),
     ('إذا عندي حساب وقبلت موعد من شخص ثاني؟', 'I have an account and accept someone else’s appointment?'),
-    ('ينضاف الموعد لتقويمك بلون مختلف «من غيري»، وإذا عندك موعد ثاني بنفس الوقت نسألك شنو تبي تسوي فيه.', 'It is added to your calendar in its own colour, “from someone else”, and if you have another appointment at that time we ask what you want to do with it.'),
+    ('ينضاف الموعد لتقويمك بلون مختلف «دعوة مقبولة»، وإذا عندك موعد ثاني بنفس الوقت نسألك شنو تبي تسوي فيه.', 'It is added to your calendar in its own colour, “from someone else”, and if you have another appointment at that time we ask what you want to do with it.'),
     ('نظّم مواعيدك من اليوم', 'Organise your appointments today'),
     ('بطاقة موعد', 'Appointment card'),
     ('خدماتنا لك ولمناسبتك', 'Our services for you and your occasion'),
