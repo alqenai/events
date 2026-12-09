@@ -70,15 +70,17 @@ Promise.all([ACC.api('me'),fetch('/api/ot/app',{credentials:'same-origin'}).then
     h+=`<h2 class="sec">خدماتنا</h2><div class="svc3">${ORDER.map((k)=>`<a class="svt${on[k]?' on':' off'}" href="${on[k]?SV[k].open:SV[k].start}">${on[k]?'<span class="live"><i></i>فعّالة</span>':''}${ic(k,72)}<b>${SV[k].name}</b><span class="muted">${SV[k].line}</span><span class="btn ${on[k]?'gr':'o'} sm">${BT[k][on[k]?0:1]} <span data-i="arrow"></span></span></a>`).join('')}</div>`;
     const rows=[];
     if(on.ot){const next=(ot.appts||[]).filter((x)=>x.status==='on'&&Date.parse(x.date+'T'+x.time+':00+03:00')>now).length;
-      rows.push(['ot',`<div class="sum"><span><b class="num">${a.points?a.points.balance:0}</b> نقطة رصيدك</span><span><b class="num">${next}</b> ${next===1?'موعد قادم':'مواعيد قادمة'}</span></div>`,'ادخل على موعدي']);}
+      rows.push(['ot',`<div class="sum"><span><b class="num">${a.points?a.points.balance:0}</b> نقطة رصيدك <a class="topup" href="/on-time/app?v=pts">اشحن رصيدك</a></span><span><b class="num">${next}</b> ${next===1?'موعد قادم':'مواعيد قادمة'}</span></div>`,'ادخل على موعدي']);}
     if(on.inv){const n=inv.find((b)=>!ACC.past(b))||inv[inv.length-1],st=n.invites;
       rows.push(['inv',`<div class="sum"><span>${ACC.shortDate(n.date)}</span><span>${ar(n.invitesTier)} شخص</span>${st?`<span><b class="num">${ar(st.yes)}</b> أكدوا · <b class="num">${ar(st.waiting)}</b> ما ردوا</span>`:'<span>الإرسال ما بدأ للحين</span>'}</div>`,'افتح الدعوات']);}
     if(on.cov){const up=cov.filter((b)=>!ACC.past(b)),n=up[0],due=up.reduce((t,b)=>t+(b.balance>0&&b.payUrl?b.balance:0),0);
       rows.push(['cov',`<div class="sum">${n?`<span>القادم ${ACC.shortDate(n.date)} · ${ar(n.guests)} ضيف</span><span><b class="num">${ar(up.length)}</b> ${up.length===1?'حجز قادم':'حجوزات قادمة'}</span>`:'<span>ما في حجز قادم</span>'}${due?`<span class="due">عليك ${kd(due)}</span>`:''}</div>`,'حجوزاتي وفواتيري']);}
     h+=`<h2 class="sec">خدماتك المفعّلة</h2>`;
-    h+=rows.length?rows.map(([k,body,btn])=>`<a class="box act" href="${SV[k].open}">${ic(k,60)}<div><h3>${SV[k].name}</h3>${body}</div><span class="btn o sm">${btn} <span data-i="arrow"></span></span></a>`).join(''):`<div class="box empty"><p class="muted" style="margin:0">ما عندك خدمة مفعّلة للحين. اختر خدمة من فوق.</p></div>`;
+    h+=rows.length?rows.map(([k,body,btn])=>`<div class="box act" data-href="${SV[k].open}">${ic(k,60)}<div><h3>${SV[k].name}</h3>${body}</div><a class="btn o sm" href="${SV[k].open}">${btn} <span data-i="arrow"></span></a></div>`).join(''):`<div class="box empty"><p class="muted" style="margin:0">ما عندك خدمة مفعّلة للحين. اختر خدمة من فوق.</p></div>`;
   }
   app.innerHTML=h;fillIcons(app);
+  /* the whole row opens the service; links inside it (e.g. the Mawidi top-up link, Ali 9 Dec) keep their own target */
+  app.querySelectorAll('.act[data-href]').forEach((r)=>r.addEventListener('click',(e)=>{if(!e.target.closest('a'))location.href=r.dataset.href;}));
   const out=document.getElementById('out');if(out)out.onclick=ACC.logout;
   const od=document.getElementById('odoo');
   if(od)od.onclick=async(e)=>{e.currentTarget.disabled=true;try{const r=await ACC.api('odoo');if(r.url)location.href=r.url;else throw new Error('ما قدرنا نفتح حسابك الحين، جرب بعد شوي.');}catch(err){document.getElementById('oerr').textContent=err.message;e.target.disabled=false;}};

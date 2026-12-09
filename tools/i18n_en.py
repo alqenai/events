@@ -775,4 +775,5 @@ T += [
     ("'حجوزاتي وفواتيري'", "'My bookings & invoices'"),
     ("const BT={ot:['الدخول','سجّل الآن'],inv:['الدخول','اطلب الآن'],cov:['الدخول','احجز الآن']};", "const BT={ot:['Enter','Join now'],inv:['Enter','Order now'],cov:['Enter','Book now']};"),
     ('<i></i>فعّالة<', '<i></i>Active<'),
+    ('<a class="topup" href="/on-time/app?v=pts">اشحن رصيدك</a>', '<a class="topup" href="/on-time/app?v=pts">Top up</a>'),
 ]
